@@ -13,6 +13,7 @@
        1. DESIGN TOKENS & THEME VARIABLES (100% SELF-CONTAINED)
        ========================================================= */
     :root {
+      color-scheme: light;
       --bg-app: #f1f5f9;
       --bg-surface: #ffffff;
       --bg-subtle: #f8fafc;
@@ -35,6 +36,7 @@
       --accent: #0f172a;
       --accent-hover: #1e293b;
       --accent-soft: #e2e8f0;
+      --accent-ring: rgba(29, 78, 216, 0.16);
       --success: #15803d;
       --success-bg: #dcfce7;
       --warning: #b45309;
@@ -42,20 +44,26 @@
       --danger: #b91c1c;
       --danger-bg: #fee2e2;
 
+      /* Translucent chrome surfaces */
+      --chrome-bg: rgba(255, 255, 255, 0.9);
+
       --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 16px;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.1);
-      --sidebar-w: 250px;
-      --topbar-h: 60px;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.12);
+
+      --sidebar-w: 256px;
+      --topbar-h: 64px;
     }
 
     [data-theme="dark"] {
+      color-scheme: dark;
       --bg-app: #0b1120;
       --bg-surface: #111827;
-      --bg-subtle: #1e293b;
-      --bg-hover: #334155;
+      --bg-subtle: #1a2335;
+      --bg-hover: #283548;
       --text-primary: #f8fafc;
       --text-secondary: #cbd5e1;
       --text-muted: #94a3b8;
@@ -67,40 +75,70 @@
       --thoracic: #2dd4bf;
       --thoracic-bg: rgba(15, 118, 110, 0.28);
       --vascular: #60a5fa;
-      --vascular-bg: rgba(29, 78, 216, 0.32);
+      --vascular-bg: rgba(29, 78, 216, 0.3);
 
       --accent: #38bdf8;
       --accent-hover: #0ea5e9;
-      --accent-soft: rgba(56, 189, 248, 0.15);
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-ring: rgba(56, 189, 248, 0.22);
       --success: #4ade80;
-      --success-bg: rgba(21, 128, 61, 0.25);
+      --success-bg: rgba(21, 128, 61, 0.24);
       --warning: #fbbf24;
-      --warning-bg: rgba(180, 83, 9, 0.25);
+      --warning-bg: rgba(180, 83, 9, 0.24);
       --danger: #f87171;
       --danger-bg: rgba(185, 28, 28, 0.25);
+
+      --chrome-bg: rgba(17, 24, 39, 0.9);
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.5);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
-      height: 100%;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      min-height: 100%;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       background: var(--bg-app);
       color: var(--text-primary);
       font-size: 14px;
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
       overflow-x: clip;
       -webkit-tap-highlight-color: transparent;
     }
 
-    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; touch-action: manipulation; }
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      touch-action: manipulation;
+    }
+    button:disabled { cursor: not-allowed; }
+
+    a { color: var(--vascular); text-decoration: none; }
     a:hover { text-decoration: underline; }
 
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92em;
+    }
+
+    /* Read-only visual helper */
+    body.read-only .write-only {
+      display: none !important;
+    }
+
     /* =========================================================
-       2. LAYOUT SHELL
+       2. LAYOUT SHELL (DESKTOP SIDEBAR + TOPBAR + MOBILE NAV)
        ========================================================= */
-    .app-shell { display: flex; min-height: 100vh; }
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
 
     .sidebar {
       width: var(--sidebar-w);
@@ -111,31 +149,42 @@
       position: fixed;
       top: 0; bottom: 0; left: 0;
       z-index: 40;
+      transition: width 0.2s ease;
     }
 
     .sidebar-brand {
       height: var(--topbar-h);
-      padding: 0 16px;
+      padding: 0 18px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
     }
 
     .brand-icon {
-      width: 34px; height: 34px;
+      width: 36px; height: 36px;
       border-radius: 10px;
-      background: linear-gradient(135deg, #9f1239, #1d4ed8);
+      background: linear-gradient(135deg, #9f1239 0%, #0f766e 52%, #1d4ed8 100%);
       color: #fff;
       display: flex; align-items: center; justify-content: center;
-      font-weight: 700; font-size: 15px; flex-shrink: 0;
+      font-weight: 800; font-size: 14px; letter-spacing: 0.5px;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.24);
     }
 
-    .brand-text h1 { font-size: 15px; font-weight: 700; line-height: 1.2; }
-    .brand-text span { font-size: 11px; color: var(--text-muted); }
+    .brand-text { min-width: 0; }
+    .brand-text h1 {
+      font-size: 15.5px; font-weight: 700; line-height: 1.2;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .brand-text span {
+      font-size: 11px; color: var(--text-muted);
+      display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
 
     .sidebar-nav {
-      padding: 12px 10px;
+      padding: 14px 12px;
       flex: 1;
       overflow-y: auto;
       display: flex;
@@ -144,24 +193,37 @@
     }
 
     .nav-item {
-      display: flex; align-items: center; gap: 10px;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
+      display: flex; align-items: center; gap: 11px;
+      padding: 10px 13px;
+      border-radius: 10px;
       font-size: 13.5px; font-weight: 500;
       color: var(--text-secondary);
       text-align: left; width: 100%;
       transition: background 0.15s, color 0.15s;
+      position: relative;
     }
-
+    .nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
     .nav-item:hover { background: var(--bg-subtle); color: var(--text-primary); }
-    .nav-item.active { background: var(--accent-soft); color: var(--text-primary); font-weight: 600; }
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 8px; bottom: 8px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--vascular);
+    }
 
     .sidebar-footer {
       padding: 12px 14px;
       border-top: 1px solid var(--border-color);
       font-size: 11.5px;
       color: var(--text-muted);
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
 
     .main-wrapper {
@@ -171,44 +233,79 @@
       flex-direction: column;
       min-width: 0;
       max-width: 100%;
+      transition: margin-left 0.2s ease;
     }
 
     .topbar {
       height: var(--topbar-h);
-      background: var(--bg-surface);
+      background: var(--chrome-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border-color);
-      padding: 0 20px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 0 28px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
       position: sticky; top: 0; z-index: 30;
+    }
+
+    .mobile-brand {
+      display: none;
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #9f1239 0%, #0f766e 52%, #1d4ed8 100%);
+      color: #fff;
+      align-items: center; justify-content: center;
+      font-weight: 800; font-size: 12.5px; flex-shrink: 0;
+      cursor: pointer;
     }
 
     .search-trigger {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      width: 100%; max-width: 420px;
-      padding: 8px 12px;
+      width: 100%; max-width: 440px;
+      padding: 8px 13px;
       border: 1px solid var(--border-color);
-      border-radius: var(--radius-sm);
-    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-
-    .mobile-brand {
-      display: none;
-      width: 32px; height: 32px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #9f1239, #1d4ed8);
-      color: #fff;
-      align-items: center; justify-content: center;
-      font-weight: 700; font-size: 13px; flex-shrink: 0;
-      cursor: pointer;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 13px;
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
     }
+    .search-trigger:hover {
+      border-color: var(--border-strong);
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+    }
+
+    .kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
     .search-text-mobile, .mobile-only-inline { display: none; }
 
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
     .sync-pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 6px 11px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px;
       font-size: 12px; font-weight: 600;
-      background: var(--bg-subtle); border: 1px solid var(--border-color);
-      color: var(--text-secondary); white-space: nowrap; flex-shrink: 0;
-      transition: background 0.15s, border-color 0.15s;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      white-space: nowrap; flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
     }
     .sync-pill:hover { border-color: var(--border-strong); color: var(--text-primary); }
     .sync-pill.synced { background: var(--success-bg); color: var(--success); border-color: transparent; }
@@ -216,274 +313,643 @@
     .sync-pill.error { background: var(--warning-bg); color: var(--warning); border-color: transparent; }
 
     .ro-banner {
-      background: var(--warning-bg); color: var(--warning);
-      padding: 8px 20px; font-size: 12.5px; font-weight: 600;
+      background: var(--warning-bg);
+      color: var(--warning);
+      padding: 9px 20px;
+      font-size: 12.5px;
+      font-weight: 600;
       display: flex; align-items: center; justify-content: center; gap: 8px;
       border-bottom: 1px solid var(--border-color);
     }
 
     .content-area {
-      padding: 20px;
-      max-width: 1360px;
+      padding: 24px 28px 36px;
+      max-width: 1400px;
       width: 100%;
       margin: 0 auto;
       flex: 1;
     }
 
     .view-section { display: none; }
-    .view-section.active { display: block; }
+    .view-section.active {
+      display: block;
+      animation: viewFade 0.16s ease-out;
+    }
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     .mobile-nav {
       display: none;
       position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: var(--chrome-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border-color);
       z-index: 45;
-      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
       justify-content: space-around;
       gap: 2px;
-    }
-    [data-theme="dark"] .mobile-nav {
-      background: rgba(17, 24, 39, 0.94);
+      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.06);
     }
     .mobile-nav-btn {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
       flex: 1; min-width: 0;
-      font-size: 10.5px; color: var(--text-muted);
-      padding: 5px 4px; border-radius: 10px;
+      font-size: 10.5px; font-weight: 500;
+      color: var(--text-muted);
+      padding: 5px 4px;
+      border-radius: 10px;
       transition: background 0.15s, color 0.15s;
     }
-    .mobile-nav-btn.active { color: var(--vascular); font-weight: 600; background: var(--accent-soft); }
-    .mobile-nav-btn .icon { font-size: 18px; line-height: 1.1; }
-    .page-title { font-size: 20px; font-weight: 700; line-height: 1.3; }
-    .page-subtitle { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+    .mobile-nav-btn.active {
+      color: var(--vascular);
+      font-weight: 600;
+      background: var(--accent-soft);
+    }
+    .mobile-nav-btn .icon { font-size: 18px; line-height: 1.15; }
+
+    /* =========================================================
+       3. TYPOGRAPHY, CARDS, BUTTONS, BADGES & FORMS
+       ========================================================= */
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .page-title {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+    }
+    .page-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.45;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
 
     .card {
       background: var(--bg-surface);
       border: 1px solid var(--border-color);
       border-radius: var(--radius-md);
-      padding: 16px;
+      padding: 18px;
       box-shadow: var(--shadow-sm);
       min-width: 0;
       max-width: 100%;
     }
     .card-header {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
     }
-    .card-title { font-size: 15px; font-weight: 600; }
+    .card-title { font-size: 15px; font-weight: 600; line-height: 1.3; }
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 8px 13px; border-radius: var(--radius-sm);
-      font-size: 13px; font-weight: 500; white-space: nowrap;
-      transition: opacity 0.15s, background 0.15s;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 500;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s, transform 0.08s;
     }
-    .btn-sm { padding: 6px 10px; font-size: 12.5px; }
+    .btn:active { transform: translateY(1px); }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; }
     .btn-primary { background: var(--accent); color: #ffffff; }
-    [data-theme="dark"] .btn-primary { color: #0f172a; font-weight: 600; }
+    [data-theme="dark"] .btn-primary { color: #0b1120; font-weight: 600; }
     .btn-primary:hover { background: var(--accent-hover); }
-    .btn-secondary { background: var(--bg-subtle); border: 1px solid var(--border-color); color: var(--text-primary); }
-    .btn-secondary:hover { background: var(--bg-hover); }
+    .btn-secondary {
+      background: var(--bg-subtle);
+      border-color: var(--border-color);
+      color: var(--text-primary);
+    }
+    .btn-secondary:hover { background: var(--bg-hover); border-color: var(--border-strong); }
     .btn-danger { background: var(--danger-bg); color: var(--danger); }
     .btn-danger:hover { opacity: 0.88; }
-    .btn-ghost { color: var(--text-secondary); padding: 6px 8px; }
+    .btn-ghost { color: var(--text-secondary); padding: 6px 9px; border-radius: var(--radius-sm); }
     .btn-ghost:hover { background: var(--bg-subtle); color: var(--text-primary); }
+
+    .btn-mode-active {
+      background: var(--vascular-bg);
+      border-color: var(--vascular);
+      color: var(--vascular);
+      font-weight: 600;
+    }
+
+    .btn-icon-del {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px;
+      border-radius: 7px;
+      font-size: 13px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: background 0.15s, color 0.15s;
+    }
+    .btn-icon-del:hover { background: var(--danger-bg); color: var(--danger); }
 
     .badge {
       display: inline-flex; align-items: center; gap: 4px;
       padding: 3px 9px; border-radius: 999px;
       font-size: 11.5px; font-weight: 600;
+      white-space: nowrap;
     }
     .badge-cardiac { background: var(--cardiac-bg); color: var(--cardiac); }
     .badge-thoracic { background: var(--thoracic-bg); color: var(--thoracic); }
     .badge-vascular { background: var(--vascular-bg); color: var(--vascular); }
-    .badge-neutral { background: var(--bg-subtle); color: var(--text-secondary); border: 1px solid var(--border-color); }
-
-    .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-    .pill {
-      padding: 6px 13px; border-radius: 999px;
-      font-size: 13px; font-weight: 500;
-      background: var(--bg-surface); border: 1px solid var(--border-color);
+    .badge-success { background: var(--success-bg); color: var(--success); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+    .badge-neutral {
+      background: var(--bg-subtle);
       color: var(--text-secondary);
+      border: 1px solid var(--border-color);
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px; font-weight: 500;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      box-shadow: var(--shadow-xs);
+      transition: all 0.15s;
     }
     .pill:hover { border-color: var(--border-strong); color: var(--text-primary); }
-    .pill.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
-    [data-theme="dark"] .pill.active { color: #0f172a; font-weight: 600; }
+    .pill.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    [data-theme="dark"] .pill.active { color: #0b1120; font-weight: 600; }
 
     .tabs-bar {
-      display: flex; gap: 6px; border-bottom: 1px solid var(--border-color);
-      margin-bottom: 16px; flex-wrap: wrap;
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 18px;
+      flex-wrap: wrap;
     }
     .tab-btn {
-      padding: 9px 14px; font-size: 13.5px; font-weight: 500;
-      color: var(--text-secondary); border-bottom: 2px solid transparent;
+      padding: 10px 16px;
+      font-size: 13.5px; font-weight: 500;
+      color: var(--text-secondary);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: color 0.15s, border-color 0.15s;
     }
-    .tab-btn.active { color: var(--text-primary); font-weight: 600; border-bottom-color: var(--vascular); }
+    .tab-btn:hover { color: var(--text-primary); }
+    .tab-btn.active {
+      color: var(--vascular);
+      font-weight: 600;
+      border-bottom-color: var(--vascular);
+    }
 
-    .form-group { margin-bottom: 12px; }
-    .form-label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
-    .form-control {
-      width: 100%; padding: 8px 11px;
-      border: 1px solid var(--border-color); border-radius: var(--radius-sm);
-      font-size: 13.5px; outline: none;
+    .form-group { margin-bottom: 14px; }
+    .form-label {
+      display: block;
+      font-size: 12.5px; font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
     }
-    .form-control:focus { border-color: var(--vascular); }
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.5;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .form-control:focus {
+      border-color: var(--vascular);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+    .form-control::placeholder { color: var(--text-muted); }
     textarea.form-control { resize: vertical; line-height: 1.6; }
 
     /* =========================================================
-       4. MODULE GRIDS & SPECIALIZED WIDGETS
+       4. MODULE GRIDS, FLASHCARDS & SPECIALIZED WIDGETS
        ========================================================= */
     .stats-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px; margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
     }
-    .stat-card { display: flex; flex-direction: column; gap: 6px; }
-    .stat-value { font-size: 26px; font-weight: 700; line-height: 1.1; }
+    .stat-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 16px 18px;
+      transition: transform 0.12s, box-shadow 0.15s;
+    }
+    .stat-card:hover { box-shadow: var(--shadow-md); }
+    .stat-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+    .stat-foot { font-size: 12px; color: var(--text-muted); }
+    .stat-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
 
-    .dashboard-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; }
-    .two-col-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
-    .split-layout { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
-    .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .split-layout {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .list-pane-sticky {
+      position: sticky;
+      top: calc(var(--topbar-h) + 18px);
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - var(--topbar-h) - 36px);
+      padding: 14px;
+    }
+    .list-pane-scroll {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      flex: 1;
+      padding-right: 2px;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
 
     .list-item {
-      padding: 10px 12px; border-radius: var(--radius-sm);
-      border: 1px solid transparent; cursor: pointer; margin-bottom: 6px;
-      transition: background 0.12s, border-color 0.12s;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      cursor: pointer;
+      margin-bottom: 8px;
+      transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
     }
-    .list-item:hover { background: var(--bg-subtle); }
-    .list-item.active { background: var(--bg-subtle); border-color: var(--vascular); }
-    .list-item-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
-    .list-pane-header {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      font-weight: 600; font-size: 13.5px; margin-bottom: 10px;
-    }
-    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .wiki-mode-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-    .wiki-action-group { display: flex; gap: 6px; flex-wrap: wrap; }
-    .btn-mode-active {
-      background: var(--accent-soft);
+    .list-item:last-child { margin-bottom: 0; }
+    .list-item:hover { background: var(--bg-subtle); border-color: var(--border-strong); }
+    .list-item.active {
+      background: var(--vascular-bg);
       border-color: var(--vascular);
-      color: var(--vascular);
+      box-shadow: 0 0 0 1px var(--vascular);
+    }
+    .list-item-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .list-item-title {
       font-weight: 600;
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--text-primary);
+      margin-bottom: 5px;
+      overflow-wrap: anywhere;
     }
-    .stat-card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .scroll-target { scroll-margin-top: 72px; }
-    .cloud-btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .list-pane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 13.5px;
+      margin-bottom: 10px;
+    }
 
-    /* Markdown Preview & TOC */
-    .md-preview h1 { font-size: 21px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color); }
-    .md-preview h2 { font-size: 16.5px; margin: 18px 0 8px; }
-    .md-preview h3 { font-size: 14.5px; margin: 14px 0 6px; }
-    .md-preview p { margin: 0 0 10px; }
-    .md-preview ul, .md-preview ol { margin: 0 0 12px 20px; }
-    .md-preview li { margin-bottom: 4px; }
-    .md-preview blockquote {
-      border-left: 3px solid var(--vascular); padding: 8px 12px;
-      background: var(--bg-subtle); margin: 10px 0; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    .wiki-mode-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .wiki-action-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .cloud-btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .scroll-target { scroll-margin-top: calc(var(--topbar-h) + 12px); }
+
+    /* Interactive Flashcard */
+    .flashcard {
+      background: linear-gradient(160deg, var(--bg-subtle) 0%, var(--bg-surface) 100%);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 22px 20px;
+      min-height: 175px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.2s, background 0.2s, transform 0.12s, box-shadow 0.2s;
     }
-    .md-preview table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
-    .md-preview th, .md-preview td { border: 1px solid var(--border-color); padding: 8px 10px; text-align: left; }
+    .flashcard:hover {
+      border-color: var(--vascular);
+      box-shadow: var(--shadow-sm);
+    }
+    .flashcard.flipped {
+      background: var(--thoracic-bg);
+      border-color: var(--thoracic);
+    }
+    .flashcard-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .flashcard.flipped .flashcard-label { color: var(--thoracic); }
+    .flashcard-text {
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.6;
+      color: var(--text-primary);
+    }
+
+    /* Markdown Preview & Auto-TOC */
+    .md-preview {
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+    }
+    .md-preview h1 {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin: 0 0 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .md-preview h2 {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 22px 0 8px;
+      color: var(--text-primary);
+      scroll-margin-top: calc(var(--topbar-h) + 14px);
+    }
+    .md-preview h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 16px 0 6px;
+      scroll-margin-top: calc(var(--topbar-h) + 14px);
+    }
+    .md-preview p { margin: 0 0 11px; }
+    .md-preview ul, .md-preview ol { margin: 0 0 12px 22px; }
+    .md-preview li { margin-bottom: 5px; }
+    .md-preview blockquote {
+      border-left: 3px solid var(--vascular);
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      margin: 12px 0;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      color: var(--text-secondary);
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 14px 0;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+    }
+    .md-preview table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    .md-preview th, .md-preview td {
+      border-bottom: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+      padding: 9px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .md-preview th:last-child, .md-preview td:last-child { border-right: none; }
+    .md-preview tr:last-child td { border-bottom: none; }
     .md-preview th { background: var(--bg-subtle); font-weight: 600; }
 
     .wiki-toc {
-      background: var(--bg-subtle); border: 1px solid var(--border-color);
-      border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 16px; font-size: 13px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 13px;
     }
     .wiki-toc ul { list-style: none; margin: 6px 0 0; padding: 0; }
-    .wiki-toc li { margin: 3px 0; }
-    .wiki-toc li.toc-h3 { padding-left: 14px; font-size: 12.5px; }
+    .wiki-toc li { margin: 4px 0; }
+    .wiki-toc li.toc-h3 { padding-left: 16px; font-size: 12.5px; }
 
     /* Progress Bar */
     .progress-bar-bg {
-      height: 8px; background: var(--bg-subtle); border-radius: 999px;
-      overflow: hidden; border: 1px solid var(--border-color);
+      height: 8px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
     }
     .progress-bar-fill {
-      height: 100%; background: linear-gradient(90deg, var(--thoracic), var(--vascular));
+      height: 100%;
+      background: linear-gradient(90deg, var(--thoracic), var(--vascular));
+      border-radius: 999px;
       transition: width 0.25s ease;
     }
 
     /* Case Images Gallery */
     .case-images-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-      gap: 10px; margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
     }
     .case-img-card {
-      border: 1px solid var(--border-color); border-radius: var(--radius-sm);
-      overflow: hidden; background: var(--bg-subtle); position: relative;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg-subtle);
+      position: relative;
     }
-    .case-img-card img { width: 100%; height: 100px; object-fit: cover; display: block; }
-    .case-img-caption { padding: 6px 8px; font-size: 11.5px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .case-img-card img { width: 100%; height: 118px; object-fit: cover; display: block; }
+    .case-img-caption {
+      padding: 7px 9px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
     .case-img-del {
-      position: absolute; top: 4px; right: 4px; width: 22px; height: 22px;
-      border-radius: 50%; background: rgba(15, 23, 42, 0.78); color: #fff;
-      font-size: 11px; display: flex; align-items: center; justify-content: center;
+      position: absolute; top: 6px; right: 6px;
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      font-size: 12px;
+      display: flex; align-items: center; justify-content: center;
     }
+    .case-img-del:hover { background: var(--danger); }
 
-    /* Phrasebank & Journal */
+    /* Phrasebank, Journal & Empty State */
     .phrase-card {
-      padding: 10px 12px; border: 1px solid var(--border-color);
-      border-radius: var(--radius-sm); background: var(--bg-subtle);
-      margin-bottom: 8px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
     }
-    .journal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
-    .journal-card { display: flex; flex-direction: column; gap: 8px; }
+    .phrase-card:last-child { margin-bottom: 0; }
 
-    /* Empty State */
-    .empty-state { text-align: center; padding: 36px 20px; }
+    .journal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+    }
+    .journal-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: box-shadow 0.15s, border-color 0.15s;
+    }
+    .journal-card:hover { box-shadow: var(--shadow-md); border-color: var(--border-strong); }
+
+    .empty-state { text-align: center; padding: 44px 22px; }
 
     /* Modals & Toast */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
-      display: none; align-items: center; justify-content: center;
-      padding: 16px; z-index: 100;
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: none;
+      align-items: center; justify-content: center;
+      padding: 16px;
+      z-index: 100;
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
-      background: var(--bg-surface); border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg); padding: 20px;
-      width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      overflow-y: auto;
       box-shadow: var(--shadow-md);
     }
 
     .dropzone {
-      border: 2px dashed var(--border-strong); border-radius: var(--radius-md);
-      padding: 20px 16px; text-align: center; background: var(--bg-subtle);
-      cursor: pointer; margin-bottom: 14px;
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 24px 16px;
+      text-align: center;
+      background: var(--bg-subtle);
+      cursor: pointer;
+      margin-bottom: 14px;
+      transition: border-color 0.15s, background 0.15s;
     }
-    .dropzone:hover, .dropzone.dragover { border-color: var(--vascular); background: var(--accent-soft); }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--vascular);
+      background: var(--vascular-bg);
+    }
 
     .canvas-container {
-      border: 1px dashed var(--border-strong); border-radius: var(--radius-sm);
-      background: var(--bg-subtle); min-height: 240px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      min-height: 240px;
       display: flex; align-items: center; justify-content: center;
-      overflow: hidden; touch-action: none;
+      overflow: hidden;
+      touch-action: none;
     }
-    #anonCanvas { max-width: 100%; max-height: 400px; display: block; cursor: crosshair; }
+    #anonCanvas { max-width: 100%; max-height: 420px; display: block; cursor: crosshair; }
 
     .toast-container {
-      position: fixed; bottom: 20px; right: 20px; z-index: 120;
+      position: fixed; bottom: 22px; right: 22px;
+      z-index: 120;
       display: flex; flex-direction: column; gap: 8px;
+      pointer-events: none;
     }
     .toast {
       background: #0f172a; color: #f8fafc;
-      padding: 10px 14px; border-radius: var(--radius-sm);
-      font-size: 13px; box-shadow: var(--shadow-md); max-width: 340px;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 13px; font-weight: 500;
+      box-shadow: var(--shadow-md);
+      max-width: 360px;
+    }
+    [data-theme="dark"] .toast {
+      background: #f8fafc; color: #0f172a;
+    }
+
+    /* =========================================================
+       5. RESPONSIVE BREAKPOINTS (TABLET & MOBILE PWA)
+       ========================================================= */
+    @media (max-width: 1120px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col-grid { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 960px) {
+      :root { --sidebar-w: 220px; }
+      .topbar { padding: 0 18px; }
+      .content-area { padding: 18px 18px 28px; }
       .dashboard-grid, .split-layout { grid-template-columns: 1fr; }
-      #wikiListContainer, #caseListContainer {
-        max-height: 240px;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-        padding-right: 2px;
+      .list-pane-sticky {
+        position: static;
+        max-height: none;
       }
+      .list-pane-scroll { max-height: 240px; }
       .mobile-only-inline { display: inline-flex; }
     }
+
     @media (max-width: 768px) {
       .sidebar { display: none; }
       .hide-mobile, .kbd, .search-text-desktop { display: none !important; }
@@ -492,28 +958,21 @@
 
       .main-wrapper {
         margin-left: 0;
-        padding-bottom: calc(76px + env(safe-area-inset-bottom));
+        padding-bottom: calc(78px + env(safe-area-inset-bottom));
       }
       .mobile-nav { display: flex; }
 
       .topbar {
         height: auto;
         min-height: 54px;
-        padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
-        gap: 6px;
-        background: rgba(255, 255, 255, 0.94);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-      }
-      [data-theme="dark"] .topbar {
-        background: rgba(17, 24, 39, 0.94);
+        padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+        gap: 7px;
       }
       .search-trigger {
         flex: 1;
         min-width: 0;
         max-width: none;
-        padding: 8px 10px;
-        font-size: 13px;
+        padding: 8px 11px;
         min-height: 38px;
       }
       .topbar-actions { gap: 5px; }
@@ -528,14 +987,14 @@
       .ro-banner { font-size: 12px; padding: 7px 12px; text-align: center; }
 
       .content-area { padding: 14px 12px 18px; }
-      .page-header { flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 12px; }
-      .page-title { font-size: 18px; }
-      .page-subtitle { font-size: 12.5px; line-height: 1.45; }
+      .page-header { flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 14px; }
+      .page-title { font-size: 18.5px; }
+      .page-subtitle { font-size: 12.5px; }
       .header-actions { width: 100%; }
       .header-actions .btn { flex: 1 1 calc(50% - 4px); }
 
       .card { padding: 14px; border-radius: 14px; }
-      .card-header { gap: 8px; margin-bottom: 10px; }
+      .card-header { gap: 8px; margin-bottom: 12px; }
       .card-title { font-size: 14.5px; }
 
       /* Single-row horizontally scrollable filter chips & tabs */
@@ -560,51 +1019,42 @@
         scrollbar-width: none;
         margin-bottom: 14px;
       }
-      .tab-btn { flex-shrink: 0; white-space: nowrap; padding: 9px 12px; font-size: 13px; }
+      .tab-btn { flex-shrink: 0; white-space: nowrap; padding: 9px 13px; font-size: 13px; }
 
-      /* Crisp 2x2 KPI stats grid on mobile */
-      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
-      .stat-card { padding: 12px; gap: 4px; }
+      /* Crisp 2x2 KPI stats grid */
+      .stats-grid { gap: 10px; margin-bottom: 14px; }
+      .stat-card { padding: 12px 13px; gap: 4px; }
       .stat-value { font-size: 22px; }
       .stat-card-top { flex-direction: column; align-items: flex-start; gap: 6px; }
-      #btnCheckInStreak { padding: 5px 9px; font-size: 11.5px; min-height: 30px; }
+      #btnCheckInStreak { padding: 5px 10px; font-size: 11.5px; min-height: 30px; }
 
       /* Stack grids cleanly without overflow */
-      .two-col-grid, .journal-grid { grid-template-columns: 1fr; gap: 12px; }
+      .journal-grid { grid-template-columns: 1fr; gap: 12px; }
       .meta-grid { grid-template-columns: 1fr; gap: 10px; }
       .meta-grid.abi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .case-images-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 
-      /* Prevent iOS zoom on input focus & enlarge tap targets */
+      /* Prevent iOS Safari zoom on focus & enlarge touch targets */
       .form-control { font-size: 16px; padding: 10px 12px; }
-      .form-label { font-size: 12.5px; }
       .btn { min-height: 40px; padding: 9px 12px; }
       .btn-sm { min-height: 36px; padding: 7px 10px; font-size: 12.5px; }
       .btn-icon-del { width: 34px; height: 34px; font-size: 14px; }
-      .list-item { padding: 11px 12px; margin-bottom: 8px; }
+      .list-item { padding: 11px 12px; }
       .phrase-card { flex-direction: column; align-items: stretch; gap: 8px; }
-      .phrase-card .btn { align-self: flex-end; }
+      .phrase-card > .btn { align-self: flex-end; }
 
-      .wiki-mode-group { width: 100%; }
+      .wiki-mode-group, .wiki-action-group { width: 100%; }
       .wiki-mode-group .btn { flex: 1; }
-      .wiki-action-group { width: 100%; }
       .wiki-action-group .btn { flex: 1 1 auto; }
       .cloud-btn-group .btn { flex: 1 1 calc(50% - 4px); }
 
-      /* Comfortable reading & horizontal scroll for wide tables */
-      .md-preview { font-size: 14.5px; line-height: 1.65; overflow-wrap: anywhere; }
-      .md-preview table {
-        display: block;
-        width: 100%;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        font-size: 12.5px;
-      }
-      .md-preview th, .md-preview td { white-space: nowrap; padding: 7px 9px; }
-      .journal-card p, .flashcard-text { font-size: 14px; line-height: 1.6; }
-      .flashcard { padding: 16px; min-height: 140px; }
+      /* Comfortable reading on phone */
+      .md-preview { font-size: 14.5px; line-height: 1.65; }
+      .md-preview th, .md-preview td { white-space: nowrap; padding: 7px 10px; font-size: 12.5px; }
+      .flashcard { padding: 18px 16px; min-height: 145px; }
+      .flashcard-text { font-size: 14px; }
 
-      /* Native-feel mobile bottom sheet modals (search stays near top above keyboard) */
+      /* Native-feel bottom sheet modals; keep Search near top above keyboard */
       .modal-backdrop { padding: 10px; align-items: flex-end; }
       #modalGlobalSearch { align-items: flex-start; padding-top: calc(14px + env(safe-area-inset-top)); }
       .modal-box {
@@ -614,9 +1064,13 @@
       }
       #anonCanvas { max-height: 52dvh; }
 
-      .toast-container { bottom: calc(78px + env(safe-area-inset-bottom)); right: 12px; left: 12px; }
+      .toast-container {
+        bottom: calc(82px + env(safe-area-inset-bottom));
+        right: 12px; left: 12px;
+      }
       .toast { max-width: none; text-align: center; }
     }
+
     @media (max-width: 400px) {
       .stats-grid { gap: 8px; }
       .stat-value { font-size: 20px; }
@@ -628,7 +1082,7 @@
   <div class="app-shell">
     <!-- ==================== DESKTOP SIDEBAR ==================== -->
     <aside class="sidebar">
-      <div class="sidebar-brand">
+      <div class="sidebar-brand" id="sidebarBrand">
         <div class="brand-icon">SH</div>
         <div class="brand-text">
           <h1>Surgical Hub</h1>
@@ -637,34 +1091,40 @@
       </div>
 
       <nav class="sidebar-nav" id="desktopNav">
-        <button class="nav-item active" data-view="dashboard">🏠 Tổng quan</button>
-        <button class="nav-item" data-view="wiki">📚 Kho Chuyên đề</button>
-        <button class="nav-item" data-view="cases">🩺 Case Report & Logbook</button>
-        <button class="nav-item" data-view="research">🔬 Kỹ năng NCKH</button>
-        <button class="nav-item" data-view="journal">📰 Chuyên trang Đọc báo</button>
-        <button class="nav-item" data-view="personal">☕ Góc Cá nhân & Tiện ích</button>
+        <button class="nav-item active" data-view="dashboard"><span class="nav-icon">🏠</span><span>Tổng quan</span></button>
+        <button class="nav-item" data-view="wiki"><span class="nav-icon">📚</span><span>Kho Chuyên đề</span></button>
+        <button class="nav-item" data-view="cases"><span class="nav-icon">🩺</span><span>Case Report & Logbook</span></button>
+        <button class="nav-item" data-view="research"><span class="nav-icon">🔬</span><span>Kỹ năng NCKH</span></button>
+        <button class="nav-item" data-view="journal"><span class="nav-icon">📰</span><span>Chuyên trang Đọc báo</span></button>
+        <button class="nav-item" data-view="personal"><span class="nav-icon">☕</span><span>Góc Cá nhân & Tiện ích</span></button>
       </nav>
 
       <div class="sidebar-footer">
-        <span>100% Offline • LocalStorage</span>
+        <span id="sidebarStatusText">Lưu cục bộ • Offline</span>
         <button class="btn-ghost" id="btnSidebarTheme" title="Đổi giao diện Sáng/Tối">🌙</button>
       </div>
     </aside>
 
-    <!-- ==================== MAIN CONTENT ==================== -->
+    <!-- ==================== MAIN WRAPPER ==================== -->
     <div class="main-wrapper">
       <header class="topbar">
         <div class="mobile-brand" id="mobileBrand" title="Về Tổng quan">SH</div>
-        <button class="search-trigger" id="btnOpenGlobalSearch">
+        <button class="search-trigger" id="btnOpenGlobalSearch" type="button">
           <span class="search-text-desktop">🔍 Tìm chuyên đề, ca lâm sàng, bài báo...</span>
           <span class="search-text-mobile">🔍 Tìm kiếm...</span>
           <span class="kbd">Ctrl+K</span>
         </button>
 
         <div class="topbar-actions">
-          <button class="sync-pill" id="btnSyncPill" title="Cài đặt đồng bộ đám mây Supabase"><span class="sync-icon">💾</span><span class="sync-label"> Cục bộ</span></button>
-          <button class="btn btn-secondary btn-sm" id="btnThemeToggle" title="Đổi giao diện Sáng/Tối"><span>🌙</span><span class="hide-mobile"> Tối</span></button>
-          <button class="btn btn-primary btn-sm" id="btnQuickNewCase" title="Tạo ca mổ mới">＋<span class="hide-mobile"> Ca mổ mới</span></button>
+          <button class="sync-pill" id="btnSyncPill" type="button" title="Cài đặt đồng bộ đám mây Supabase">
+            <span class="sync-icon">💾</span><span class="sync-label"> Cục bộ</span>
+          </button>
+          <button class="btn btn-secondary btn-sm" id="btnThemeToggle" type="button" title="Đổi giao diện Sáng/Tối">
+            <span>🌙</span><span class="hide-mobile"> Tối</span>
+          </button>
+          <button class="btn btn-primary btn-sm write-only" id="btnQuickNewCase" type="button" title="Tạo ca mổ mới">
+            ＋<span class="hide-mobile"> Ca mổ mới</span>
+          </button>
         </div>
       </header>
 
@@ -693,30 +1153,30 @@
 
           <div class="stats-grid">
             <div class="card stat-card">
-              <span style="font-size:12px; color:var(--text-muted); font-weight:600;">SỐ CHUYÊN ĐỀ</span>
+              <span class="stat-label">SỐ CHUYÊN ĐỀ</span>
               <div class="stat-value" id="statMonographs">0</div>
-              <span style="font-size:12px; color:var(--text-muted);">Personal Surgical Wiki</span>
+              <span class="stat-foot">Personal Surgical Wiki</span>
             </div>
 
             <div class="card stat-card">
-              <span style="font-size:12px; color:var(--text-muted); font-weight:600;">SỐ CA LÂM SÀNG</span>
+              <span class="stat-label">SỐ CA LÂM SÀNG</span>
               <div class="stat-value" id="statCases">0</div>
-              <span style="font-size:12px; color:var(--text-muted);">Ẩn danh theo chuẩn SCARE</span>
+              <span class="stat-foot">Ẩn danh theo chuẩn SCARE</span>
             </div>
 
             <div class="card stat-card">
-              <span style="font-size:12px; color:var(--text-muted); font-weight:600;">BÀI BÁO ĐÃ LƯU</span>
+              <span class="stat-label">BÀI BÁO ĐÃ LƯU</span>
               <div class="stat-value" id="statSavedArticles">0</div>
-              <span style="font-size:12px; color:var(--text-muted);">Tạp chí Tim – Ngực – Mạch</span>
+              <span class="stat-foot">Tạp chí Tim – Ngực – Mạch</span>
             </div>
 
             <div class="card stat-card">
               <div class="stat-card-top">
-                <span style="font-size:12px; color:var(--text-muted); font-weight:600;">CHUỖI ĐỌC BÁO</span>
-                <button class="btn btn-secondary btn-sm" id="btnCheckInStreak">🔥 Điểm danh<span class="hide-mobile"> hôm nay</span></button>
+                <span class="stat-label">CHUỖI ĐỌC BÁO</span>
+                <button class="btn btn-secondary btn-sm write-only" id="btnCheckInStreak">🔥 Điểm danh<span class="hide-mobile"> hôm nay</span></button>
               </div>
               <div class="stat-value" id="statStreak">0 ngày</div>
-              <span style="font-size:12px; color:var(--text-muted);" id="statStreakNote">Duy trì thói quen cập nhật y văn</span>
+              <span class="stat-foot" id="statStreakNote">Duy trì thói quen cập nhật y văn</span>
             </div>
           </div>
 
@@ -731,10 +1191,11 @@
 
             <div class="card">
               <div class="card-header">
-                <h3 class="card-title">🧠 Thẻ ôn tập nhanh (Flashcards)</h3>
-                <div style="display:flex; align-items:center; gap:8px;">
+                <h3 class="card-title">🧠 Thẻ ôn tập nhanh</h3>
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                   <span style="font-size:12px; color:var(--text-muted);" id="flashcardCounter">0 / 0</span>
-                  <button class="btn btn-secondary btn-sm" id="btnOpenAddFlashcard">＋ Thêm thẻ</button>
+                  <button class="btn-icon-del write-only" id="btnDeleteCard" title="Xóa thẻ này">🗑️</button>
+                  <button class="btn btn-secondary btn-sm write-only" id="btnOpenAddFlashcard">＋ Thêm thẻ</button>
                 </div>
               </div>
               <div class="flashcard" id="flashcardBox" title="Nhấn để lật thẻ">
@@ -758,7 +1219,7 @@
               <h2 class="page-title">Kho Chuyên đề (Personal Surgical Wiki)</h2>
               <p class="page-subtitle">Lưu trữ chuyên đề Tim – Lồng ngực – Mạch máu, nhập file (.docx/.md/.txt) và xuất Word</p>
             </div>
-            <div class="header-actions">
+            <div class="header-actions write-only">
               <button class="btn btn-secondary" id="btnWikiImportFile">📥 Nhập file<span class="hide-mobile"> (.docx/.md/.txt)</span></button>
               <button class="btn btn-primary" id="btnNewMonograph">＋ Tạo mới</button>
             </div>
@@ -772,23 +1233,23 @@
           </div>
 
           <div id="wikiEmptyState" class="card empty-state" style="display:none;">
-            <div style="font-size:32px; margin-bottom:8px;">📚</div>
+            <div style="font-size:34px; margin-bottom:8px;">📚</div>
             <h3 class="card-title" style="margin-bottom:6px;">Kho chuyên đề đang trống</h3>
             <p class="page-subtitle" style="margin-bottom:16px;">Tạo chuyên đề mới hoặc nhập các bài bạn đã soạn sẵn từ máy tính.</p>
-            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+            <div class="write-only" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
               <button class="btn btn-primary" id="btnEmptyNewMono">＋ Tạo chuyên đề</button>
               <button class="btn btn-secondary" id="btnEmptyImportMono">📥 Nhập file</button>
             </div>
           </div>
 
           <div id="wikiMainLayout" class="split-layout">
-            <div class="card scroll-target" id="wikiListCard" style="padding:12px;">
+            <div class="card list-pane-sticky scroll-target" id="wikiListCard">
               <div class="list-pane-header">
                 <span>📚 Danh sách chuyên đề</span>
                 <span class="badge badge-neutral" id="wikiListCount">0</span>
               </div>
               <input type="text" id="wikiSearchInput" class="form-control" placeholder="Tìm tiêu đề hoặc thẻ..." style="margin-bottom:10px;" />
-              <div id="wikiListContainer"></div>
+              <div id="wikiListContainer" class="list-pane-scroll"></div>
             </div>
 
             <div class="card scroll-target" id="wikiDetailCard">
@@ -796,17 +1257,17 @@
                 <div class="wiki-mode-group">
                   <button class="btn btn-ghost btn-sm mobile-only-inline" id="btnJumpWikiList">↑ Danh sách</button>
                   <button class="btn btn-secondary btn-sm" id="btnWikiModeView">📖 <span class="hide-mobile">Chế độ </span>Đọc</button>
-                  <button class="btn btn-secondary btn-sm" id="btnWikiModeEdit">✏️ <span class="hide-mobile">Chế độ </span>Sửa</button>
+                  <button class="btn btn-secondary btn-sm write-only" id="btnWikiModeEdit">✏️ <span class="hide-mobile">Chế độ </span>Sửa</button>
                 </div>
                 <div class="wiki-action-group">
-                  <button class="btn btn-primary btn-sm" id="btnSaveMonograph">💾 Lưu</button>
+                  <button class="btn btn-primary btn-sm write-only" id="btnSaveMonograph">💾 Lưu</button>
                   <button class="btn btn-secondary btn-sm" id="btnExportMonographWord">📄 Xuất Word</button>
-                  <button class="btn btn-danger btn-sm" id="btnDeleteMonograph">🗑️ Xóa<span class="hide-mobile"> chuyên đề</span></button>
+                  <button class="btn btn-danger btn-sm write-only" id="btnDeleteMonograph">🗑️ Xóa<span class="hide-mobile"> chuyên đề</span></button>
                 </div>
               </div>
 
               <div id="wikiReadPane">
-                <div id="wikiMetaHeader" style="margin-bottom:12px;"></div>
+                <div id="wikiMetaHeader" style="margin-bottom:14px;"></div>
                 <div id="wikiTocContainer"></div>
                 <div id="wikiViewContainer" class="md-preview"></div>
               </div>
@@ -830,9 +1291,9 @@
                     <input type="text" id="editWikiTags" class="form-control" />
                   </div>
                 </div>
-                <div class="form-group">
+                <div class="form-group" style="margin-bottom:0;">
                   <label class="form-label">Nội dung (Markdown: #, ##, ###, **đậm**, - danh sách, | bảng |)</label>
-                  <textarea id="editWikiContent" class="form-control" style="min-height:360px; font-family:monospace;"></textarea>
+                  <textarea id="editWikiContent" class="form-control" style="min-height:420px; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:13.5px;"></textarea>
                 </div>
               </div>
             </div>
@@ -848,42 +1309,42 @@
               <h2 class="page-title">Trạm Case Report & Logbook (Chuẩn SCARE)</h2>
               <p class="page-subtitle">Ghi nhận ca mổ ẩn danh, soạn đủ 9 mục SCARE, che thông tin ảnh và xuất bản thảo Word</p>
             </div>
-            <div class="header-actions">
+            <div class="header-actions write-only">
               <button class="btn btn-secondary" id="btnCaseImportFile">📥 Nhập ca<span class="hide-mobile"> lâm sàng (.docx/.md/.txt)</span></button>
               <button class="btn btn-primary" id="btnNewCase">＋ Tạo ca mới</button>
             </div>
           </div>
 
           <div id="casesEmptyState" class="card empty-state" style="display:none;">
-            <div style="font-size:32px; margin-bottom:8px;">🩺</div>
+            <div style="font-size:34px; margin-bottom:8px;">🩺</div>
             <h3 class="card-title" style="margin-bottom:6px;">Chưa có ca lâm sàng nào</h3>
             <p class="page-subtitle" style="margin-bottom:16px;">Tạo hồ sơ ca mới hoặc nhập file bệnh án / Case Report từ máy tính.</p>
-            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+            <div class="write-only" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
               <button class="btn btn-primary" id="btnEmptyNewCase">＋ Tạo ca mới</button>
               <button class="btn btn-secondary" id="btnEmptyImportCase">📥 Nhập ca lâm sàng</button>
             </div>
           </div>
 
           <div id="casesMainLayout" class="split-layout">
-            <!-- Left Column: Case List -->
-            <div class="card scroll-target" id="caseListCard" style="padding:12px;">
+            <!-- Left Column: Sticky Case List -->
+            <div class="card list-pane-sticky scroll-target" id="caseListCard">
               <div class="list-pane-header">
                 <span>📋 Danh sách ca lâm sàng</span>
                 <span class="badge badge-neutral" id="caseListCount">0</span>
               </div>
-              <div id="caseListContainer"></div>
+              <div id="caseListContainer" class="list-pane-scroll"></div>
             </div>
 
             <!-- Right Column: Metadata + Actions + 9 SCARE Sections + Images -->
-            <div class="scroll-target" id="caseDetailPane" style="display:flex; flex-direction:column; gap:14px;">
+            <div class="scroll-target" id="caseDetailPane" style="display:flex; flex-direction:column; gap:16px; min-width:0;">
               <div class="card">
                 <div class="card-header">
-                  <div style="flex:1; min-width:200px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12.5px; margin-bottom:4px;">
+                  <div style="flex:1; min-width:220px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12.5px; margin-bottom:6px;">
                       <strong>Tiến độ hoàn thiện SCARE</strong>
                       <div style="display:flex; align-items:center; gap:6px;">
                         <button class="btn btn-ghost btn-sm mobile-only-inline" id="btnJumpCaseList" style="padding:2px 6px; min-height:auto;">↑ Danh sách</button>
-                        <strong id="scareProgressText">0%</strong>
+                        <strong id="scareProgressText" style="color:var(--vascular);">0%</strong>
                       </div>
                     </div>
                     <div class="progress-bar-bg">
@@ -891,10 +1352,10 @@
                     </div>
                   </div>
                   <div class="wiki-action-group">
-                    <button class="btn btn-primary btn-sm" id="btnSaveCase">💾 Lưu</button>
-                    <button class="btn btn-secondary btn-sm" id="btnOpenAnonymizer">🖼️ Che ảnh</button>
+                    <button class="btn btn-primary btn-sm write-only" id="btnSaveCase">💾 Lưu</button>
+                    <button class="btn btn-secondary btn-sm write-only" id="btnOpenAnonymizer">🖼️ Che ảnh</button>
                     <button class="btn btn-secondary btn-sm" id="btnExportCaseWord">📄 Xuất Word</button>
-                    <button class="btn btn-danger btn-sm" id="btnDeleteCase">🗑️ Xóa ca</button>
+                    <button class="btn btn-danger btn-sm write-only" id="btnDeleteCase">🗑️ Xóa ca</button>
                   </div>
                 </div>
 
@@ -949,7 +1410,7 @@
                     <h3 class="card-title">🖼️ Hình ảnh lâm sàng đã ẩn danh</h3>
                     <p class="page-subtitle">Ảnh đính kèm sẽ tự động nhúng vào bản thảo Word khi xuất</p>
                   </div>
-                  <button class="btn btn-secondary btn-sm" id="btnAddImageInline">＋ Che & Đính kèm ảnh</button>
+                  <button class="btn btn-secondary btn-sm write-only" id="btnAddImageInline">＋ Che & Đính kèm ảnh</button>
                 </div>
                 <div id="caseImagesGallery" class="case-images-grid"></div>
               </div>
@@ -985,8 +1446,8 @@
                   <option value="STROBE">STROBE (Observational Study)</option>
                 </select>
               </div>
-              <div style="min-width:200px;">
-                <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+              <div style="min-width:210px;">
+                <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px;">
                   <span>Tiến độ hoàn thành</span>
                   <strong id="researchChecklistPct">0%</strong>
                 </div>
@@ -1016,9 +1477,9 @@
           <div id="rtab-notes" class="card" style="display:none;">
             <div class="card-header">
               <h3 class="card-title">📝 Kho Prompt AI & Ghi chú Thống kê</h3>
-              <button class="btn btn-primary btn-sm" id="btnAddResearchNote">＋ Thêm ghi chú / Prompt</button>
+              <button class="btn btn-primary btn-sm write-only" id="btnAddResearchNote">＋ Thêm ghi chú / Prompt</button>
             </div>
-            <div id="researchNotesForm" style="display:none; padding:12px; background:var(--bg-subtle); border:1px solid var(--border-color); border-radius:var(--radius-sm); margin-bottom:14px;">
+            <div id="researchNotesForm" style="display:none; padding:14px; background:var(--bg-subtle); border:1px solid var(--border-color); border-radius:10px; margin-bottom:14px;">
               <input type="hidden" id="rnEditId" />
               <div class="form-group">
                 <label class="form-label">Tiêu đề</label>
@@ -1026,7 +1487,7 @@
               </div>
               <div class="form-group">
                 <label class="form-label">Nội dung</label>
-                <textarea id="rnContent" class="form-control" style="min-height:100px;" placeholder="Nhập câu lệnh mẫu hoặc ghi chú thống kê..."></textarea>
+                <textarea id="rnContent" class="form-control" style="min-height:110px;" placeholder="Nhập câu lệnh mẫu hoặc ghi chú thống kê..."></textarea>
               </div>
               <div style="display:flex; gap:8px; justify-content:flex-end;">
                 <button class="btn btn-secondary btn-sm" id="btnCancelRn">Hủy</button>
@@ -1046,7 +1507,7 @@
               <h2 class="page-title">Chuyên trang Đọc báo (Journal Feed)</h2>
               <p class="page-subtitle">Cập nhật JTCVS, ATS, EJCTS, JVS, EJVES — lưu takeaway và sao chép trích dẫn Vancouver</p>
             </div>
-            <button class="btn btn-primary" id="btnOpenAddArticle">＋ Thêm bài báo</button>
+            <button class="btn btn-primary write-only" id="btnOpenAddArticle">＋ Thêm bài báo</button>
           </div>
 
           <div class="filter-pills" id="journalFilters">
@@ -1067,7 +1528,7 @@
           <div class="page-header">
             <div>
               <h2 class="page-title">Góc Cá nhân & Tiện ích lâm sàng</h2>
-              <p class="page-subtitle">Máy tính chỉ số ABI hai bên, sổ tay ngoại ngữ y khoa và quản lý sao lưu dữ liệu</p>
+              <p class="page-subtitle">Máy tính chỉ số ABI hai bên, sổ tay ngoại ngữ y khoa, sao lưu dữ liệu và đồng bộ Cloud</p>
             </div>
           </div>
 
@@ -1106,7 +1567,7 @@
                   <input type="number" id="abiLPT" class="form-control" placeholder="vd: 88" min="0" />
                 </div>
               </div>
-              <div id="abiResultBox" style="padding:12px; border-radius:var(--radius-sm); background:var(--bg-subtle); font-size:13px; line-height:1.65;">
+              <div id="abiResultBox" style="padding:12px 14px; border-radius:10px; background:var(--bg-subtle); border:1px solid var(--border-color); font-size:13px; line-height:1.7;">
                 Nhập số liệu để tự động tính ABI Phải và ABI Trái.
               </div>
             </div>
@@ -1116,11 +1577,11 @@
               <div class="card-header">
                 <h3 class="card-title">🗒️ Sổ tay Ngoại ngữ & Ghi chú nhanh</h3>
               </div>
-              <div style="display:flex; gap:8px; margin-bottom:12px;">
+              <div class="write-only" style="display:flex; gap:8px; margin-bottom:12px;">
                 <input type="text" id="newPersonalNoteInput" class="form-control" placeholder="Thêm từ vựng, ý tưởng hoặc ghi chú..." />
                 <button class="btn btn-primary btn-sm" id="btnAddPersonalNote">＋ Thêm</button>
               </div>
-              <div id="personalNotesList" style="max-height:240px; overflow-y:auto;"></div>
+              <div id="personalNotesList" style="max-height:280px; overflow-y:auto;"></div>
             </div>
 
             <!-- Data Management -->
@@ -1133,11 +1594,11 @@
               </div>
               <div style="display:flex; gap:10px; flex-wrap:wrap;">
                 <button class="btn btn-primary" id="btnExportJson">📤 Xuất sao lưu (.JSON)</button>
-                <label class="btn btn-secondary" style="cursor:pointer;">
+                <label class="btn btn-secondary write-only" style="cursor:pointer;">
                   📥 Khôi phục (.JSON)
                   <input type="file" id="inputImportJson" accept=".json" style="display:none;" />
                 </label>
-                <button class="btn btn-danger" id="btnResetDemoData">🔄 Nạp lại dữ liệu mẫu</button>
+                <button class="btn btn-danger write-only" id="btnResetDemoData">🔄 Nạp lại dữ liệu mẫu</button>
               </div>
             </div>
 
@@ -1151,7 +1612,7 @@
                 <span class="badge badge-neutral" id="cloudCardStatusBadge">Chưa kết nối</span>
               </div>
 
-              <div class="meta-grid" style="margin-bottom:12px;">
+              <div class="meta-grid" style="margin-bottom:14px;">
                 <div style="grid-column: 1 / -1;">
                   <label class="form-label">Supabase Project URL</label>
                   <input type="url" id="sbUrlInput" class="form-control" placeholder="https://xxxxxxxxxxxx.supabase.co" />
@@ -1166,14 +1627,14 @@
                 </div>
               </div>
 
-              <div class="cloud-btn-group" style="margin-bottom:10px;">
+              <div class="cloud-btn-group" style="margin-bottom:12px;">
                 <button class="btn btn-primary btn-sm" id="btnSaveTestCloud">🔗 Lưu & Kiểm tra kết nối</button>
-                <button class="btn btn-secondary btn-sm" id="btnPushCloud">⬆️ Đẩy dữ liệu lên Cloud</button>
+                <button class="btn btn-secondary btn-sm write-only" id="btnPushCloud">⬆️ Đẩy dữ liệu lên Cloud</button>
                 <button class="btn btn-secondary btn-sm" id="btnPullCloud">⬇️ Tải dữ liệu từ Cloud</button>
                 <button class="btn btn-danger btn-sm" id="btnDisconnectCloud">Ngắt kết nối</button>
               </div>
 
-              <div class="cloud-btn-group" style="padding-top:10px; border-top:1px solid var(--border-color);">
+              <div class="cloud-btn-group" style="padding-top:12px; border-top:1px solid var(--border-color);">
                 <button class="btn btn-secondary btn-sm" id="btnCopyShareRO">📋 Copy link chia sẻ (Chỉ xem)</button>
                 <button class="btn btn-secondary btn-sm" id="btnCopyShareRW">📋 Copy link chia sẻ (Đồng bộ 2 chiều)</button>
               </div>
@@ -1198,12 +1659,12 @@
        MODAL: GLOBAL SEARCH (Ctrl+K)
        ========================================================= -->
   <div class="modal-backdrop" id="modalGlobalSearch">
-    <div class="modal-box" style="max-width:560px; padding:16px;">
+    <div class="modal-box" style="max-width:580px; padding:16px;">
       <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
         <input type="text" id="globalSearchInput" class="form-control" placeholder="Gõ để tìm Chuyên đề, Ca lâm sàng, Bài báo..." autocomplete="off" />
-        <button class="btn btn-ghost" data-close-modal="modalGlobalSearch">✕</button>
+        <button class="btn btn-ghost" data-close-modal="modalGlobalSearch" aria-label="Đóng">✕</button>
       </div>
-      <div id="globalSearchResults" style="max-height:360px; overflow-y:auto;"></div>
+      <div id="globalSearchResults" style="max-height:380px; overflow-y:auto;"></div>
     </div>
   </div>
 
@@ -1214,7 +1675,7 @@
     <div class="modal-box" style="max-width:480px;">
       <div class="card-header">
         <h3 class="card-title">🧠 Thêm thẻ ôn tập lâm sàng</h3>
-        <button class="btn btn-ghost" data-close-modal="modalAddFlashcard">✕</button>
+        <button class="btn btn-ghost" data-close-modal="modalAddFlashcard" aria-label="Đóng">✕</button>
       </div>
       <div class="form-group">
         <label class="form-label">Câu hỏi (Mặt trước)</label>
@@ -1241,13 +1702,13 @@
           <h3 class="card-title" id="importModalTitle">📥 Nhập file từ máy tính</h3>
           <p class="page-subtitle" id="importModalSubtitle">Hỗ trợ .docx (giải nén ngoại tuyến), .md và .txt</p>
         </div>
-        <button class="btn btn-ghost" data-close-modal="modalFileImport">✕</button>
+        <button class="btn btn-ghost" data-close-modal="modalFileImport" aria-label="Đóng">✕</button>
       </div>
 
       <div class="dropzone" id="importDropzone">
-        <div style="font-size:26px; margin-bottom:4px;">📄</div>
+        <div style="font-size:28px; margin-bottom:4px;">📄</div>
         <div style="font-weight:600; font-size:13.5px;">Kéo thả file .docx, .md hoặc .txt vào đây</div>
-        <div style="font-size:12px; color:var(--text-muted);" id="importSelectedFileLabel">Hoặc nhấn để chọn file từ máy tính</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:2px;" id="importSelectedFileLabel">Hoặc nhấn để chọn file từ máy tính</div>
         <input type="file" id="importFileInput" accept=".docx,.md,.markdown,.txt" style="display:none;" />
       </div>
 
@@ -1271,8 +1732,8 @@
       </div>
 
       <!-- Case Auto-Mapping Options -->
-      <div id="importCaseOptions" style="display:none; padding:10px 12px; background:var(--bg-subtle); border:1px solid var(--border-color); border-radius:var(--radius-sm); margin-bottom:12px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+      <div id="importCaseOptions" style="display:none; padding:10px 12px; background:var(--bg-subtle); border:1px solid var(--border-color); border-radius:10px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
           <label style="display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600; cursor:pointer;">
             <input type="checkbox" id="importAutoMapCheck" checked />
             ✨ Tự động tách vào 9 mục SCARE
@@ -1281,7 +1742,7 @@
         </div>
         <div style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-muted); flex-wrap:wrap;">
           <span>Mục mặc định cho phần chưa phân loại:</span>
-          <select id="importFallbackSection" class="form-control" style="width:auto; padding:4px 8px; font-size:12px;">
+          <select id="importFallbackSection" class="form-control" style="width:auto; padding:5px 8px; font-size:12.5px;">
             <option value="patient_info">3. Patient Information</option>
             <option value="clinical_findings">4. Clinical Findings</option>
             <option value="abstract">1. Abstract</option>
@@ -1292,7 +1753,7 @@
 
       <div class="form-group">
         <label class="form-label">Nội dung trích xuất (có thể chỉnh sửa trước khi lưu)</label>
-        <textarea id="importPreviewTextarea" class="form-control" style="min-height:140px; font-size:12.5px;"></textarea>
+        <textarea id="importPreviewTextarea" class="form-control" style="min-height:150px; font-size:13px;"></textarea>
       </div>
 
       <div style="display:flex; justify-content:flex-end; gap:8px;">
@@ -1312,7 +1773,7 @@
           <h3 class="card-title">🖼️ Che thông tin bệnh nhân trên ảnh lâm sàng / DICOM</h3>
           <p class="page-subtitle">Tải ảnh lên, kéo chuột/ngón tay để vẽ khung đen che tên hoặc mã bệnh án</p>
         </div>
-        <button class="btn btn-ghost" data-close-modal="modalAnonymizer">✕</button>
+        <button class="btn btn-ghost" data-close-modal="modalAnonymizer" aria-label="Đóng">✕</button>
       </div>
 
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
@@ -1322,7 +1783,7 @@
         </label>
         <button class="btn btn-secondary btn-sm" id="btnUndoBox">↩️ Hoàn tác khung</button>
         <button class="btn btn-secondary btn-sm" id="btnClearBoxes">🧹 Xóa hết khung</button>
-        <button class="btn btn-primary btn-sm" id="btnAttachAnonToCase" style="margin-left:auto;">📎 Đính kèm vào Case hiện tại</button>
+        <button class="btn btn-primary btn-sm" id="btnAttachAnonToCase" style="margin-left:auto;">📎 Đính kèm vào Case</button>
       </div>
 
       <div class="form-group">
@@ -1330,8 +1791,8 @@
       </div>
 
       <div class="canvas-container">
-        <canvas id="anonCanvas"></canvas>
-        <div id="anonPlaceholder" style="color:var(--text-muted); font-size:13px; padding:20px; text-align:center;">
+        <canvas id="anonCanvas" style="display:none;"></canvas>
+        <div id="anonPlaceholder" style="color:var(--text-muted); font-size:13px; padding:24px; text-align:center;">
           Chọn ảnh từ thiết bị để bắt đầu che thông tin định danh.
         </div>
       </div>
@@ -1345,7 +1806,7 @@
     <div class="modal-box" style="max-width:520px;">
       <div class="card-header">
         <h3 class="card-title">📰 Thêm bài báo mới</h3>
-        <button class="btn btn-ghost" data-close-modal="modalAddArticle">✕</button>
+        <button class="btn btn-ghost" data-close-modal="modalAddArticle" aria-label="Đóng">✕</button>
       </div>
       <div class="form-group">
         <label class="form-label">Tiêu đề bài báo</label>
@@ -1405,17 +1866,16 @@
        0. SUPABASE CLOUD SYNC CONFIGURATION (NATIVE FETCH API)
        ========================================================= */
     const DEFAULT_CLOUD_CONFIG = {
-      supabaseUrl: '', // Dán Project URL của bạn vào đây khi đưa lên GitHub Pages
-      supabaseKey: '', // Dán Anon Public Key của bạn vào đây
-      workspaceId: 'surgical-hub-main' // Mã kho dữ liệu dùng chung
+      supabaseUrl: '', // Không dán khóa trực tiếp lên repo public GitHub
+      supabaseKey: '',
+      workspaceId: 'surgical-hub-main'
     };
     const CLOUD_CONFIG_KEY = 'personal_surgical_hub_cloud_cfg_v1';
-
-    /* =========================================================
-       1. CONSTANTS & DEFAULT DATA
-       ========================================================= */
     const STORAGE_KEY = 'personal_surgical_hub_v3';
 
+    /* =========================================================
+       1. CONSTANTS & DEFAULT SEED DATA
+       ========================================================= */
     const SPECIALTY_META = {
       cardiac: { label: '❤️ Tim mạch', cls: 'badge-cardiac' },
       thoracic: { label: '🫁 Lồng ngực', cls: 'badge-thoracic' },
@@ -1652,18 +2112,21 @@
     let flashcardIdx = 0;
     let flashcardFlipped = false;
     let confirmCallback = null;
-    let importTargetMode = 'wiki'; // 'wiki' or 'case'
+    let importTargetMode = 'wiki';
     let cloudConfig = { ...DEFAULT_CLOUD_CONFIG };
     let isReadOnly = false;
     let cloudPushTimer = null;
 
+    /* =========================================================
+       3. SUPABASE CLOUD SYNC HELPERS
+       ========================================================= */
     function isCloudConfigured() {
       return Boolean(cloudConfig.supabaseUrl && cloudConfig.supabaseKey && cloudConfig.workspaceId);
     }
 
     function getSupabaseHeaders(extra = {}) {
       const headers = { 'apikey': cloudConfig.supabaseKey, ...extra };
-      // Chỉ gửi Authorization Bearer với khóa JWT cũ (bắt đầu bằng eyJ); khóa mới sb_publishable_ chỉ dùng apikey
+      // Chỉ gửi Authorization Bearer với khóa JWT cũ (eyJ...); khóa mới sb_publishable_ chỉ dùng apikey
       if (cloudConfig.supabaseKey.startsWith('eyJ')) {
         headers['Authorization'] = `Bearer ${cloudConfig.supabaseKey}`;
       }
@@ -1690,28 +2153,34 @@
     function setSyncPillState(state, detail = '') {
       const pill = document.getElementById('btnSyncPill');
       const badge = document.getElementById('cloudCardStatusBadge');
+      const sideText = document.getElementById('sidebarStatusText');
       if (!pill) return;
       pill.className = 'sync-pill';
+
       if (state === 'local') {
         pill.innerHTML = '<span class="sync-icon">💾</span><span class="sync-label"> Cục bộ</span>';
         pill.title = 'Lưu cục bộ — nhấn để cài đặt đồng bộ Cloud';
-        if (badge) badge.textContent = 'Chưa kết nối';
+        if (badge) { badge.className = 'badge badge-neutral'; badge.textContent = 'Chưa kết nối'; }
+        if (sideText) sideText.textContent = 'Lưu cục bộ • Offline';
       } else if (state === 'syncing') {
         pill.classList.add('syncing');
         pill.innerHTML = '<span class="sync-icon">🔄</span><span class="sync-label"> Đang đồng bộ...</span>';
         pill.title = 'Đang đồng bộ với Supabase...';
-        if (badge) badge.textContent = 'Đang đồng bộ...';
+        if (badge) { badge.className = 'badge badge-vascular'; badge.textContent = 'Đang đồng bộ...'; }
+        if (sideText) sideText.textContent = 'Đang đồng bộ Cloud...';
       } else if (state === 'synced') {
         pill.classList.add('synced');
         const hhmm = detail || new Date().toTimeString().slice(0, 5);
         pill.innerHTML = `<span class="sync-icon">☁️</span><span class="sync-label"> Đã đồng bộ (${hhmm})</span>`;
         pill.title = `Đã đồng bộ Cloud lúc ${hhmm}`;
-        if (badge) badge.textContent = `Đã đồng bộ (${hhmm})`;
+        if (badge) { badge.className = 'badge badge-success'; badge.textContent = `Đã đồng bộ (${hhmm})`; }
+        if (sideText) sideText.textContent = `Cloud Sync • ${hhmm}`;
       } else if (state === 'error') {
         pill.classList.add('error');
-        pill.innerHTML = '<span class="sync-icon">⚠️</span><span class="sync-label"> Ngoại tuyến (Đã lưu máy)</span>';
+        pill.innerHTML = '<span class="sync-icon">⚠️</span><span class="sync-label"> Lỗi / Ngoại tuyến</span>';
         pill.title = detail || 'Ngoại tuyến — dữ liệu vẫn lưu trên máy';
-        if (badge) badge.textContent = detail || 'Lỗi kết nối / Ngoại tuyến';
+        if (badge) { badge.className = 'badge badge-warning'; badge.textContent = detail || 'Lỗi kết nối / Ngoại tuyến'; }
+        if (sideText) sideText.textContent = 'Offline • Đã lưu máy';
       }
     }
 
@@ -1723,13 +2192,10 @@
       setSyncPillState('syncing');
       try {
         const endpoint = `${cloudConfig.supabaseUrl}/rest/v1/surgical_hub_store?id=eq.${encodeURIComponent(cloudConfig.workspaceId)}&select=data,updated_at`;
-        const res = await fetch(endpoint, {
-          method: 'GET',
-          headers: getSupabaseHeaders()
-        });
+        const res = await fetch(endpoint, { method: 'GET', headers: getSupabaseHeaders() });
         if (!res.ok) {
           const errText = await res.text().catch(() => '');
-          throw new Error(`HTTP ${res.status}${errText ? ' — ' + errText.slice(0, 80) : ''}`);
+          throw new Error(`HTTP ${res.status}${errText ? ' — ' + errText.slice(0, 90) : ''}`);
         }
         const rows = await res.json();
         if (Array.isArray(rows) && rows.length > 0 && rows[0].data) {
@@ -1739,7 +2205,7 @@
           if (!silent || cloudTs >= localTs) {
             appData = Object.assign(getDefaultData(), cloudData);
             appData._updatedAt = cloudTs || Date.now();
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
             if (appData.monographs.length > 0 && !appData.monographs.some(m => m.id === activeMonographId)) {
               activeMonographId = appData.monographs[0].id;
             }
@@ -1747,16 +2213,15 @@
               activeCaseId = appData.cases[0].id;
             }
             applyTheme(appData.theme || 'light');
-            switchView(activeView);
+            renderActiveView();
           }
           setSyncPillState('synced');
           if (!silent) showToast('⬇️ Đã tải dữ liệu mới nhất từ Cloud!');
           return true;
-        } else {
-          setSyncPillState('synced');
-          if (!silent) showToast('☁️ Kết nối thành công! Kho Cloud đang trống, hãy nhấn "Đẩy dữ liệu lên Cloud".');
-          return true;
         }
+        setSyncPillState('synced');
+        if (!silent) showToast('☁️ Kết nối thành công! Kho Cloud đang trống, hãy nhấn "Đẩy dữ liệu lên Cloud".');
+        return true;
       } catch (err) {
         setSyncPillState('error', err.message);
         if (!silent) showToast(`⚠️ Không thể tải từ Cloud (${err.message}).`);
@@ -1785,7 +2250,7 @@
         });
         if (!res.ok) {
           const errText = await res.text().catch(() => '');
-          throw new Error(`HTTP ${res.status}${errText ? ' — ' + errText.slice(0, 80) : ''}`);
+          throw new Error(`HTTP ${res.status}${errText ? ' — ' + errText.slice(0, 90) : ''}`);
         }
         setSyncPillState('synced');
         if (!silent) showToast('⬆️ Đã đẩy toàn bộ dữ liệu lên Cloud!');
@@ -1800,33 +2265,41 @@
     function scheduleCloudPush() {
       if (!isCloudConfigured() || isReadOnly) return;
       clearTimeout(cloudPushTimer);
-      cloudPushTimer = setTimeout(() => { pushToCloud(true); }, 800);
+      cloudPushTimer = setTimeout(() => { pushToCloud(true); }, 900);
     }
 
     function applyReadOnlyUI() {
       if (!isReadOnly) return;
+      document.body.classList.add('read-only');
       document.getElementById('roBanner').style.display = 'flex';
-      const disableIds = [
-        'btnQuickNewCase', 'btnNewMonograph', 'btnWikiImportFile', 'btnSaveMonograph',
-        'btnDeleteMonograph', 'btnNewCase', 'btnCaseImportFile', 'btnSaveCase',
-        'btnDeleteCase', 'btnAttachAnonToCase', 'btnPushCloud', 'btnResetDemoData'
-      ];
-      disableIds.forEach(id => {
+      // Khóa chỉnh sửa trực tiếp các ô nhập liệu Case & Checklist trong chế độ chỉ xem
+      ['caseCodeInput', 'caseSpecialtyInput', 'caseDateInput', 'caseRoleInput', 'caseDiagnosisInput', 'caseProcedureInput'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) { el.disabled = true; el.style.opacity = '0.45'; el.style.pointerEvents = 'none'; }
+        if (el) el.disabled = true;
       });
     }
 
+    /* =========================================================
+       4. STORAGE & COMMON UTILITIES
+       ========================================================= */
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          const parsed = JSON.parse(raw);
-          appData = Object.assign(getDefaultData(), parsed);
+          appData = Object.assign(getDefaultData(), JSON.parse(raw));
         }
       } catch (e) {
         appData = getDefaultData();
       }
+      if (!Array.isArray(appData.monographs)) appData.monographs = [];
+      if (!Array.isArray(appData.cases)) appData.cases = [];
+      if (!Array.isArray(appData.articles)) appData.articles = [];
+      if (!Array.isArray(appData.flashcards)) appData.flashcards = [];
+      if (!Array.isArray(appData.researchNotes)) appData.researchNotes = [];
+      if (!Array.isArray(appData.personalNotesList)) appData.personalNotesList = [];
+      if (!appData.checklistState || typeof appData.checklistState !== 'object') appData.checklistState = {};
+      if (!appData.streak) appData.streak = { count: 0, lastDate: '' };
+
       if (appData.monographs.length > 0) activeMonographId = appData.monographs[0].id;
       if (appData.cases.length > 0) activeCaseId = appData.cases[0].id;
     }
@@ -1834,7 +2307,7 @@
     function saveData() {
       if (isReadOnly) {
         showToast('👁️ Đang ở chế độ Chỉ xem (Read-only).');
-        return;
+        return false;
       }
       appData._updatedAt = Date.now();
       try {
@@ -1843,17 +2316,16 @@
         showToast('⚠️ Bộ nhớ trình duyệt gần đầy, hãy xuất sao lưu JSON.');
       }
       scheduleCloudPush();
+      return true;
     }
 
-    /* =========================================================
-       3. UTILITIES (HTML ESCAPE, TOAST, MODAL, CLIPBOARD, MARKDOWN)
-       ========================================================= */
     function escapeHtml(str) {
-      return String(str || '')
+      return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function showToast(msg) {
@@ -1863,7 +2335,7 @@
       el.className = 'toast';
       el.textContent = msg;
       container.appendChild(el);
-      setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 2800);
+      setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 3000);
     }
 
     function openModal(id) {
@@ -1877,6 +2349,7 @@
     }
 
     function askConfirm(title, message, onYes) {
+      if (isReadOnly) { showToast('👁️ Chế độ Chỉ xem không thể xóa dữ liệu.'); return; }
       document.getElementById('confirmTitle').textContent = title;
       document.getElementById('confirmMessage').textContent = message;
       confirmCallback = onYes;
@@ -1886,6 +2359,7 @@
     function copyTextToClipboard(text) {
       const ta = document.createElement('textarea');
       ta.value = text;
+      ta.setAttribute('readonly', '');
       ta.style.position = 'fixed';
       ta.style.opacity = '0';
       document.body.appendChild(ta);
@@ -1910,23 +2384,24 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
+    /* Clean Markdown Renderer wrapping tables in .table-wrap for mobile horizontal scroll */
     function renderMarkdown(md) {
       if (!md) return '<p style="color:var(--text-muted)">Chưa có nội dung.</p>';
-      const lines = md.split('\n');
+      const lines = md.split(/\r?\n/);
       let html = '';
       let inUl = false, inOl = false, inTable = false;
 
       const formatInline = (txt) => escapeHtml(txt)
         .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
         .replace(/\*(.+?)\*/g, '<em>$1</em>')
-        .replace(/`(.+?)`/g, '<code style="background:var(--bg-subtle);padding:1px 5px;border-radius:4px;">$1</code>');
+        .replace(/`(.+?)`/g, '<code style="background:var(--bg-subtle);border:1px solid var(--border-color);padding:1px 5px;border-radius:4px;">$1</code>');
 
       const closeLists = () => {
         if (inUl) { html += '</ul>'; inUl = false; }
         if (inOl) { html += '</ol>'; inOl = false; }
       };
       const closeTable = () => {
-        if (inTable) { html += '</tbody></table>'; inTable = false; }
+        if (inTable) { html += '</tbody></table></div>'; inTable = false; }
       };
 
       for (let i = 0; i < lines.length; i++) {
@@ -1938,15 +2413,14 @@
           const cells = line.slice(1, -1).split('|').map(c => c.trim());
           if (cells.every(c => /^:?-+:?$/.test(c))) continue;
           if (!inTable) {
-            html += '<table><thead><tr>' + cells.map(c => `<th>${formatInline(c)}</th>`).join('') + '</tr></thead><tbody>';
+            html += '<div class="table-wrap"><table><thead><tr>' + cells.map(c => `<th>${formatInline(c)}</th>`).join('') + '</tr></thead><tbody>';
             inTable = true;
           } else {
             html += '<tr>' + cells.map(c => `<td>${formatInline(c)}</td>`).join('') + '</tr>';
           }
           continue;
-        } else {
-          closeTable();
         }
+        closeTable();
 
         if (line.startsWith('### ')) { closeLists(); html += `<h3>${formatInline(line.slice(4))}</h3>`; }
         else if (line.startsWith('## ')) { closeLists(); html += `<h2>${formatInline(line.slice(3))}</h2>`; }
@@ -1971,48 +2445,101 @@
     }
 
     /* =========================================================
-       4. PURE-JS OFFLINE .DOCX READER & WORD (.DOC) EXPORTER
+       5. OFFLINE .DOCX READER (CENTRAL DIRECTORY) & WORD EXPORTER
        ========================================================= */
     async function extractTextFromDocxPureJS(arrayBuffer) {
       const bytes = new Uint8Array(arrayBuffer);
       const view = new DataView(arrayBuffer);
-      let offset = 0;
+      const decoder = new TextDecoder('utf-8');
 
-      while (offset + 30 < bytes.length) {
-        if (view.getUint32(offset, true) !== 0x04034b50) break;
-        const compression = view.getUint16(offset + 8, true);
-        const compSize = view.getUint32(offset + 18, true);
-        const nameLen = view.getUint16(offset + 26, true);
-        const extraLen = view.getUint16(offset + 28, true);
-        const name = new TextDecoder().decode(bytes.slice(offset + 30, offset + 30 + nameLen));
-        const dataStart = offset + 30 + nameLen + extraLen;
-        const dataEnd = dataStart + compSize;
+      let compSize = -1;
+      let compression = 0;
+      let localOffset = -1;
 
-        if (name === 'word/document.xml') {
-          let xmlBytes = bytes.slice(dataStart, dataEnd);
-          if (compression === 8) {
-            if (typeof DecompressionStream === 'undefined') {
-              throw new Error('Trình duyệt hiện tại không hỗ trợ DecompressionStream để giải nén .docx. Hãy lưu file sang .txt hoặc .md.');
-            }
-            const ds = new DecompressionStream('deflate-raw');
-            const stream = new Blob([xmlBytes]).stream().pipeThrough(ds);
-            xmlBytes = new Uint8Array(await new Response(stream).arrayBuffer());
-          }
-          const xmlStr = new TextDecoder('utf-8').decode(xmlBytes);
-          const doc = new DOMParser().parseFromString(xmlStr, 'application/xml');
-          const paragraphs = Array.from(doc.getElementsByTagName('w:p'));
-          return paragraphs.map(p => {
-            const texts = Array.from(p.getElementsByTagName('w:t')).map(t => t.textContent);
-            return texts.join('').trim();
-          }).filter(Boolean).join('\n\n');
-        }
-        offset = dataEnd;
+      // 1. Đọc End of Central Directory (hỗ trợ cả file Word/Google Docs có cờ data descriptor)
+      let eocdOffset = -1;
+      const minEocd = Math.max(0, bytes.length - 65558);
+      for (let i = bytes.length - 22; i >= minEocd; i--) {
+        if (view.getUint32(i, true) === 0x06054b50) { eocdOffset = i; break; }
       }
-      throw new Error('Không tìm thấy nội dung word/document.xml trong file .docx.');
+
+      if (eocdOffset !== -1) {
+        const cdEntries = view.getUint16(eocdOffset + 10, true);
+        let cdOffset = view.getUint32(eocdOffset + 16, true);
+        for (let idx = 0; idx < cdEntries && cdOffset + 46 <= bytes.length; idx++) {
+          if (view.getUint32(cdOffset, true) !== 0x02014b50) break;
+          const method = view.getUint16(cdOffset + 10, true);
+          const cSize = view.getUint32(cdOffset + 20, true);
+          const nameLen = view.getUint16(cdOffset + 28, true);
+          const extraLen = view.getUint16(cdOffset + 30, true);
+          const commentLen = view.getUint16(cdOffset + 32, true);
+          const lOffset = view.getUint32(cdOffset + 42, true);
+          const entryName = decoder.decode(bytes.slice(cdOffset + 46, cdOffset + 46 + nameLen));
+          if (entryName === 'word/document.xml') {
+            compression = method;
+            compSize = cSize;
+            localOffset = lOffset;
+            break;
+          }
+          cdOffset += 46 + nameLen + extraLen + commentLen;
+        }
+      }
+
+      // 2. Fallback: quét Local File Headers nếu không thấy Central Directory
+      if (localOffset === -1) {
+        let off = 0;
+        while (off + 30 < bytes.length) {
+          if (view.getUint32(off, true) !== 0x04034b50) break;
+          const method = view.getUint16(off + 8, true);
+          const cSize = view.getUint32(off + 18, true);
+          const nameLen = view.getUint16(off + 26, true);
+          const extraLen = view.getUint16(off + 28, true);
+          const entryName = decoder.decode(bytes.slice(off + 30, off + 30 + nameLen));
+          if (entryName === 'word/document.xml') {
+            compression = method;
+            compSize = cSize;
+            localOffset = off;
+            break;
+          }
+          off += 30 + nameLen + extraLen + cSize;
+        }
+      }
+
+      if (localOffset === -1 || compSize < 0) {
+        throw new Error('Không tìm thấy nội dung word/document.xml trong file .docx.');
+      }
+
+      const lNameLen = view.getUint16(localOffset + 26, true);
+      const lExtraLen = view.getUint16(localOffset + 28, true);
+      const dataStart = localOffset + 30 + lNameLen + lExtraLen;
+      let xmlBytes = bytes.slice(dataStart, dataStart + compSize);
+
+      if (compression === 8) {
+        if (typeof DecompressionStream === 'undefined') {
+          throw new Error('Trình duyệt không hỗ trợ DecompressionStream để giải nén .docx. Hãy lưu file sang .txt hoặc .md.');
+        }
+        const ds = new DecompressionStream('deflate-raw');
+        const stream = new Blob([xmlBytes]).stream().pipeThrough(ds);
+        xmlBytes = new Uint8Array(await new Response(stream).arrayBuffer());
+      }
+
+      const xmlStr = decoder.decode(xmlBytes);
+      const doc = new DOMParser().parseFromString(xmlStr, 'application/xml');
+      const paragraphs = Array.from(doc.getElementsByTagName('w:p'));
+      return paragraphs.map(p => {
+        const text = Array.from(p.getElementsByTagName('w:t')).map(t => t.textContent).join('').trim();
+        if (!text) return '';
+        const pStyleEl = p.getElementsByTagName('w:pStyle')[0];
+        const styleVal = (pStyleEl && pStyleEl.getAttribute('w:val') || '').toLowerCase();
+        if (styleVal === 'title' || styleVal === 'heading1') return `# ${text}`;
+        if (styleVal === 'heading2') return `## ${text}`;
+        if (styleVal === 'heading3') return `### ${text}`;
+        return text;
+      }).filter(Boolean).join('\n\n');
     }
 
     async function readUploadedFileText(file) {
-      const ext = file.name.split('.').pop().toLowerCase();
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
       if (ext === 'docx') {
         const buf = await file.arrayBuffer();
         return await extractTextFromDocxPureJS(buf);
@@ -2044,7 +2571,7 @@
         const hit = patterns.find(p => p.re.test(trimmed));
         if (hit && trimmed.length < 100) {
           currentId = hit.id;
-          if (!scare[currentId]) {
+          if (!Object.prototype.hasOwnProperty.call(scare, currentId)) {
             scare[currentId] = '';
             matchedCount++;
           }
@@ -2087,7 +2614,7 @@
     function exportMonographToWord(mono) {
       const html = buildWordDocHtml(renderMarkdown(mono.content), mono.title);
       const blob = new Blob(['\ufeff', html], { type: 'application/msword;charset=utf-8' });
-      const safeName = mono.title.replace(/[^\p{L}\p{N}_-]+/gu, '_');
+      const safeName = (mono.title || 'Chuyen_de').replace(/[^\p{L}\p{N}_-]+/gu, '_');
       downloadBlob(`${safeName}.doc`, blob);
       showToast(`📄 Đã xuất chuyên đề ra Word (${safeName}.doc)!`);
     }
@@ -2105,7 +2632,7 @@
       </table>`;
 
       SCARE_SECTIONS.forEach(sec => {
-        const text = (c.scare[sec.id] || '').trim();
+        const text = ((c.scare && c.scare[sec.id]) || '').trim();
         body += `<h2>${escapeHtml(sec.title)}</h2>`;
         if (text) {
           text.split(/\n+/).forEach(p => { body += `<p>${escapeHtml(p)}</p>`; });
@@ -2128,11 +2655,12 @@
     }
 
     /* =========================================================
-       5. NAVIGATION & THEME
+       6. NAVIGATION & THEME
        ========================================================= */
     function applyTheme(theme) {
-      document.documentElement.setAttribute('data-theme', theme);
-      const isDark = theme === 'dark';
+      const normalized = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', normalized);
+      const isDark = normalized === 'dark';
       document.getElementById('btnThemeToggle').innerHTML = isDark
         ? '<span>☀️</span><span class="hide-mobile"> Sáng</span>'
         : '<span>🌙</span><span class="hide-mobile"> Tối</span>';
@@ -2141,23 +2669,13 @@
       if (metaTheme) metaTheme.setAttribute('content', isDark ? '#111827' : '#ffffff');
     }
 
-    function switchView(viewName) {
-      activeView = viewName;
-      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
-      const target = document.getElementById('view-' + viewName);
-      if (target) target.classList.add('active');
-
-      document.querySelectorAll('#desktopNav .nav-item, #mobileNav .mobile-nav-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.view === viewName);
-      });
-
-      if (viewName === 'dashboard') renderDashboard();
-      if (viewName === 'wiki') renderWiki();
-      if (viewName === 'cases') renderCases();
-      if (viewName === 'research') renderResearch();
-      if (viewName === 'journal') renderJournal();
-      if (viewName === 'personal') renderPersonal();
-      if (window.innerWidth <= 768) window.scrollTo(0, 0);
+    function renderActiveView() {
+      if (activeView === 'dashboard') renderDashboard();
+      if (activeView === 'wiki') renderWiki();
+      if (activeView === 'cases') renderCases();
+      if (activeView === 'research') renderResearch();
+      if (activeView === 'journal') renderJournal();
+      if (activeView === 'personal') renderPersonal();
     }
 
     function switchView(viewName) {
@@ -2170,19 +2688,15 @@
         btn.classList.toggle('active', btn.dataset.view === viewName);
       });
 
-      if (viewName === 'dashboard') renderDashboard();
-      if (viewName === 'wiki') renderWiki();
-      if (viewName === 'cases') renderCases();
-      if (viewName === 'research') renderResearch();
-      if (viewName === 'journal') renderJournal();
-      if (viewName === 'personal') renderPersonal();
+      renderActiveView();
+      if (window.innerWidth <= 960) window.scrollTo(0, 0);
     }
 
     /* =========================================================
-       6. RENDER FUNCTIONS FOR ALL 6 MODULES
+       7. MODULE RENDER FUNCTIONS
        ========================================================= */
     function getCaseScarePct(c) {
-      const done = SCARE_SECTIONS.filter(s => (c.scare && c.scare[s.id] || '').trim()).length;
+      const done = SCARE_SECTIONS.filter(s => ((c.scare && c.scare[s.id]) || '').trim()).length;
       return Math.round((done / SCARE_SECTIONS.length) * 100);
     }
 
@@ -2206,22 +2720,22 @@
       let html = '';
       filteredCases.slice(0, 3).forEach(c => {
         const meta = SPECIALTY_META[c.specialty] || SPECIALTY_META.cardiac;
-        html += `<div class="list-item" data-open-case="${c.id}" style="border:1px solid var(--border-color);">
+        html += `<div class="list-item" data-open-case="${escapeHtml(c.id)}">
           <div class="list-item-row">
-            <strong>🩺 ${escapeHtml(c.code)} — ${escapeHtml(c.diagnosis)}</strong>
+            <div class="list-item-title">🩺 ${escapeHtml(c.code)} — ${escapeHtml(c.diagnosis)}</div>
             <span class="badge ${meta.cls}">${meta.label}</span>
           </div>
-          <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">Tiến độ SCARE: ${getCaseScarePct(c)}%</div>
+          <div style="font-size:12px; color:var(--text-muted);">Tiến độ SCARE: <strong>${getCaseScarePct(c)}%</strong></div>
         </div>`;
       });
       filteredMonos.slice(0, 3).forEach(m => {
         const meta = SPECIALTY_META[m.specialty] || SPECIALTY_META.cardiac;
-        html += `<div class="list-item" data-open-mono="${m.id}" style="border:1px solid var(--border-color);">
+        html += `<div class="list-item" data-open-mono="${escapeHtml(m.id)}">
           <div class="list-item-row">
-            <strong>📚 ${escapeHtml(m.title)}</strong>
+            <div class="list-item-title">📚 ${escapeHtml(m.title)}</div>
             <span class="badge ${meta.cls}">${meta.label}</span>
           </div>
-          <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">Cập nhật: ${escapeHtml(m.updatedAt)}</div>
+          <div style="font-size:12px; color:var(--text-muted);">Cập nhật: ${escapeHtml(m.updatedAt)}</div>
         </div>`;
       });
       draftsEl.innerHTML = html || '<p style="color:var(--text-muted); font-size:13px;">Chưa có dữ liệu cho chuyên ngành này.</p>';
@@ -2231,14 +2745,21 @@
 
     function renderFlashcard() {
       const cards = appData.flashcards || [];
+      const box = document.getElementById('flashcardBox');
+      const delBtn = document.getElementById('btnDeleteCard');
       if (cards.length === 0) {
+        box.classList.remove('flipped');
+        if (delBtn) delBtn.style.visibility = 'hidden';
         document.getElementById('flashcardCounter').textContent = '0 / 0';
+        document.getElementById('flashcardSideLabel').textContent = 'THẺ ÔN TẬP';
         document.getElementById('flashcardContent').textContent = 'Chưa có thẻ ôn tập nào. Nhấn "+ Thêm thẻ" để tạo.';
         return;
       }
-      const idx = ((flashcardIdx % cards.length) + cards.length) % cards.length;
-      const card = cards[idx];
-      document.getElementById('flashcardCounter').textContent = `${idx + 1} / ${cards.length}`;
+      if (delBtn) delBtn.style.visibility = 'visible';
+      flashcardIdx = ((flashcardIdx % cards.length) + cards.length) % cards.length;
+      const card = cards[flashcardIdx];
+      box.classList.toggle('flipped', flashcardFlipped);
+      document.getElementById('flashcardCounter').textContent = `${flashcardIdx + 1} / ${cards.length}`;
       document.getElementById('flashcardSideLabel').textContent = flashcardFlipped
         ? 'ĐÁP ÁN / ĐIỂM CỐT LÕI (Nhấn để quay lại)'
         : 'CÂU HỎI LÂM SÀNG (Nhấn để lật đáp án)';
@@ -2266,19 +2787,17 @@
         return matchSpec && matchQ;
       });
 
-      const wikiCountEl = document.getElementById('wikiListCount');
-      if (wikiCountEl) wikiCountEl.textContent = filtered.length;
-
+      document.getElementById('wikiListCount').textContent = filtered.length;
       const listEl = document.getElementById('wikiListContainer');
       if (filtered.length === 0) {
         listEl.innerHTML = '<p style="font-size:13px; color:var(--text-muted); padding:8px;">Không tìm thấy chuyên đề phù hợp.</p>';
       } else {
         listEl.innerHTML = filtered.map(m => {
           const meta = SPECIALTY_META[m.specialty] || SPECIALTY_META.cardiac;
-          return `<div class="list-item ${m.id === activeMonographId ? 'active' : ''}" data-select-mono="${m.id}">
+          return `<div class="list-item ${m.id === activeMonographId ? 'active' : ''}" data-select-mono="${escapeHtml(m.id)}">
             <div class="list-item-row">
-              <div style="font-weight:600; font-size:13px; margin-bottom:4px;">${escapeHtml(m.title)}</div>
-              <button class="btn-icon-del" data-del-mono="${m.id}" title="Xóa chuyên đề">🗑️</button>
+              <div class="list-item-title">${escapeHtml(m.title)}</div>
+              <button class="btn-icon-del write-only" data-del-mono="${escapeHtml(m.id)}" title="Xóa chuyên đề">🗑️</button>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
               <span class="badge ${meta.cls}">${meta.label}</span>
@@ -2322,11 +2841,30 @@
       document.getElementById('editWikiTags').value = (active.tags || []).join(', ');
       document.getElementById('editWikiContent').value = active.content;
 
-      const isEdit = wikiMode === 'edit';
+      const isEdit = !isReadOnly && wikiMode === 'edit';
       document.getElementById('wikiReadPane').style.display = isEdit ? 'none' : 'block';
       document.getElementById('wikiEditPane').style.display = isEdit ? 'block' : 'none';
       document.getElementById('btnWikiModeView').classList.toggle('btn-mode-active', !isEdit);
       document.getElementById('btnWikiModeEdit').classList.toggle('btn-mode-active', isEdit);
+    }
+
+    function saveActiveMonograph() {
+      const m = appData.monographs.find(x => x.id === activeMonographId);
+      if (!m) return;
+      if (wikiMode === 'edit') {
+        m.title = document.getElementById('editWikiTitle').value.trim() || 'Chuyên đề chưa đặt tên';
+        m.specialty = document.getElementById('editWikiSpecialty').value;
+        m.tags = document.getElementById('editWikiTags').value
+          .split(',')
+          .map(t => t.trim())
+          .filter(Boolean);
+        m.content = document.getElementById('editWikiContent').value;
+        m.updatedAt = new Date().toISOString().slice(0, 10);
+      }
+      if (!saveData()) return;
+      wikiMode = 'view';
+      renderWiki();
+      showToast('💾 Đã lưu chuyên đề!');
     }
 
     function deleteMonographById(id) {
@@ -2362,17 +2900,14 @@
       const active = appData.cases.find(c => c.id === activeCaseId) || appData.cases[0];
       activeCaseId = active.id;
 
-      const caseCountEl = document.getElementById('caseListCount');
-      if (caseCountEl) caseCountEl.textContent = appData.cases.length;
-
-      // Left column case list
+      document.getElementById('caseListCount').textContent = appData.cases.length;
       document.getElementById('caseListContainer').innerHTML = appData.cases.map(c => {
         const meta = SPECIALTY_META[c.specialty] || SPECIALTY_META.cardiac;
         const pct = getCaseScarePct(c);
-        return `<div class="list-item ${c.id === activeCaseId ? 'active' : ''}" data-select-case="${c.id}">
+        return `<div class="list-item ${c.id === activeCaseId ? 'active' : ''}" data-select-case="${escapeHtml(c.id)}">
           <div class="list-item-row">
-            <div style="font-weight:600; font-size:13px; margin-bottom:4px;">${escapeHtml(c.code)} — ${escapeHtml(c.diagnosis)}</div>
-            <button class="btn-icon-del" data-del-case="${c.id}" title="Xóa ca lâm sàng">🗑️</button>
+            <div class="list-item-title">${escapeHtml(c.code)} — ${escapeHtml(c.diagnosis)}</div>
+            <button class="btn-icon-del write-only" data-del-case="${escapeHtml(c.id)}" title="Xóa ca lâm sàng">🗑️</button>
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
             <span class="badge ${meta.cls}">${meta.label}</span>
@@ -2381,7 +2916,6 @@
         </div>`;
       }).join('');
 
-      // Metadata form
       document.getElementById('caseCodeInput').value = active.code || '';
       document.getElementById('caseSpecialtyInput').value = active.specialty || 'cardiac';
       document.getElementById('caseDateInput').value = active.surgeryDate || '';
@@ -2389,24 +2923,21 @@
       document.getElementById('caseDiagnosisInput').value = active.diagnosis || '';
       document.getElementById('caseProcedureInput').value = active.procedure || '';
 
-      // Progress bar
       const pct = getCaseScarePct(active);
       document.getElementById('scareProgressText').textContent = `${pct}%`;
       document.getElementById('scareProgressBar').style.width = `${pct}%`;
 
-      // 9 SCARE Editors
       document.getElementById('scareEditorsContainer').innerHTML = SCARE_SECTIONS.map(sec => {
         const val = (active.scare && active.scare[sec.id]) || '';
         return `<div class="form-group">
-          <label class="form-label" style="display:flex; justify-content:space-between;">
+          <label class="form-label" style="display:flex; justify-content:space-between; gap:8px;">
             <span>${escapeHtml(sec.title)}</span>
             <span style="color:${val.trim() ? 'var(--success)' : 'var(--text-muted)'}; font-weight:500;">${val.trim() ? '✓ Đã nhập' : 'Chưa nhập'}</span>
           </label>
-          <textarea class="form-control scare-textarea" data-scare-id="${sec.id}" rows="3" placeholder="Nhập nội dung ${escapeHtml(sec.title)}...">${escapeHtml(val)}</textarea>
+          <textarea class="form-control scare-textarea" data-scare-id="${sec.id}" rows="3" ${isReadOnly ? 'readonly' : ''} placeholder="Nhập nội dung ${escapeHtml(sec.title)}...">${escapeHtml(val)}</textarea>
         </div>`;
       }).join('');
 
-      // Attached Images Gallery
       const gallery = document.getElementById('caseImagesGallery');
       const imgs = active.images || [];
       if (imgs.length === 0) {
@@ -2415,7 +2946,7 @@
         gallery.innerHTML = imgs.map((im, idx) => `
           <div class="case-img-card">
             <img src="${im.dataUrl}" alt="${escapeHtml(im.caption)}" />
-            <button class="case-img-del" data-del-case-img="${idx}" title="Xóa ảnh">✕</button>
+            <button class="case-img-del write-only" data-del-case-img="${idx}" title="Xóa ảnh">✕</button>
             <div class="case-img-caption" title="${escapeHtml(im.caption)}">${escapeHtml(im.caption)}</div>
           </div>
         `).join('');
@@ -2435,12 +2966,13 @@
       document.querySelectorAll('.scare-textarea').forEach(ta => {
         c.scare[ta.dataset.scareId] = ta.value;
       });
-      saveData();
+      if (!saveData()) return;
       renderCases();
       showToast('💾 Đã lưu hồ sơ ca lâm sàng!');
     }
 
     function createNewCase() {
+      if (isReadOnly) { showToast('👁️ Chế độ Chỉ xem không thể tạo ca mới.'); return; }
       const num = String(appData.cases.length + 1).padStart(3, '0');
       const newCase = {
         id: 'case-' + Date.now(),
@@ -2485,7 +3017,6 @@
         b.classList.toggle('active', b.dataset.rtab === activeResearchTab);
       });
 
-      // Checklists
       const type = document.getElementById('checklistTypeSelect').value;
       const items = RESEARCH_CHECKLISTS[type] || [];
       let done = 0;
@@ -2493,8 +3024,8 @@
         const key = `${type}_${idx}`;
         const checked = Boolean(appData.checklistState[key]);
         if (checked) done++;
-        return `<label style="display:flex; gap:10px; align-items:flex-start; padding:9px 0; border-bottom:1px solid var(--border-color); cursor:pointer;">
-          <input type="checkbox" data-check-key="${key}" ${checked ? 'checked' : ''} style="margin-top:3px;" />
+        return `<label style="display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--border-color); cursor:pointer;">
+          <input type="checkbox" data-check-key="${key}" ${checked ? 'checked' : ''} ${isReadOnly ? 'disabled' : ''} style="margin-top:4px; width:16px; height:16px; flex-shrink:0;" />
           <span style="font-size:13.5px; ${checked ? 'text-decoration:line-through; color:var(--text-muted);' : ''}">${escapeHtml(txt)}</span>
         </label>`;
       }).join('');
@@ -2502,31 +3033,29 @@
       document.getElementById('researchChecklistPct').textContent = `${pct}% (${done}/${items.length})`;
       document.getElementById('researchChecklistBar').style.width = `${pct}%`;
 
-      // Phrasebank
       const sec = document.getElementById('phraseSectionSelect').value;
       const phrases = PHRASEBANK[sec] || [];
       document.getElementById('phrasebankContainer').innerHTML = phrases.map((p, idx) => `
         <div class="phrase-card">
-          <span style="font-size:13px;">${escapeHtml(p)}</span>
+          <span style="font-size:13.5px; line-height:1.55;">${escapeHtml(p)}</span>
           <button class="btn btn-secondary btn-sm" data-copy-phrase="${sec}|${idx}">📋 Copy</button>
         </div>
       `).join('');
 
-      // Personal Research Notes & Prompts
       const notes = appData.researchNotes || [];
       document.getElementById('researchNotesList').innerHTML = notes.length === 0
         ? '<p style="color:var(--text-muted); font-size:13px;">Chưa có ghi chú hoặc Prompt nào.</p>'
         : notes.map(n => `
           <div class="phrase-card" style="flex-direction:column; align-items:stretch;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <strong>${escapeHtml(n.title)}</strong>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong style="font-size:13.5px;">${escapeHtml(n.title)}</strong>
               <div style="display:flex; gap:6px;">
-                <button class="btn btn-secondary btn-sm" data-copy-rn="${n.id}">📋 Copy</button>
-                <button class="btn btn-secondary btn-sm" data-edit-rn="${n.id}">✏️ Sửa</button>
-                <button class="btn btn-danger btn-sm" data-del-rn="${n.id}">🗑️</button>
+                <button class="btn btn-secondary btn-sm" data-copy-rn="${escapeHtml(n.id)}">📋 Copy</button>
+                <button class="btn btn-secondary btn-sm write-only" data-edit-rn="${escapeHtml(n.id)}">✏️ Sửa</button>
+                <button class="btn btn-danger btn-sm write-only" data-del-rn="${escapeHtml(n.id)}">🗑️</button>
               </div>
             </div>
-            <p style="font-size:13px; color:var(--text-secondary); white-space:pre-wrap; margin-top:4px;">${escapeHtml(n.content)}</p>
+            <p style="font-size:13px; color:var(--text-secondary); white-space:pre-wrap; margin-top:4px; line-height:1.6;">${escapeHtml(n.content)}</p>
           </div>
         `).join('');
     }
@@ -2553,19 +3082,20 @@
               <span class="badge ${meta.cls}">${meta.label}</span>
               <span class="badge badge-neutral">${escapeHtml(a.journal)} • ${escapeHtml(a.date)}</span>
             </div>
-            <button class="btn btn-ghost btn-sm" data-toggle-star="${a.id}" style="font-size:17px; color:${a.saved ? '#eab308' : 'var(--text-muted)'};" title="Lưu bài báo">
-              ${a.saved ? '★' : '☆'}
-            </button>
+            <div style="display:flex; align-items:center; gap:2px;">
+              <button class="btn btn-ghost btn-sm write-only" data-toggle-star="${escapeHtml(a.id)}" style="font-size:18px; color:${a.saved ? '#eab308' : 'var(--text-muted)'};" title="Lưu bài báo">${a.saved ? '★' : '☆'}</button>
+              <button class="btn-icon-del write-only" data-del-art="${escapeHtml(a.id)}" title="Xóa bài báo">🗑️</button>
+            </div>
           </div>
-          <h4 style="font-size:14.5px; font-weight:600; line-height:1.4;">${escapeHtml(a.title)}</h4>
-          <p style="font-size:13px; color:var(--text-secondary); flex:1;">${escapeHtml(a.summary)}</p>
+          <h4 style="font-size:14.5px; font-weight:600; line-height:1.45;">${escapeHtml(a.title)}</h4>
+          <p style="font-size:13px; color:var(--text-secondary); flex:1; line-height:1.55;">${escapeHtml(a.summary)}</p>
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <a href="${escapeHtml(a.url)}" target="_blank" rel="noopener" style="font-size:12px; font-weight:600;">🔗 Xem bài gốc ↗</a>
-            <button class="btn btn-secondary btn-sm" data-copy-vancouver="${a.id}">📋 Trích dẫn Vancouver</button>
+            <a href="${escapeHtml(a.url)}" target="_blank" rel="noopener" style="font-size:12.5px; font-weight:600;">🔗 Xem bài gốc ↗</a>
+            <button class="btn btn-secondary btn-sm" data-copy-vancouver="${escapeHtml(a.id)}">📋 Trích dẫn Vancouver</button>
           </div>
           <details ${a.takeaway ? 'open' : ''} style="margin-top:4px;">
             <summary style="font-size:12.5px; font-weight:600; color:var(--text-secondary); cursor:pointer;">📝 Ghi chú cá nhân (Takeaway)</summary>
-            <input type="text" class="form-control article-takeaway-input" data-takeaway-id="${a.id}" value="${escapeHtml(a.takeaway || '')}" placeholder="Nhập điểm rút ra từ bài báo..." style="margin-top:6px; font-size:12.5px;" />
+            <input type="text" class="form-control article-takeaway-input" data-takeaway-id="${escapeHtml(a.id)}" value="${escapeHtml(a.takeaway || '')}" ${isReadOnly ? 'readonly' : ''} placeholder="Nhập điểm rút ra từ bài báo..." style="margin-top:6px;" />
           </details>
         </div>`;
       }).join('');
@@ -2573,12 +3103,12 @@
 
     /* MODULE 6: PERSONAL CORNER */
     function interpretAbi(val) {
-      if (val > 1.40) return 'Động mạch cứng / vôi hóa (> 1.40)';
-      if (val >= 1.00) return 'Bình thường (1.00 – 1.40)';
-      if (val >= 0.91) return 'Giới hạn (0.91 – 0.99)';
-      if (val >= 0.70) return 'PAD nhẹ (0.70 – 0.90)';
-      if (val >= 0.40) return 'PAD trung bình (0.40 – 0.69)';
-      return 'PAD nặng / Thiếu máu chi đe dọa (< 0.40)';
+      if (val > 1.40) return { text: 'Động mạch cứng / vôi hóa (> 1.40)', cls: 'badge-warning' };
+      if (val >= 1.00) return { text: 'Bình thường (1.00 – 1.40)', cls: 'badge-success' };
+      if (val >= 0.91) return { text: 'Giới hạn (0.91 – 0.99)', cls: 'badge-warning' };
+      if (val >= 0.70) return { text: 'PAD nhẹ (0.70 – 0.90)', cls: 'badge-warning' };
+      if (val >= 0.40) return { text: 'PAD trung bình (0.40 – 0.69)', cls: 'badge-danger' };
+      return { text: 'PAD nặng / Thiếu máu chi đe dọa (< 0.40)', cls: 'badge-danger' };
     }
 
     function updateAbiCalculation() {
@@ -2598,14 +3128,16 @@
 
       const maxRAnkle = Math.max(rDP, rPT);
       const maxLAnkle = Math.max(lDP, lPT);
-      let html = `<div style="font-size:12px; color:var(--text-muted); margin-bottom:4px;">HA cánh tay cao nhất dùng làm mẫu số: <strong>${maxBrach} mmHg</strong></div>`;
+      let html = `<div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">HA cánh tay cao nhất dùng làm mẫu số: <strong>${maxBrach} mmHg</strong></div>`;
       if (maxRAnkle > 0) {
-        const val = (maxRAnkle / maxBrach).toFixed(2);
-        html += `<div><strong>ABI Phải:</strong> <span style="color:var(--vascular); font-weight:700;">${val}</span> — ${interpretAbi(parseFloat(val))}</div>`;
+        const num = maxRAnkle / maxBrach;
+        const info = interpretAbi(num);
+        html += `<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;"><strong>ABI Phải:</strong> <span style="color:var(--vascular); font-weight:700; font-size:15px;">${num.toFixed(2)}</span> <span class="badge ${info.cls}">${info.text}</span></div>`;
       }
       if (maxLAnkle > 0) {
-        const val = (maxLAnkle / maxBrach).toFixed(2);
-        html += `<div><strong>ABI Trái:</strong> <span style="color:var(--vascular); font-weight:700;">${val}</span> — ${interpretAbi(parseFloat(val))}</div>`;
+        const num = maxLAnkle / maxBrach;
+        const info = interpretAbi(num);
+        html += `<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><strong>ABI Trái:</strong> <span style="color:var(--vascular); font-weight:700; font-size:15px;">${num.toFixed(2)}</span> <span class="badge ${info.cls}">${info.text}</span></div>`;
       }
       box.innerHTML = html;
     }
@@ -2615,9 +3147,9 @@
       document.getElementById('personalNotesList').innerHTML = list.length === 0
         ? '<p style="font-size:13px; color:var(--text-muted);">Chưa có ghi chú nào.</p>'
         : list.map(item => `
-          <div class="phrase-card" style="align-items:center;">
-            <span style="font-size:13px;">${escapeHtml(item.text)}</span>
-            <button class="btn-icon-del" data-del-pnote="${item.id}" title="Xóa ghi chú">🗑️</button>
+          <div class="phrase-card" style="align-items:center; flex-direction:row;">
+            <span style="font-size:13.5px; overflow-wrap:anywhere;">${escapeHtml(item.text)}</span>
+            <button class="btn-icon-del write-only" data-del-pnote="${escapeHtml(item.id)}" title="Xóa ghi chú">🗑️</button>
           </div>
         `).join('');
 
@@ -2627,7 +3159,7 @@
     }
 
     /* =========================================================
-       7. IMAGE ANONYMIZER (HTML5 CANVAS)
+       8. IMAGE ANONYMIZER (HTML5 CANVAS)
        ========================================================= */
     let anonImg = null;
     let anonBoxes = [];
@@ -2650,16 +3182,15 @@
 
     function getCanvasCoords(canvas, evt) {
       const rect = canvas.getBoundingClientRect();
-      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
-      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      const pt = evt.touches ? evt.touches[0] : (evt.changedTouches ? evt.changedTouches[0] : evt);
       return {
-        x: (clientX - rect.left) * (canvas.width / rect.width),
-        y: (clientY - rect.top) * (canvas.height / rect.height)
+        x: (pt.clientX - rect.left) * (canvas.width / rect.width),
+        y: (pt.clientY - rect.top) * (canvas.height / rect.height)
       };
     }
 
     /* =========================================================
-       8. GLOBAL SEARCH (Ctrl+K)
+       9. GLOBAL SEARCH (Ctrl+K) & FILE IMPORT HELPER
        ========================================================= */
     function renderGlobalSearchResults(query) {
       const q = (query || '').trim().toLowerCase();
@@ -2667,17 +3198,17 @@
       const results = [];
 
       appData.monographs.forEach(m => {
-        if (!q || m.title.toLowerCase().includes(q) || m.content.toLowerCase().includes(q)) {
+        if (!q || m.title.toLowerCase().includes(q) || (m.content || '').toLowerCase().includes(q) || (m.tags || []).join(' ').toLowerCase().includes(q)) {
           results.push({ type: 'Chuyên đề', title: m.title, kind: 'mono', id: m.id });
         }
       });
       appData.cases.forEach(c => {
-        if (!q || c.code.toLowerCase().includes(q) || c.diagnosis.toLowerCase().includes(q)) {
+        if (!q || (c.code || '').toLowerCase().includes(q) || (c.diagnosis || '').toLowerCase().includes(q) || (c.procedure || '').toLowerCase().includes(q)) {
           results.push({ type: 'Ca lâm sàng', title: `${c.code} — ${c.diagnosis}`, kind: 'case', id: c.id });
         }
       });
       appData.articles.forEach(a => {
-        if (!q || a.title.toLowerCase().includes(q) || a.journal.toLowerCase().includes(q)) {
+        if (!q || (a.title || '').toLowerCase().includes(q) || (a.journal || '').toLowerCase().includes(q)) {
           results.push({ type: a.journal, title: a.title, kind: 'article', id: a.id });
         }
       });
@@ -2687,18 +3218,16 @@
         return;
       }
 
-      container.innerHTML = results.slice(0, 12).map(r => `
-        <div class="list-item" data-search-kind="${r.kind}" data-search-id="${r.id}" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <span style="font-size:13px;">${escapeHtml(r.title)}</span>
+      container.innerHTML = results.slice(0, 14).map(r => `
+        <div class="list-item" data-search-kind="${r.kind}" data-search-id="${escapeHtml(r.id)}" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span style="font-size:13px; overflow-wrap:anywhere;">${escapeHtml(r.title)}</span>
           <span class="badge badge-neutral">${escapeHtml(r.type)}</span>
         </div>
       `).join('');
     }
 
-    /* =========================================================
-       9. FILE IMPORT MODAL HELPER
-       ========================================================= */
     function openFileImportModal(mode) {
+      if (isReadOnly) { showToast('👁️ Chế độ Chỉ xem không thể nhập file.'); return; }
       importTargetMode = mode;
       document.getElementById('importFileInput').value = '';
       document.getElementById('importSelectedFileLabel').textContent = 'Hoặc nhấn để chọn file từ máy tính';
@@ -2722,16 +3251,36 @@
       const txt = document.getElementById('importPreviewTextarea').value.trim();
       const auto = document.getElementById('importAutoMapCheck').checked;
       const badge = document.getElementById('importMapStatus');
-      if (!txt) { badge.textContent = 'Chưa có nội dung'; return; }
-      if (!auto) { badge.textContent = 'Đưa vào mục mặc định'; return; }
+      if (!txt) { badge.className = 'badge badge-neutral'; badge.textContent = 'Chưa có nội dung'; return; }
+      if (!auto) { badge.className = 'badge badge-neutral'; badge.textContent = 'Đưa vào mục mặc định'; return; }
       const parsed = parseScareSections(txt);
-      badge.textContent = parsed.matchedCount > 0
-        ? `✓ Tự động nhận diện ${parsed.matchedCount}/9 mục SCARE`
-        : 'Không thấy đề mục SCARE -> dùng mục mặc định';
+      if (parsed.matchedCount > 0) {
+        badge.className = 'badge badge-success';
+        badge.textContent = `✓ Nhận diện ${parsed.matchedCount}/9 mục SCARE`;
+      } else {
+        badge.className = 'badge badge-warning';
+        badge.textContent = 'Chưa thấy đề mục SCARE → mục mặc định';
+      }
+    }
+
+    async function handleSelectedImportFile(file) {
+      if (!file) return;
+      document.getElementById('importSelectedFileLabel').textContent = `⏳ Đang đọc: ${file.name}...`;
+      try {
+        const text = await readUploadedFileText(file);
+        const cleanTitle = file.name.replace(/\.(docx|md|markdown|txt)$/i, '').replace(/[_-]+/g, ' ').trim();
+        document.getElementById('importTitleInput').value = cleanTitle;
+        document.getElementById('importPreviewTextarea').value = text;
+        document.getElementById('importSelectedFileLabel').textContent = `✓ Đã đọc: ${file.name}`;
+        updateImportMapBadge();
+      } catch (err) {
+        document.getElementById('importSelectedFileLabel').textContent = 'Không thể đọc file, vui lòng thử .md / .txt';
+        showToast(`⚠️ ${err.message}`);
+      }
     }
 
     /* =========================================================
-       10. INITIALIZATION & CLEAN EVENT DELEGATION
+       10. INITIALIZATION & COMPLETE EVENT WIRING
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       try {
@@ -2740,22 +3289,60 @@
         applyTheme(appData.theme || 'light');
         applyReadOnlyUI();
 
-        // Topbar Sync Pill -> Jump to Cloud Sync card
+        /* Global Modal Close Handlers */
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+        });
+        document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+          backdrop.addEventListener('click', e => {
+            if (e.target === backdrop) backdrop.classList.remove('open');
+          });
+        });
+
+        /* Theme Toggle */
+        const toggleTheme = () => {
+          appData.theme = appData.theme === 'dark' ? 'light' : 'dark';
+          applyTheme(appData.theme);
+          if (!isReadOnly) {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
+            scheduleCloudPush();
+          }
+        };
+        document.getElementById('btnThemeToggle').addEventListener('click', toggleTheme);
+        document.getElementById('btnSidebarTheme').addEventListener('click', toggleTheme);
+
+        /* Topbar Quick Actions & Navigation */
+        document.getElementById('btnQuickNewCase').addEventListener('click', createNewCase);
+        document.getElementById('mobileBrand').addEventListener('click', () => switchView('dashboard'));
+        document.getElementById('sidebarBrand').addEventListener('click', () => switchView('dashboard'));
+        document.querySelectorAll('#desktopNav .nav-item, #mobileNav .mobile-nav-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchView(btn.dataset.view));
+        });
+        document.querySelectorAll('[data-jump-view]').forEach(btn => {
+          btn.addEventListener('click', () => switchView(btn.dataset.jumpView));
+        });
+        document.getElementById('btnJumpWikiList').addEventListener('click', () => {
+          document.getElementById('wikiListCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        document.getElementById('btnJumpCaseList').addEventListener('click', () => {
+          document.getElementById('caseListCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        /* Topbar Sync Pill & Cloud Sync Card Actions */
         document.getElementById('btnSyncPill').addEventListener('click', () => {
           switchView('personal');
           setTimeout(() => {
             const card = document.getElementById('cloudSyncCard');
             if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }, 60);
+          }, 80);
         });
 
-        // Cloud Sync Card Actions
         document.getElementById('btnSaveTestCloud').addEventListener('click', async () => {
           const url = document.getElementById('sbUrlInput').value.trim().replace(/\/+$/, '');
           const key = document.getElementById('sbKeyInput').value.trim();
           const ws = document.getElementById('sbWorkspaceInput').value.trim() || 'surgical-hub-main';
           if (!url || !key) {
-            showToast('⚠️ Vui lòng nhập đủ Project URL và Anon Public Key.');
+            showToast('⚠️ Vui lòng nhập đủ Project URL và Publishable / Anon Key.');
             return;
           }
           cloudConfig = { supabaseUrl: url, supabaseKey: key, workspaceId: ws };
@@ -2765,7 +3352,6 @@
 
         document.getElementById('btnPushCloud').addEventListener('click', () => pushToCloud(false));
         document.getElementById('btnPullCloud').addEventListener('click', () => pullFromCloud(false));
-
         document.getElementById('btnDisconnectCloud').addEventListener('click', () => {
           localStorage.removeItem(CLOUD_CONFIG_KEY);
           cloudConfig = { ...DEFAULT_CLOUD_CONFIG };
@@ -2788,36 +3374,22 @@
           if (readOnlyFlag) q.set('ro', '1');
           return `${base}?${q.toString()}`;
         };
-
         document.getElementById('btnCopyShareRO').addEventListener('click', () => {
           const link = buildShareUrl(true);
           if (link) copyTextToClipboard(link);
         });
-
         document.getElementById('btnCopyShareRW').addEventListener('click', () => {
           const link = buildShareUrl(false);
           if (link) copyTextToClipboard(link);
         });
 
-        // Navigation
-        document.querySelectorAll('#desktopNav .nav-item, #mobileNav .mobile-nav-btn').forEach(btn => {
-          btn.addEventListener('click', () => switchView(btn.dataset.view));
-        });
-        document.getElementById('mobileBrand').addEventListener('click', () => switchView('dashboard'));
-        document.getElementById('btnJumpWikiList').addEventListener('click', () => {
-          document.getElementById('wikiListCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-        document.getElementById('btnJumpCaseList').addEventListener('click', () => {
-          document.getElementById('caseListCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-
-        // Global Search Modal (Ctrl+K)
+        /* Global Search (Ctrl+K / Cmd+K) */
         const openSearch = () => {
           openModal('modalGlobalSearch');
           const inp = document.getElementById('globalSearchInput');
           inp.value = '';
           renderGlobalSearchResults('');
-          setTimeout(() => inp.focus(), 50);
+          setTimeout(() => inp.focus(), 60);
         };
         document.getElementById('btnOpenGlobalSearch').addEventListener('click', openSearch);
         document.getElementById('globalSearchInput').addEventListener('input', e => renderGlobalSearchResults(e.target.value));
@@ -2840,7 +3412,7 @@
           if (searchKind === 'article') { switchView('journal'); }
         });
 
-        // Dashboard Events
+        /* Dashboard Events */
         document.querySelectorAll('#dashSpecialtyFilters .pill').forEach(p => {
           p.addEventListener('click', () => {
             document.querySelectorAll('#dashSpecialtyFilters .pill').forEach(x => x.classList.remove('active'));
@@ -2867,10 +3439,24 @@
           showToast(`🔥 Chuỗi đọc báo đạt ${appData.streak.count} ngày!`);
         });
 
-        // Flashcards Events
-        document.getElementById('flashcardBox').addEventListener('click', () => { flashcardFlipped = !flashcardFlipped; renderFlashcard(); });
+        /* Flashcards Events */
+        document.getElementById('flashcardBox').addEventListener('click', () => {
+          if (appData.flashcards.length === 0) return;
+          flashcardFlipped = !flashcardFlipped;
+          renderFlashcard();
+        });
         document.getElementById('btnPrevCard').addEventListener('click', () => { flashcardIdx--; flashcardFlipped = false; renderFlashcard(); });
         document.getElementById('btnNextCard').addEventListener('click', () => { flashcardIdx++; flashcardFlipped = false; renderFlashcard(); });
+        document.getElementById('btnDeleteCard').addEventListener('click', () => {
+          if (appData.flashcards.length === 0) return;
+          askConfirm('Xóa thẻ ôn tập?', 'Bạn có chắc muốn xóa thẻ flashcard đang xem?', () => {
+            appData.flashcards.splice(flashcardIdx, 1);
+            flashcardFlipped = false;
+            saveData();
+            renderFlashcard();
+            showToast('🗑️ Đã xóa thẻ ôn tập.');
+          });
+        });
         document.getElementById('btnOpenAddFlashcard').addEventListener('click', () => {
           document.getElementById('fcQuestionInput').value = '';
           document.getElementById('fcAnswerInput').value = '';
@@ -2889,7 +3475,7 @@
           showToast('🧠 Đã thêm thẻ ôn tập mới!');
         });
 
-        // Wiki Events
+        /* Wiki Events */
         document.querySelectorAll('#wikiSpecialtyFilters .pill').forEach(p => {
           p.addEventListener('click', () => {
             document.querySelectorAll('#wikiSpecialtyFilters .pill').forEach(x => x.classList.remove('active'));
@@ -2900,9 +3486,22 @@
         });
         document.getElementById('wikiSearchInput').addEventListener('input', renderWiki);
         document.getElementById('btnWikiModeView').addEventListener('click', () => { wikiMode = 'view'; renderWiki(); });
-        document.getElementById('btnWikiModeEdit').addEventListener('click', () => { wikiMode = 'edit'; renderWiki(); });
+        document.getElementById('btnWikiModeEdit').addEventListener('click', () => {
+          if (isReadOnly) return;
+          wikiMode = 'edit';
+          renderWiki();
+        });
+        document.getElementById('btnSaveMonograph').addEventListener('click', saveActiveMonograph);
+        document.getElementById('btnExportMonographWord').addEventListener('click', () => {
+          const m = appData.monographs.find(x => x.id === activeMonographId);
+          if (m) exportMonographToWord(m);
+        });
+        document.getElementById('btnDeleteMonograph').addEventListener('click', () => {
+          if (activeMonographId) deleteMonographById(activeMonographId);
+        });
 
         const createNewMono = () => {
+          if (isReadOnly) return;
           const m = {
             id: 'mono-' + Date.now(),
             title: 'Chuyên đề mới',
@@ -2916,6 +3515,9 @@
           wikiMode = 'edit';
           saveData();
           renderWiki();
+          if (window.innerWidth <= 960) {
+            document.getElementById('wikiDetailCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
         };
         document.getElementById('btnNewMonograph').addEventListener('click', createNewMono);
         document.getElementById('btnEmptyNewMono').addEventListener('click', createNewMono);
@@ -2936,9 +3538,126 @@
           }
         });
 
-        // Image Anonymizer Events
+        /* Case Report Events */
+        document.getElementById('btnNewCase').addEventListener('click', createNewCase);
+        document.getElementById('btnEmptyNewCase').addEventListener('click', createNewCase);
+        document.getElementById('btnCaseImportFile').addEventListener('click', () => openFileImportModal('case'));
+        document.getElementById('btnEmptyImportCase').addEventListener('click', () => openFileImportModal('case'));
+        document.getElementById('btnSaveCase').addEventListener('click', saveActiveCase);
+        document.getElementById('btnExportCaseWord').addEventListener('click', () => {
+          const c = appData.cases.find(x => x.id === activeCaseId);
+          if (c) exportCaseToWord(c);
+        });
+        document.getElementById('btnDeleteCase').addEventListener('click', () => {
+          if (activeCaseId) deleteCaseById(activeCaseId);
+        });
+
+        document.getElementById('caseListContainer').addEventListener('click', e => {
+          const delBtn = e.target.closest('[data-del-case]');
+          if (delBtn) { e.stopPropagation(); deleteCaseById(delBtn.dataset.delCase); return; }
+          const item = e.target.closest('[data-select-case]');
+          if (item) {
+            activeCaseId = item.dataset.selectCase;
+            renderCases();
+            if (window.innerWidth <= 960) {
+              document.getElementById('caseDetailPane').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          }
+        });
+
+        document.getElementById('caseImagesGallery').addEventListener('click', e => {
+          const delImg = e.target.closest('[data-del-case-img]');
+          if (!delImg) return;
+          const c = appData.cases.find(x => x.id === activeCaseId);
+          if (!c || !c.images) return;
+          const idx = parseInt(delImg.dataset.delCaseImg, 10);
+          askConfirm('Xóa ảnh đính kèm?', 'Bạn có chắc muốn gỡ ảnh này khỏi hồ sơ ca lâm sàng?', () => {
+            c.images.splice(idx, 1);
+            saveData();
+            renderCases();
+            showToast('🗑️ Đã xóa ảnh đính kèm.');
+          });
+        });
+
+        /* Unified File Import Modal Events */
+        const dropzone = document.getElementById('importDropzone');
+        const fileInput = document.getElementById('importFileInput');
+        dropzone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', e => handleSelectedImportFile(e.target.files[0]));
+        dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+        dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+        dropzone.addEventListener('drop', e => {
+          e.preventDefault();
+          dropzone.classList.remove('dragover');
+          const f = e.dataTransfer.files[0];
+          if (f) handleSelectedImportFile(f);
+        });
+        document.getElementById('importPreviewTextarea').addEventListener('input', updateImportMapBadge);
+        document.getElementById('importAutoMapCheck').addEventListener('change', updateImportMapBadge);
+
+        document.getElementById('btnConfirmFileImport').addEventListener('click', () => {
+          const rawContent = document.getElementById('importPreviewTextarea').value.trim();
+          const title = document.getElementById('importTitleInput').value.trim() || 'Tài liệu nhập từ máy';
+          const specialty = document.getElementById('importSpecialtyInput').value;
+          if (!rawContent) {
+            showToast('⚠️ Chưa có nội dung để lưu. Hãy chọn file hoặc dán nội dung.');
+            return;
+          }
+
+          if (importTargetMode === 'wiki') {
+            const mono = {
+              id: 'mono-' + Date.now(),
+              title,
+              specialty,
+              tags: ['Đã nhập'],
+              updatedAt: new Date().toISOString().slice(0, 10),
+              content: rawContent.startsWith('#') ? rawContent : `# ${title}\n\n${rawContent}`
+            };
+            appData.monographs.unshift(mono);
+            activeMonographId = mono.id;
+            wikiMode = 'view';
+            saveData();
+            closeModal('modalFileImport');
+            switchView('wiki');
+            showToast(`📥 Đã nhập chuyên đề "${title}"!`);
+          } else {
+            const code = document.getElementById('importCaseCodeInput').value.trim() || `SUR-26-${String(appData.cases.length + 1).padStart(3, '0')}`;
+            const autoMap = document.getElementById('importAutoMapCheck').checked;
+            const fallbackId = document.getElementById('importFallbackSection').value;
+            let scare = {};
+            if (autoMap) {
+              const parsed = parseScareSections(rawContent);
+              scare = parsed.matchedCount > 0 ? parsed.scare : { [fallbackId]: rawContent };
+            } else {
+              scare = { [fallbackId]: rawContent };
+            }
+            const newCase = {
+              id: 'case-' + Date.now(),
+              code,
+              specialty,
+              surgeryDate: new Date().toISOString().slice(0, 10),
+              role: 'PTV chính',
+              diagnosis: title,
+              procedure: '',
+              images: [],
+              scare
+            };
+            appData.cases.unshift(newCase);
+            activeCaseId = newCase.id;
+            saveData();
+            closeModal('modalFileImport');
+            switchView('cases');
+            showToast(`📥 Đã nhập ca lâm sàng "${code}"!`);
+          }
+        });
+
+        /* Image Anonymizer Events */
         const anonCanvas = document.getElementById('anonCanvas');
-        const openAnon = () => openModal('modalAnonymizer');
+        const openAnon = () => {
+          if (isReadOnly) return;
+          if (!activeCaseId) { showToast('⚠️ Hãy chọn hoặc tạo một ca lâm sàng trước.'); return; }
+          openModal('modalAnonymizer');
+        };
         document.getElementById('btnOpenAnonymizer').addEventListener('click', openAnon);
         document.getElementById('btnAddImageInline').addEventListener('click', openAnon);
 
@@ -2951,10 +3670,11 @@
             img.onload = () => {
               anonImg = img;
               anonBoxes = [];
-              const maxW = 620;
+              const maxW = 640;
               const scale = img.width > maxW ? maxW / img.width : 1;
               anonCanvas.width = Math.round(img.width * scale);
               anonCanvas.height = Math.round(img.height * scale);
+              anonCanvas.style.display = 'block';
               document.getElementById('anonPlaceholder').style.display = 'none';
               redrawAnonCanvas();
             };
@@ -2978,7 +3698,7 @@
         const endDraw = (e) => {
           if (!isDrawingBox || !anonImg) return;
           isDrawingBox = false;
-          const pt = getCanvasCoords(anonCanvas, e.changedTouches ? { touches: e.changedTouches } : e);
+          const pt = getCanvasCoords(anonCanvas, e);
           const w = pt.x - startX, h = pt.y - startY;
           if (Math.abs(w) > 4 && Math.abs(h) > 4) anonBoxes.push({ x: startX, y: startY, w, h });
           redrawAnonCanvas();
@@ -2999,7 +3719,7 @@
           if (!c) return;
           if (!c.images) c.images = [];
           const caption = document.getElementById('anonCaptionInput').value.trim() || `Hình ${c.images.length + 1}. Ảnh lâm sàng đã ẩn danh`;
-          c.images.push({ dataUrl: anonCanvas.toDataURL('image/jpeg', 0.82), caption });
+          c.images.push({ dataUrl: anonCanvas.toDataURL('image/jpeg', 0.8), caption });
           saveData();
           document.getElementById('anonCaptionInput').value = '';
           closeModal('modalAnonymizer');
@@ -3007,7 +3727,7 @@
           showToast('📎 Đã đính kèm ảnh ẩn danh vào Case hiện tại!');
         });
 
-        // Research Toolkit Events
+        /* Research Toolkit Events */
         document.querySelectorAll('#researchTabs .tab-btn').forEach(b => {
           b.addEventListener('click', () => { activeResearchTab = b.dataset.rtab; renderResearch(); });
         });
@@ -3070,20 +3790,25 @@
             if (!n) return;
             document.getElementById('rnEditId').value = n.id;
             document.getElementById('rnTitle').value = n.title;
-        document.getElementById('caseListContainer').addEventListener('click', e => {
-          const delBtn = e.target.closest('[data-del-case]');
-          if (delBtn) { e.stopPropagation(); deleteCaseById(delBtn.dataset.delCase); return; }
-          const item = e.target.closest('[data-select-case]');
-          if (item) {
-            activeCaseId = item.dataset.selectCase;
-            renderCases();
-            if (window.innerWidth <= 960) {
-              document.getElementById('caseDetailPane').scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
+            document.getElementById('rnContent').value = n.content;
+            document.getElementById('researchNotesForm').style.display = 'block';
+            document.getElementById('rnTitle').focus();
+            return;
+          }
+          const delBtn = e.target.closest('[data-del-rn]');
+          if (delBtn) {
+            const n = appData.researchNotes.find(x => x.id === delBtn.dataset.delRn);
+            if (!n) return;
+            askConfirm('Xóa ghi chú NCKH?', `Bạn có chắc muốn xóa "${n.title}"?`, () => {
+              appData.researchNotes = appData.researchNotes.filter(x => x.id !== n.id);
+              saveData();
+              renderResearch();
+              showToast('🗑️ Đã xóa ghi chú NCKH.');
+            });
           }
         });
 
-        // Journal Events
+        /* Journal Events */
         document.querySelectorAll('#journalFilters .pill').forEach(p => {
           p.addEventListener('click', () => {
             document.querySelectorAll('#journalFilters .pill').forEach(x => x.classList.remove('active'));
@@ -3104,6 +3829,18 @@
             showToast(a.saved ? '★ Đã lưu bài báo!' : 'Đã bỏ lưu bài báo.');
             return;
           }
+          const delBtn = e.target.closest('[data-del-art]');
+          if (delBtn) {
+            const a = appData.articles.find(x => x.id === delBtn.dataset.delArt);
+            if (!a) return;
+            askConfirm('Xóa bài báo?', `Bạn có chắc muốn xóa bài "${a.title}" khỏi danh sách?`, () => {
+              appData.articles = appData.articles.filter(x => x.id !== a.id);
+              saveData();
+              renderJournal();
+              showToast('🗑️ Đã xóa bài báo.');
+            });
+            return;
+          }
           const vanBtn = e.target.closest('[data-copy-vancouver]');
           if (vanBtn) {
             const a = appData.articles.find(x => x.id === vanBtn.dataset.copyVancouver);
@@ -3113,7 +3850,7 @@
 
         document.getElementById('journalGrid').addEventListener('change', e => {
           const inp = e.target.closest('.article-takeaway-input');
-          if (!inp) return;
+          if (!inp || isReadOnly) return;
           const a = appData.articles.find(x => x.id === inp.dataset.takeawayId);
           if (!a) return;
           a.takeaway = inp.value;
@@ -3148,12 +3885,12 @@
           showToast('📰 Đã thêm bài báo mới!');
         });
 
-        // Personal Corner Events
+        /* Personal Corner Events */
         ['abiRBrach', 'abiLBrach', 'abiRDP', 'abiRPT', 'abiLDP', 'abiLPT'].forEach(id => {
           document.getElementById(id).addEventListener('input', updateAbiCalculation);
         });
 
-        document.getElementById('btnAddPersonalNote').addEventListener('click', () => {
+        const addPersonalNote = () => {
           const inp = document.getElementById('newPersonalNoteInput');
           const text = inp.value.trim();
           if (!text) return;
@@ -3163,6 +3900,10 @@
           saveData();
           renderPersonal();
           showToast('💾 Đã thêm ghi chú!');
+        };
+        document.getElementById('btnAddPersonalNote').addEventListener('click', addPersonalNote);
+        document.getElementById('newPersonalNoteInput').addEventListener('keydown', e => {
+          if (e.key === 'Enter') { e.preventDefault(); addPersonalNote(); }
         });
 
         document.getElementById('personalNotesList').addEventListener('click', e => {
@@ -3187,8 +3928,10 @@
             try {
               const parsed = JSON.parse(ev.target.result);
               appData = Object.assign(getDefaultData(), parsed);
+              activeMonographId = appData.monographs[0]?.id || null;
+              activeCaseId = appData.cases[0]?.id || null;
               saveData();
-              switchView(activeView);
+              renderActiveView();
               showToast('✅ Đã khôi phục dữ liệu thành công!');
             } catch (err) {
               showToast('❌ File JSON không hợp lệ.');
@@ -3206,19 +3949,21 @@
               activeMonographId = appData.monographs[0].id;
               activeCaseId = appData.cases[0].id;
               saveData();
-              switchView(activeView);
+              renderActiveView();
               showToast('🔄 Đã nạp lại dữ liệu mẫu!');
             }
           );
         });
 
-        // Custom Confirm Modal Yes Button
+        /* Custom Confirm Modal */
         document.getElementById('btnConfirmYes').addEventListener('click', () => {
+          const cb = confirmCallback;
+          confirmCallback = null;
           closeModal('modalConfirm');
-          if (typeof confirmCallback === 'function') confirmCallback();
+          if (typeof cb === 'function') cb();
         });
 
-        // Initial Render
+        /* Initial Render & Cloud Auto-Pull */
         renderDashboard();
         if (isCloudConfigured()) {
           pullFromCloud(true);
