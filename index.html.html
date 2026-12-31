@@ -1,0 +1,3188 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Surgical Hub — Tim • Lồng Ngực • Mạch Máu</title>
+  <style>
+    /* =========================================================
+       1. DESIGN TOKENS & THEME VARIABLES (100% SELF-CONTAINED)
+       ========================================================= */
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      /* Specialty Colors */
+      --cardiac: #9f1239;
+      --cardiac-bg: #fff1f2;
+      --thoracic: #0f766e;
+      --thoracic-bg: #f0fdfa;
+      --vascular: #1d4ed8;
+      --vascular-bg: #eff6ff;
+
+      /* Brand & Status */
+      --accent: #0f172a;
+      --accent-hover: #1e293b;
+      --accent-soft: #e2e8f0;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.1);
+      --sidebar-w: 250px;
+      --topbar-h: 60px;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0b1120;
+      --bg-surface: #111827;
+      --bg-subtle: #1e293b;
+      --bg-hover: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #1f2937;
+      --border-strong: #334155;
+
+      --cardiac: #fb7185;
+      --cardiac-bg: rgba(159, 18, 57, 0.28);
+      --thoracic: #2dd4bf;
+      --thoracic-bg: rgba(15, 118, 110, 0.28);
+      --vascular: #60a5fa;
+      --vascular-bg: rgba(29, 78, 216, 0.32);
+
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --success: #4ade80;
+      --success-bg: rgba(21, 128, 61, 0.25);
+      --warning: #fbbf24;
+      --warning-bg: rgba(180, 83, 9, 0.25);
+      --danger: #f87171;
+      --danger-bg: rgba(185, 28, 28, 0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+    input, select, textarea { font-family: inherit; color: var(--text-primary); background: var(--bg-surface); }
+    a { color: var(--vascular); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* =========================================================
+       2. LAYOUT SHELL
+       ========================================================= */
+    .app-shell { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; bottom: 0; left: 0;
+      z-index: 40;
+    }
+
+    .sidebar-brand {
+      height: var(--topbar-h);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .brand-icon {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #9f1239, #1d4ed8);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 15px; flex-shrink: 0;
+    }
+
+    .brand-text h1 { font-size: 15px; font-weight: 700; line-height: 1.2; }
+    .brand-text span { font-size: 11px; color: var(--text-muted); }
+
+    .sidebar-nav {
+      padding: 12px 10px;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px; font-weight: 500;
+      color: var(--text-secondary);
+      text-align: left; width: 100%;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-item:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .nav-item.active { background: var(--accent-soft); color: var(--text-primary); font-weight: 600; }
+
+    .sidebar-footer {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border-color);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .main-wrapper {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      height: var(--topbar-h);
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      position: sticky; top: 0; z-index: 30;
+    }
+
+    .search-trigger {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      width: 100%; max-width: 420px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 13px;
+      text-align: left;
+    }
+    .search-trigger:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .kbd {
+      font-size: 11px; padding: 2px 6px;
+      border-radius: 4px; border: 1px solid var(--border-strong);
+      background: var(--bg-surface); color: var(--text-muted);
+    }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 11px; border-radius: 999px;
+      font-size: 12px; font-weight: 600;
+      background: var(--bg-subtle); border: 1px solid var(--border-color);
+      color: var(--text-secondary); white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .sync-pill:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .sync-pill.synced { background: var(--success-bg); color: var(--success); border-color: transparent; }
+    .sync-pill.syncing { background: var(--vascular-bg); color: var(--vascular); border-color: transparent; }
+    .sync-pill.error { background: var(--warning-bg); color: var(--warning); border-color: transparent; }
+
+    .ro-banner {
+      background: var(--warning-bg); color: var(--warning);
+      padding: 8px 20px; font-size: 12.5px; font-weight: 600;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .content-area {
+      padding: 20px;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .mobile-nav {
+      display: none;
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+      z-index: 45;
+      padding: 6px 4px;
+      justify-content: space-around;
+    }
+    .mobile-nav-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 10.5px; color: var(--text-muted);
+      padding: 4px 6px; border-radius: var(--radius-sm);
+    }
+    .mobile-nav-btn.active { color: var(--vascular); font-weight: 600; }
+    .mobile-nav-btn .icon { font-size: 17px; }
+
+    /* =========================================================
+       3. UI COMPONENTS
+       ========================================================= */
+    .page-header {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .page-title { font-size: 20px; font-weight: 700; line-height: 1.3; }
+    .page-subtitle { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .card-title { font-size: 15px; font-weight: 600; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 13px; border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 500; white-space: nowrap;
+      transition: opacity 0.15s, background 0.15s;
+    }
+    .btn-sm { padding: 6px 10px; font-size: 12.5px; }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    [data-theme="dark"] .btn-primary { color: #0f172a; font-weight: 600; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: var(--bg-subtle); border: 1px solid var(--border-color); color: var(--text-primary); }
+    .btn-secondary:hover { background: var(--bg-hover); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn-danger:hover { opacity: 0.88; }
+    .btn-ghost { color: var(--text-secondary); padding: 6px 8px; }
+    .btn-ghost:hover { background: var(--bg-subtle); color: var(--text-primary); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600;
+    }
+    .badge-cardiac { background: var(--cardiac-bg); color: var(--cardiac); }
+    .badge-thoracic { background: var(--thoracic-bg); color: var(--thoracic); }
+    .badge-vascular { background: var(--vascular-bg); color: var(--vascular); }
+    .badge-neutral { background: var(--bg-subtle); color: var(--text-secondary); border: 1px solid var(--border-color); }
+
+    .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .pill {
+      padding: 6px 13px; border-radius: 999px;
+      font-size: 13px; font-weight: 500;
+      background: var(--bg-surface); border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+    }
+    .pill:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .pill.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    [data-theme="dark"] .pill.active { color: #0f172a; font-weight: 600; }
+
+    .tabs-bar {
+      display: flex; gap: 6px; border-bottom: 1px solid var(--border-color);
+      margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 9px 14px; font-size: 13.5px; font-weight: 500;
+      color: var(--text-secondary); border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active { color: var(--text-primary); font-weight: 600; border-bottom-color: var(--vascular); }
+
+    .form-group { margin-bottom: 12px; }
+    .form-label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
+    .form-control {
+      width: 100%; padding: 8px 11px;
+      border: 1px solid var(--border-color); border-radius: var(--radius-sm);
+      font-size: 13.5px; outline: none;
+    }
+    .form-control:focus { border-color: var(--vascular); }
+    textarea.form-control { resize: vertical; line-height: 1.6; }
+
+    /* =========================================================
+       4. MODULE GRIDS & SPECIALIZED WIDGETS
+       ========================================================= */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px; margin-bottom: 18px;
+    }
+    .stat-card { display: flex; flex-direction: column; gap: 6px; }
+    .stat-value { font-size: 26px; font-weight: 700; line-height: 1.1; }
+
+    .dashboard-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; }
+    .two-col-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .split-layout { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
+    .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+
+    .list-item {
+      padding: 10px 12px; border-radius: var(--radius-sm);
+      border: 1px solid transparent; cursor: pointer; margin-bottom: 6px;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .list-item:hover { background: var(--bg-subtle); }
+    .list-item.active { background: var(--bg-subtle); border-color: var(--vascular); }
+    .list-item-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+
+    .btn-icon-del {
+      width: 24px; height: 24px; border-radius: 6px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; color: var(--text-muted); flex-shrink: 0;
+    }
+    .btn-icon-del:hover { background: var(--danger-bg); color: var(--danger); }
+
+    .flashcard {
+      border: 1px solid var(--border-color); border-radius: var(--radius-md);
+      background: var(--bg-subtle); padding: 20px; min-height: 160px;
+      display: flex; flex-direction: column; justify-content: center; cursor: pointer;
+    }
+    .flashcard:hover { border-color: var(--vascular); }
+    .flashcard-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; }
+    .flashcard-text { font-size: 14.5px; font-weight: 500; line-height: 1.6; }
+
+    /* Markdown Preview & TOC */
+    .md-preview h1 { font-size: 21px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color); }
+    .md-preview h2 { font-size: 16.5px; margin: 18px 0 8px; }
+    .md-preview h3 { font-size: 14.5px; margin: 14px 0 6px; }
+    .md-preview p { margin: 0 0 10px; }
+    .md-preview ul, .md-preview ol { margin: 0 0 12px 20px; }
+    .md-preview li { margin-bottom: 4px; }
+    .md-preview blockquote {
+      border-left: 3px solid var(--vascular); padding: 8px 12px;
+      background: var(--bg-subtle); margin: 10px 0; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+    .md-preview table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+    .md-preview th, .md-preview td { border: 1px solid var(--border-color); padding: 8px 10px; text-align: left; }
+    .md-preview th { background: var(--bg-subtle); font-weight: 600; }
+
+    .wiki-toc {
+      background: var(--bg-subtle); border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 16px; font-size: 13px;
+    }
+    .wiki-toc ul { list-style: none; margin: 6px 0 0; padding: 0; }
+    .wiki-toc li { margin: 3px 0; }
+    .wiki-toc li.toc-h3 { padding-left: 14px; font-size: 12.5px; }
+
+    /* Progress Bar */
+    .progress-bar-bg {
+      height: 8px; background: var(--bg-subtle); border-radius: 999px;
+      overflow: hidden; border: 1px solid var(--border-color);
+    }
+    .progress-bar-fill {
+      height: 100%; background: linear-gradient(90deg, var(--thoracic), var(--vascular));
+      transition: width 0.25s ease;
+    }
+
+    /* Case Images Gallery */
+    .case-images-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px; margin-top: 10px;
+    }
+    .case-img-card {
+      border: 1px solid var(--border-color); border-radius: var(--radius-sm);
+      overflow: hidden; background: var(--bg-subtle); position: relative;
+    }
+    .case-img-card img { width: 100%; height: 100px; object-fit: cover; display: block; }
+    .case-img-caption { padding: 6px 8px; font-size: 11.5px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .case-img-del {
+      position: absolute; top: 4px; right: 4px; width: 22px; height: 22px;
+      border-radius: 50%; background: rgba(15, 23, 42, 0.78); color: #fff;
+      font-size: 11px; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Phrasebank & Journal */
+    .phrase-card {
+      padding: 10px 12px; border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm); background: var(--bg-subtle);
+      margin-bottom: 8px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    }
+    .journal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+    .journal-card { display: flex; flex-direction: column; gap: 8px; }
+
+    /* Empty State */
+    .empty-state { text-align: center; padding: 36px 20px; }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--bg-surface); border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg); padding: 20px;
+      width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto;
+      box-shadow: var(--shadow-md);
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border-strong); border-radius: var(--radius-md);
+      padding: 20px 16px; text-align: center; background: var(--bg-subtle);
+      cursor: pointer; margin-bottom: 14px;
+    }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--vascular); background: var(--accent-soft); }
+
+    .canvas-container {
+      border: 1px dashed var(--border-strong); border-radius: var(--radius-sm);
+      background: var(--bg-subtle); min-height: 240px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; touch-action: none;
+    }
+    #anonCanvas { max-width: 100%; max-height: 400px; display: block; cursor: crosshair; }
+
+    .toast-container {
+      position: fixed; bottom: 20px; right: 20px; z-index: 120;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .toast {
+      background: #0f172a; color: #f8fafc;
+      padding: 10px 14px; border-radius: var(--radius-sm);
+      font-size: 13px; box-shadow: var(--shadow-md); max-width: 340px;
+    }
+
+    @media (max-width: 960px) {
+      .dashboard-grid, .split-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .main-wrapper { margin-left: 0; padding-bottom: 68px; }
+      .mobile-nav { display: flex; }
+      .topbar { padding: 0 12px; }
+      .content-area { padding: 14px 12px; }
+      .toast-container { bottom: 74px; right: 12px; left: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== DESKTOP SIDEBAR ==================== -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">SH</div>
+        <div class="brand-text">
+          <h1>Surgical Hub</h1>
+          <span>Tim • Lồng Ngực • Mạch Máu</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="desktopNav">
+        <button class="nav-item active" data-view="dashboard">🏠 Tổng quan</button>
+        <button class="nav-item" data-view="wiki">📚 Kho Chuyên đề</button>
+        <button class="nav-item" data-view="cases">🩺 Case Report & Logbook</button>
+        <button class="nav-item" data-view="research">🔬 Kỹ năng NCKH</button>
+        <button class="nav-item" data-view="journal">📰 Chuyên trang Đọc báo</button>
+        <button class="nav-item" data-view="personal">☕ Góc Cá nhân & Tiện ích</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span>100% Offline • LocalStorage</span>
+        <button class="btn-ghost" id="btnSidebarTheme" title="Đổi giao diện Sáng/Tối">🌙</button>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <button class="search-trigger" id="btnOpenGlobalSearch">
+          <span>🔍 Tìm chuyên đề, ca lâm sàng, bài báo...</span>
+          <span class="kbd">Ctrl+K</span>
+        </button>
+
+        <div class="topbar-actions">
+          <button class="sync-pill" id="btnSyncPill" title="Cài đặt đồng bộ đám mây Supabase">💾 Cục bộ</button>
+          <button class="btn btn-secondary btn-sm" id="btnThemeToggle">🌙 Tối</button>
+          <button class="btn btn-primary btn-sm" id="btnQuickNewCase">＋ Ca mổ mới</button>
+        </div>
+      </header>
+
+      <div id="roBanner" class="ro-banner" style="display:none;">
+        👁️ Chế độ Chỉ xem (Read-only) — Bạn có thể đọc và xuất Word, nhưng không thể chỉnh sửa hoặc đẩy thay đổi lên Cloud.
+      </div>
+
+      <main class="content-area">
+        <!-- =======================================================
+             MODULE 1: TỔNG QUAN (DASHBOARD)
+             ======================================================= -->
+        <section id="view-dashboard" class="view-section active">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Tổng quan cá nhân</h2>
+              <p class="page-subtitle">Trung tâm tri thức, ca lâm sàng và nghiên cứu chuyên ngành Phẫu thuật Tim – Lồng ngực – Mạch máu</p>
+            </div>
+          </div>
+
+          <div class="filter-pills" id="dashSpecialtyFilters">
+            <button class="pill active" data-spec="all">Tất cả</button>
+            <button class="pill" data-spec="cardiac">❤️ Tim mạch</button>
+            <button class="pill" data-spec="thoracic">🫁 Lồng ngực</button>
+            <button class="pill" data-spec="vascular">🩸 Mạch máu</button>
+          </div>
+
+          <div class="stats-grid">
+            <div class="card stat-card">
+              <span style="font-size:12px; color:var(--text-muted); font-weight:600;">SỐ CHUYÊN ĐỀ</span>
+              <div class="stat-value" id="statMonographs">0</div>
+              <span style="font-size:12px; color:var(--text-muted);">Personal Surgical Wiki</span>
+            </div>
+
+            <div class="card stat-card">
+              <span style="font-size:12px; color:var(--text-muted); font-weight:600;">SỐ CA LÂM SÀNG</span>
+              <div class="stat-value" id="statCases">0</div>
+              <span style="font-size:12px; color:var(--text-muted);">Ẩn danh theo chuẩn SCARE</span>
+            </div>
+
+            <div class="card stat-card">
+              <span style="font-size:12px; color:var(--text-muted); font-weight:600;">BÀI BÁO ĐÃ LƯU</span>
+              <div class="stat-value" id="statSavedArticles">0</div>
+              <span style="font-size:12px; color:var(--text-muted);">Tạp chí Tim – Ngực – Mạch</span>
+            </div>
+
+            <div class="card stat-card">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:12px; color:var(--text-muted); font-weight:600;">CHUỖI ĐỌC BÁO</span>
+                <button class="btn btn-secondary btn-sm" id="btnCheckInStreak">🔥 Điểm danh hôm nay</button>
+              </div>
+              <div class="stat-value" id="statStreak">0 ngày</div>
+              <span style="font-size:12px; color:var(--text-muted);" id="statStreakNote">Duy trì thói quen cập nhật y văn</span>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">📝 Bản nháp & Ca lâm sàng gần đây</h3>
+                <button class="btn btn-ghost btn-sm" data-jump-view="cases">Xem Logbook →</button>
+              </div>
+              <div id="dashDraftsList"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">🧠 Thẻ ôn tập nhanh (Flashcards)</h3>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:12px; color:var(--text-muted);" id="flashcardCounter">0 / 0</span>
+                  <button class="btn btn-secondary btn-sm" id="btnOpenAddFlashcard">＋ Thêm thẻ</button>
+                </div>
+              </div>
+              <div class="flashcard" id="flashcardBox" title="Nhấn để lật thẻ">
+                <div class="flashcard-label" id="flashcardSideLabel">CÂU HỎI LÂM SÀNG (Nhấn để xem đáp án)</div>
+                <div class="flashcard-text" id="flashcardContent"></div>
+              </div>
+              <div style="display:flex; justify-content:space-between; margin-top:12px;">
+                <button class="btn btn-secondary btn-sm" id="btnPrevCard">← Thẻ trước</button>
+                <button class="btn btn-secondary btn-sm" id="btnNextCard">Thẻ tiếp →</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =======================================================
+             MODULE 2: KHO CHUYÊN ĐỀ (PERSONAL SURGICAL WIKI)
+             ======================================================= -->
+        <section id="view-wiki" class="view-section">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Kho Chuyên đề (Personal Surgical Wiki)</h2>
+              <p class="page-subtitle">Lưu trữ chuyên đề Tim – Lồng ngực – Mạch máu, nhập file (.docx/.md/.txt) và xuất Word</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-secondary" id="btnWikiImportFile">📥 Nhập file (.docx/.md/.txt)</button>
+              <button class="btn btn-primary" id="btnNewMonograph">＋ Tạo mới</button>
+            </div>
+          </div>
+
+          <div class="filter-pills" id="wikiSpecialtyFilters">
+            <button class="pill active" data-spec="all">Tất cả</button>
+            <button class="pill" data-spec="cardiac">❤️ Tim mạch</button>
+            <button class="pill" data-spec="thoracic">🫁 Lồng ngực</button>
+            <button class="pill" data-spec="vascular">🩸 Mạch máu</button>
+          </div>
+
+          <div id="wikiEmptyState" class="card empty-state" style="display:none;">
+            <div style="font-size:32px; margin-bottom:8px;">📚</div>
+            <h3 class="card-title" style="margin-bottom:6px;">Kho chuyên đề đang trống</h3>
+            <p class="page-subtitle" style="margin-bottom:16px;">Tạo chuyên đề mới hoặc nhập các bài bạn đã soạn sẵn từ máy tính.</p>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+              <button class="btn btn-primary" id="btnEmptyNewMono">＋ Tạo chuyên đề</button>
+              <button class="btn btn-secondary" id="btnEmptyImportMono">📥 Nhập file</button>
+            </div>
+          </div>
+
+          <div id="wikiMainLayout" class="split-layout">
+            <div class="card" style="padding:12px;">
+              <input type="text" id="wikiSearchInput" class="form-control" placeholder="Tìm tiêu đề hoặc thẻ..." style="margin-bottom:10px;" />
+              <div id="wikiListContainer"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div style="display:flex; gap:6px;">
+                  <button class="btn btn-secondary btn-sm" id="btnWikiModeView">📖 Chế độ Đọc</button>
+                  <button class="btn btn-secondary btn-sm" id="btnWikiModeEdit">✏️ Chế độ Sửa</button>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button class="btn btn-primary btn-sm" id="btnSaveMonograph">💾 Lưu</button>
+                  <button class="btn btn-secondary btn-sm" id="btnExportMonographWord">📄 Xuất Word</button>
+                  <button class="btn btn-danger btn-sm" id="btnDeleteMonograph">🗑️ Xóa chuyên đề</button>
+                </div>
+              </div>
+
+              <div id="wikiReadPane">
+                <div id="wikiMetaHeader" style="margin-bottom:12px;"></div>
+                <div id="wikiTocContainer"></div>
+                <div id="wikiViewContainer" class="md-preview"></div>
+              </div>
+
+              <div id="wikiEditPane" style="display:none;">
+                <div class="form-group">
+                  <label class="form-label">Tiêu đề chuyên đề</label>
+                  <input type="text" id="editWikiTitle" class="form-control" />
+                </div>
+                <div class="meta-grid" style="margin-bottom:12px;">
+                  <div>
+                    <label class="form-label">Chuyên ngành</label>
+                    <select id="editWikiSpecialty" class="form-control">
+                      <option value="cardiac">❤️ Tim mạch</option>
+                      <option value="thoracic">🫁 Lồng ngực</option>
+                      <option value="vascular">🩸 Mạch máu</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="form-label">Thẻ (cách nhau dấu phẩy)</label>
+                    <input type="text" id="editWikiTags" class="form-control" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Nội dung (Markdown: #, ##, ###, **đậm**, - danh sách, | bảng |)</label>
+                  <textarea id="editWikiContent" class="form-control" style="min-height:360px; font-family:monospace;"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =======================================================
+             MODULE 3: TRẠM CASE REPORT & LOGBOOK
+             ======================================================= -->
+        <section id="view-cases" class="view-section">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Trạm Case Report & Logbook (Chuẩn SCARE)</h2>
+              <p class="page-subtitle">Ghi nhận ca mổ ẩn danh, soạn đủ 9 mục SCARE, che thông tin ảnh và xuất bản thảo Word</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-secondary" id="btnCaseImportFile">📥 Nhập ca lâm sàng (.docx/.md/.txt)</button>
+              <button class="btn btn-primary" id="btnNewCase">＋ Tạo ca mới</button>
+            </div>
+          </div>
+
+          <div id="casesEmptyState" class="card empty-state" style="display:none;">
+            <div style="font-size:32px; margin-bottom:8px;">🩺</div>
+            <h3 class="card-title" style="margin-bottom:6px;">Chưa có ca lâm sàng nào</h3>
+            <p class="page-subtitle" style="margin-bottom:16px;">Tạo hồ sơ ca mới hoặc nhập file bệnh án / Case Report từ máy tính.</p>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+              <button class="btn btn-primary" id="btnEmptyNewCase">＋ Tạo ca mới</button>
+              <button class="btn btn-secondary" id="btnEmptyImportCase">📥 Nhập ca lâm sàng</button>
+            </div>
+          </div>
+
+          <div id="casesMainLayout" class="split-layout">
+            <!-- Left Column: Case List -->
+            <div class="card" style="padding:12px;">
+              <div style="font-weight:600; font-size:13.5px; margin-bottom:10px;">📋 Danh sách ca lâm sàng</div>
+              <div id="caseListContainer"></div>
+            </div>
+
+            <!-- Right Column: Metadata + Actions + 9 SCARE Sections + Images -->
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div class="card">
+                <div class="card-header">
+                  <div style="flex:1; min-width:200px;">
+                    <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:4px;">
+                      <strong>Tiến độ hoàn thiện SCARE</strong>
+                      <strong id="scareProgressText">0%</strong>
+                    </div>
+                    <div class="progress-bar-bg">
+                      <div class="progress-bar-fill" id="scareProgressBar" style="width:0%;"></div>
+                    </div>
+                  </div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button class="btn btn-primary btn-sm" id="btnSaveCase">💾 Lưu</button>
+                    <button class="btn btn-secondary btn-sm" id="btnOpenAnonymizer">🖼️ Che thông tin ảnh</button>
+                    <button class="btn btn-secondary btn-sm" id="btnExportCaseWord">📄 Xuất Word</button>
+                    <button class="btn btn-danger btn-sm" id="btnDeleteCase">🗑️ Xóa ca</button>
+                  </div>
+                </div>
+
+                <div class="meta-grid">
+                  <div>
+                    <label class="form-label">Mã ca ẩn danh</label>
+                    <input type="text" id="caseCodeInput" class="form-control" />
+                  </div>
+                  <div>
+                    <label class="form-label">Chuyên ngành</label>
+                    <select id="caseSpecialtyInput" class="form-control">
+                      <option value="cardiac">❤️ Tim mạch</option>
+                      <option value="thoracic">🫁 Lồng ngực</option>
+                      <option value="vascular">🩸 Mạch máu</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="form-label">Ngày mổ</label>
+                    <input type="date" id="caseDateInput" class="form-control" />
+                  </div>
+                  <div>
+                    <label class="form-label">Vai trò</label>
+                    <select id="caseRoleInput" class="form-control">
+                      <option value="PTV chính">PTV chính</option>
+                      <option value="Phụ mổ">Phụ mổ</option>
+                    </select>
+                  </div>
+                  <div style="grid-column: 1 / -1;">
+                    <label class="form-label">Chẩn đoán chính</label>
+                    <input type="text" id="caseDiagnosisInput" class="form-control" />
+                  </div>
+                  <div style="grid-column: 1 / -1;">
+                    <label class="form-label">Phương pháp phẫu thuật</label>
+                    <input type="text" id="caseProcedureInput" class="form-control" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- 9 Structured SCARE Sections -->
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">📝 Nội dung 9 mục chuẩn SCARE</h3>
+                  <span style="font-size:12px; color:var(--text-muted);">Nhập trực tiếp vào từng mục và nhấn Lưu</span>
+                </div>
+                <div id="scareEditorsContainer"></div>
+              </div>
+
+              <!-- Attached Anonymized Images Gallery -->
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">🖼️ Hình ảnh lâm sàng đã ẩn danh</h3>
+                    <p class="page-subtitle">Ảnh đính kèm sẽ tự động nhúng vào bản thảo Word khi xuất</p>
+                  </div>
+                  <button class="btn btn-secondary btn-sm" id="btnAddImageInline">＋ Che & Đính kèm ảnh</button>
+                </div>
+                <div id="caseImagesGallery" class="case-images-grid"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =======================================================
+             MODULE 4: KỸ NĂNG NCKH (RESEARCH TOOLKIT)
+             ======================================================= -->
+        <section id="view-research" class="view-section">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Kỹ năng Nghiên cứu khoa học (Research Toolkit)</h2>
+              <p class="page-subtitle">Checklist chuẩn quốc tế, câu mẫu tiếng Anh học thuật (Phrasebank) và kho Prompt/Thống kê cá nhân</p>
+            </div>
+          </div>
+
+          <div class="tabs-bar" id="researchTabs">
+            <button class="tab-btn active" data-rtab="checklists">✅ Checklists (SCARE / PRISMA / STROBE)</button>
+            <button class="tab-btn" data-rtab="phrasebank">💬 Academic Phrasebank</button>
+            <button class="tab-btn" data-rtab="notes">📝 Ghi chú NCKH & Prompts</button>
+          </div>
+
+          <!-- Tab 1: Checklists -->
+          <div id="rtab-checklists" class="card">
+            <div class="card-header">
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <label class="form-label" style="margin:0;">Chọn chuẩn báo cáo:</label>
+                <select id="checklistTypeSelect" class="form-control" style="width:auto;">
+                  <option value="SCARE">SCARE (Case Report)</option>
+                  <option value="PRISMA">PRISMA (Systematic Review)</option>
+                  <option value="STROBE">STROBE (Observational Study)</option>
+                </select>
+              </div>
+              <div style="min-width:200px;">
+                <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+                  <span>Tiến độ hoàn thành</span>
+                  <strong id="researchChecklistPct">0%</strong>
+                </div>
+                <div class="progress-bar-bg">
+                  <div class="progress-bar-fill" id="researchChecklistBar" style="width:0%;"></div>
+                </div>
+              </div>
+            </div>
+            <div id="researchChecklistContainer"></div>
+          </div>
+
+          <!-- Tab 2: Phrasebank -->
+          <div id="rtab-phrasebank" class="card" style="display:none;">
+            <div class="card-header">
+              <h3 class="card-title">💬 Câu mẫu tiếng Anh học thuật</h3>
+              <select id="phraseSectionSelect" class="form-control" style="width:auto;">
+                <option value="Introduction">Introduction</option>
+                <option value="Methods">Methods</option>
+                <option value="Results">Results</option>
+                <option value="Discussion">Discussion</option>
+              </select>
+            </div>
+            <div id="phrasebankContainer"></div>
+          </div>
+
+          <!-- Tab 3: Personal Research Notes & Prompts -->
+          <div id="rtab-notes" class="card" style="display:none;">
+            <div class="card-header">
+              <h3 class="card-title">📝 Kho Prompt AI & Ghi chú Thống kê</h3>
+              <button class="btn btn-primary btn-sm" id="btnAddResearchNote">＋ Thêm ghi chú / Prompt</button>
+            </div>
+            <div id="researchNotesForm" style="display:none; padding:12px; background:var(--bg-subtle); border:1px solid var(--border-color); border-radius:var(--radius-sm); margin-bottom:14px;">
+              <input type="hidden" id="rnEditId" />
+              <div class="form-group">
+                <label class="form-label">Tiêu đề</label>
+                <input type="text" id="rnTitle" class="form-control" placeholder="vd: Prompt rà soát tiếng Anh phần Discussion" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Nội dung</label>
+                <textarea id="rnContent" class="form-control" style="min-height:100px;" placeholder="Nhập câu lệnh mẫu hoặc ghi chú thống kê..."></textarea>
+              </div>
+              <div style="display:flex; gap:8px; justify-content:flex-end;">
+                <button class="btn btn-secondary btn-sm" id="btnCancelRn">Hủy</button>
+                <button class="btn btn-primary btn-sm" id="btnSaveRn">💾 Lưu</button>
+              </div>
+            </div>
+            <div id="researchNotesList"></div>
+          </div>
+        </section>
+
+        <!-- =======================================================
+             MODULE 5: CHUYÊN TRANG ĐỌC BÁO (JOURNAL FEED)
+             ======================================================= -->
+        <section id="view-journal" class="view-section">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Chuyên trang Đọc báo (Journal Feed)</h2>
+              <p class="page-subtitle">Cập nhật JTCVS, ATS, EJCTS, JVS, EJVES — lưu takeaway và sao chép trích dẫn Vancouver</p>
+            </div>
+            <button class="btn btn-primary" id="btnOpenAddArticle">＋ Thêm bài báo</button>
+          </div>
+
+          <div class="filter-pills" id="journalFilters">
+            <button class="pill active" data-filter="all">Tất cả</button>
+            <button class="pill" data-filter="saved">★ Đã lưu</button>
+            <button class="pill" data-filter="cardiac">❤️ Tim mạch</button>
+            <button class="pill" data-filter="thoracic">🫁 Lồng ngực</button>
+            <button class="pill" data-filter="vascular">🩸 Mạch máu</button>
+          </div>
+
+          <div class="journal-grid" id="journalGrid"></div>
+        </section>
+
+        <!-- =======================================================
+             MODULE 6: GÓC CÁ NHÂN & TIỆN ÍCH (PERSONAL CORNER)
+             ======================================================= -->
+        <section id="view-personal" class="view-section">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Góc Cá nhân & Tiện ích lâm sàng</h2>
+              <p class="page-subtitle">Máy tính chỉ số ABI hai bên, sổ tay ngoại ngữ y khoa và quản lý sao lưu dữ liệu</p>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <!-- Bilateral ABI Calculator -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">🧮 Tính chỉ số ABI hai bên (Ankle-Brachial Index)</h3>
+                  <p class="page-subtitle">Nhập HA tâm thu (mmHg) động mạch cánh tay, mu chân (DP) và chày sau (PT)</p>
+                </div>
+              </div>
+              <div class="meta-grid" style="margin-bottom:12px;">
+                <div>
+                  <label class="form-label">Cánh tay PHẢI</label>
+                  <input type="number" id="abiRBrach" class="form-control" placeholder="vd: 130" min="0" />
+                </div>
+                <div>
+                  <label class="form-label">Cánh tay TRÁI</label>
+                  <input type="number" id="abiLBrach" class="form-control" placeholder="vd: 126" min="0" />
+                </div>
+                <div>
+                  <label class="form-label">Mu chân PHẢI (DP)</label>
+                  <input type="number" id="abiRDP" class="form-control" placeholder="vd: 120" min="0" />
+                </div>
+                <div>
+                  <label class="form-label">Chày sau PHẢI (PT)</label>
+                  <input type="number" id="abiRPT" class="form-control" placeholder="vd: 115" min="0" />
+                </div>
+                <div>
+                  <label class="form-label">Mu chân TRÁI (DP)</label>
+                  <input type="number" id="abiLDP" class="form-control" placeholder="vd: 82" min="0" />
+                </div>
+                <div>
+                  <label class="form-label">Chày sau TRÁI (PT)</label>
+                  <input type="number" id="abiLPT" class="form-control" placeholder="vd: 88" min="0" />
+                </div>
+              </div>
+              <div id="abiResultBox" style="padding:12px; border-radius:var(--radius-sm); background:var(--bg-subtle); font-size:13px; line-height:1.65;">
+                Nhập số liệu để tự động tính ABI Phải và ABI Trái.
+              </div>
+            </div>
+
+            <!-- Personal Notes & Foreign Language Log -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">🗒️ Sổ tay Ngoại ngữ & Ghi chú nhanh</h3>
+              </div>
+              <div style="display:flex; gap:8px; margin-bottom:12px;">
+                <input type="text" id="newPersonalNoteInput" class="form-control" placeholder="Thêm từ vựng, ý tưởng hoặc ghi chú..." />
+                <button class="btn btn-primary btn-sm" id="btnAddPersonalNote">＋ Thêm</button>
+              </div>
+              <div id="personalNotesList" style="max-height:240px; overflow-y:auto;"></div>
+            </div>
+
+            <!-- Data Management -->
+            <div class="card" style="grid-column: 1 / -1;">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">💾 Quản lý & Sao lưu dữ liệu</h3>
+                  <p class="page-subtitle">Dữ liệu lưu cục bộ trên trình duyệt — xuất file .JSON định kỳ để bảo quản an toàn</p>
+                </div>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn btn-primary" id="btnExportJson">📤 Xuất sao lưu (.JSON)</button>
+                <label class="btn btn-secondary" style="cursor:pointer;">
+                  📥 Khôi phục (.JSON)
+                  <input type="file" id="inputImportJson" accept=".json" style="display:none;" />
+                </label>
+                <button class="btn btn-danger" id="btnResetDemoData">🔄 Nạp lại dữ liệu mẫu</button>
+              </div>
+            </div>
+
+            <!-- Supabase Cloud Sync Card -->
+            <div class="card" id="cloudSyncCard" style="grid-column: 1 / -1;">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">☁️ Đồng bộ Đám mây (Supabase Cloud Sync)</h3>
+                  <p class="page-subtitle">Tự động đồng bộ giữa máy tính, điện thoại và tạo link chia sẻ cho đồng nghiệp (miễn phí 100%)</p>
+                </div>
+                <span class="badge badge-neutral" id="cloudCardStatusBadge">Chưa kết nối</span>
+              </div>
+
+              <div class="meta-grid" style="margin-bottom:12px;">
+                <div style="grid-column: 1 / -1;">
+                  <label class="form-label">Supabase Project URL</label>
+                  <input type="url" id="sbUrlInput" class="form-control" placeholder="https://xxxxxxxxxxxx.supabase.co" />
+                </div>
+                <div style="grid-column: 1 / -1;">
+                  <label class="form-label">Supabase Publishable / Anon Key</label>
+                  <input type="password" id="sbKeyInput" class="form-control" placeholder="sb_publishable_... hoặc eyJhbGciOiJIUzI1NiIs..." />
+                </div>
+                <div>
+                  <label class="form-label">Mã kho dữ liệu (Workspace ID)</label>
+                  <input type="text" id="sbWorkspaceInput" class="form-control" placeholder="surgical-hub-main" />
+                </div>
+              </div>
+
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                <button class="btn btn-primary btn-sm" id="btnSaveTestCloud">🔗 Lưu & Kiểm tra kết nối</button>
+                <button class="btn btn-secondary btn-sm" id="btnPushCloud">⬆️ Đẩy dữ liệu lên Cloud</button>
+                <button class="btn btn-secondary btn-sm" id="btnPullCloud">⬇️ Tải dữ liệu từ Cloud</button>
+                <button class="btn btn-danger btn-sm" id="btnDisconnectCloud">Ngắt kết nối</button>
+              </div>
+
+              <div style="display:flex; gap:8px; flex-wrap:wrap; padding-top:10px; border-top:1px solid var(--border-color);">
+                <button class="btn btn-secondary btn-sm" id="btnCopyShareRO">📋 Copy link chia sẻ (Chỉ xem)</button>
+                <button class="btn btn-secondary btn-sm" id="btnCopyShareRW">📋 Copy link chia sẻ (Đồng bộ 2 chiều)</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ==================== MOBILE BOTTOM NAV ==================== -->
+    <nav class="mobile-nav" id="mobileNav">
+      <button class="mobile-nav-btn active" data-view="dashboard"><span class="icon">🏠</span><span>Home</span></button>
+      <button class="mobile-nav-btn" data-view="wiki"><span class="icon">📚</span><span>Wiki</span></button>
+      <button class="mobile-nav-btn" data-view="cases"><span class="icon">🩺</span><span>Case</span></button>
+      <button class="mobile-nav-btn" data-view="research"><span class="icon">🔬</span><span>NCKH</span></button>
+      <button class="mobile-nav-btn" data-view="journal"><span class="icon">📰</span><span>Báo</span></button>
+      <button class="mobile-nav-btn" data-view="personal"><span class="icon">☕</span><span>Cá nhân</span></button>
+    </nav>
+  </div>
+
+  <!-- =========================================================
+       MODAL: GLOBAL SEARCH (Ctrl+K)
+       ========================================================= -->
+  <div class="modal-backdrop" id="modalGlobalSearch">
+    <div class="modal-box" style="max-width:560px; padding:16px;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+        <input type="text" id="globalSearchInput" class="form-control" placeholder="Gõ để tìm Chuyên đề, Ca lâm sàng, Bài báo..." autocomplete="off" />
+        <button class="btn btn-ghost" data-close-modal="modalGlobalSearch">✕</button>
+      </div>
+      <div id="globalSearchResults" style="max-height:360px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: ADD FLASHCARD
+       ========================================================= -->
+  <div class="modal-backdrop" id="modalAddFlashcard">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="card-header">
+        <h3 class="card-title">🧠 Thêm thẻ ôn tập lâm sàng</h3>
+        <button class="btn btn-ghost" data-close-modal="modalAddFlashcard">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Câu hỏi (Mặt trước)</label>
+        <textarea id="fcQuestionInput" class="form-control" rows="3" placeholder="vd: Chỉ định mổ phình ĐMC bụng không triệu chứng?"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Đáp án / Điểm cốt lõi (Mặt sau)</label>
+        <textarea id="fcAnswerInput" class="form-control" rows="3" placeholder="vd: Đường kính ≥ 5.5 cm ở nam hoặc ≥ 5.0 cm ở nữ, hoặc tăng > 0.5 cm/6 tháng."></textarea>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-secondary" data-close-modal="modalAddFlashcard">Hủy</button>
+        <button class="btn btn-primary" id="btnConfirmAddFlashcard">💾 Lưu thẻ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: UNIFIED FILE IMPORT (.DOCX / .MD / .TXT)
+       ========================================================= -->
+  <div class="modal-backdrop" id="modalFileImport">
+    <div class="modal-box" style="max-width:600px;">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title" id="importModalTitle">📥 Nhập file từ máy tính</h3>
+          <p class="page-subtitle" id="importModalSubtitle">Hỗ trợ .docx (giải nén ngoại tuyến), .md và .txt</p>
+        </div>
+        <button class="btn btn-ghost" data-close-modal="modalFileImport">✕</button>
+      </div>
+
+      <div class="dropzone" id="importDropzone">
+        <div style="font-size:26px; margin-bottom:4px;">📄</div>
+        <div style="font-weight:600; font-size:13.5px;">Kéo thả file .docx, .md hoặc .txt vào đây</div>
+        <div style="font-size:12px; color:var(--text-muted);" id="importSelectedFileLabel">Hoặc nhấn để chọn file từ máy tính</div>
+        <input type="file" id="importFileInput" accept=".docx,.md,.markdown,.txt" style="display:none;" />
+      </div>
+
+      <div class="meta-grid" style="margin-bottom:12px;">
+        <div style="grid-column: 1 / -1;">
+          <label class="form-label" id="importNameLabel">Tiêu đề / Chẩn đoán</label>
+          <input type="text" id="importTitleInput" class="form-control" placeholder="Tự động điền theo tên file..." />
+        </div>
+        <div>
+          <label class="form-label">Chuyên ngành</label>
+          <select id="importSpecialtyInput" class="form-control">
+            <option value="cardiac">❤️ Tim mạch</option>
+            <option value="thoracic">🫁 Lồng ngực</option>
+            <option value="vascular">🩸 Mạch máu</option>
+          </select>
+        </div>
+        <div id="importCodeGroup" style="display:none;">
+          <label class="form-label">Mã ca ẩn danh</label>
+          <input type="text" id="importCaseCodeInput" class="form-control" />
+        </div>
+      </div>
+
+      <!-- Case Auto-Mapping Options -->
+      <div id="importCaseOptions" style="display:none; padding:10px 12px; background:var(--bg-subtle); border:1px solid var(--border-color); border-radius:var(--radius-sm); margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+          <label style="display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600; cursor:pointer;">
+            <input type="checkbox" id="importAutoMapCheck" checked />
+            ✨ Tự động tách vào 9 mục SCARE
+          </label>
+          <span class="badge badge-neutral" id="importMapStatus">Chưa có nội dung</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-muted); flex-wrap:wrap;">
+          <span>Mục mặc định cho phần chưa phân loại:</span>
+          <select id="importFallbackSection" class="form-control" style="width:auto; padding:4px 8px; font-size:12px;">
+            <option value="patient_info">3. Patient Information</option>
+            <option value="clinical_findings">4. Clinical Findings</option>
+            <option value="abstract">1. Abstract</option>
+            <option value="intervention">7. Therapeutic Intervention</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Nội dung trích xuất (có thể chỉnh sửa trước khi lưu)</label>
+        <textarea id="importPreviewTextarea" class="form-control" style="min-height:140px; font-size:12.5px;"></textarea>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-secondary" data-close-modal="modalFileImport">Hủy</button>
+        <button class="btn btn-primary" id="btnConfirmFileImport">💾 Lưu vào ứng dụng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: IMAGE REDACTION / ANONYMIZER (HTML5 CANVAS)
+       ========================================================= -->
+  <div class="modal-backdrop" id="modalAnonymizer">
+    <div class="modal-box" style="max-width:680px;">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">🖼️ Che thông tin bệnh nhân trên ảnh lâm sàng / DICOM</h3>
+          <p class="page-subtitle">Tải ảnh lên, kéo chuột/ngón tay để vẽ khung đen che tên hoặc mã bệnh án</p>
+        </div>
+        <button class="btn btn-ghost" data-close-modal="modalAnonymizer">✕</button>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+          📂 Chọn ảnh
+          <input type="file" id="anonymizerFileInput" accept="image/*" style="display:none;" />
+        </label>
+        <button class="btn btn-secondary btn-sm" id="btnUndoBox">↩️ Hoàn tác khung</button>
+        <button class="btn btn-secondary btn-sm" id="btnClearBoxes">🧹 Xóa hết khung</button>
+        <button class="btn btn-primary btn-sm" id="btnAttachAnonToCase" style="margin-left:auto;">📎 Đính kèm vào Case hiện tại</button>
+      </div>
+
+      <div class="form-group">
+        <input type="text" id="anonCaptionInput" class="form-control" placeholder="Chú thích ảnh (vd: Hình 1. Ảnh CTA trước mổ...)" />
+      </div>
+
+      <div class="canvas-container">
+        <canvas id="anonCanvas"></canvas>
+        <div id="anonPlaceholder" style="color:var(--text-muted); font-size:13px; padding:20px; text-align:center;">
+          Chọn ảnh từ thiết bị để bắt đầu che thông tin định danh.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: ADD ARTICLE
+       ========================================================= -->
+  <div class="modal-backdrop" id="modalAddArticle">
+    <div class="modal-box" style="max-width:520px;">
+      <div class="card-header">
+        <h3 class="card-title">📰 Thêm bài báo mới</h3>
+        <button class="btn btn-ghost" data-close-modal="modalAddArticle">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tiêu đề bài báo</label>
+        <input type="text" id="artTitleInput" class="form-control" placeholder="Nhập tiêu đề bài báo..." />
+      </div>
+      <div class="meta-grid" style="margin-bottom:12px;">
+        <div>
+          <label class="form-label">Tạp chí</label>
+          <input type="text" id="artJournalInput" class="form-control" placeholder="vd: JTCVS, EJCTS, JVS" />
+        </div>
+        <div>
+          <label class="form-label">Chuyên ngành</label>
+          <select id="artSpecialtyInput" class="form-control">
+            <option value="cardiac">❤️ Tim mạch</option>
+            <option value="thoracic">🫁 Lồng ngực</option>
+            <option value="vascular">🩸 Mạch máu</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Năm / Tháng</label>
+          <input type="text" id="artDateInput" class="form-control" value="2026-12" />
+        </div>
+        <div>
+          <label class="form-label">DOI / URL</label>
+          <input type="text" id="artUrlInput" class="form-control" placeholder="https://doi.org/..." />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tóm tắt ngắn</label>
+        <textarea id="artSummaryInput" class="form-control" rows="3"></textarea>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-secondary" data-close-modal="modalAddArticle">Hủy</button>
+        <button class="btn btn-primary" id="btnConfirmAddArticle">💾 Lưu bài báo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: CUSTOM DELETE CONFIRMATION (NO window.confirm)
+       ========================================================= -->
+  <div class="modal-backdrop" id="modalConfirm">
+    <div class="modal-box" style="max-width:420px;">
+      <h3 class="card-title" id="confirmTitle" style="color:var(--danger); margin-bottom:8px;">Xác nhận xóa</h3>
+      <p id="confirmMessage" style="font-size:13.5px; color:var(--text-secondary); margin-bottom:18px; line-height:1.6;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-secondary btn-sm" data-close-modal="modalConfirm">Hủy</button>
+        <button class="btn btn-danger btn-sm" id="btnConfirmYes" style="font-weight:600;">🗑️ Xóa vĩnh viễn</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    /* =========================================================
+       0. SUPABASE CLOUD SYNC CONFIGURATION (NATIVE FETCH API)
+       ========================================================= */
+    const DEFAULT_CLOUD_CONFIG = {
+      supabaseUrl: '', // Dán Project URL của bạn vào đây khi đưa lên GitHub Pages
+      supabaseKey: '', // Dán Anon Public Key của bạn vào đây
+      workspaceId: 'surgical-hub-main' // Mã kho dữ liệu dùng chung
+    };
+    const CLOUD_CONFIG_KEY = 'personal_surgical_hub_cloud_cfg_v1';
+
+    /* =========================================================
+       1. CONSTANTS & DEFAULT DATA
+       ========================================================= */
+    const STORAGE_KEY = 'personal_surgical_hub_v3';
+
+    const SPECIALTY_META = {
+      cardiac: { label: '❤️ Tim mạch', cls: 'badge-cardiac' },
+      thoracic: { label: '🫁 Lồng ngực', cls: 'badge-thoracic' },
+      vascular: { label: '🩸 Mạch máu', cls: 'badge-vascular' }
+    };
+
+    const SCARE_SECTIONS = [
+      { id: 'abstract', title: '1. Abstract (Tóm tắt)' },
+      { id: 'introduction', title: '2. Introduction (Đặt vấn đề)' },
+      { id: 'patient_info', title: '3. Patient Information (Thông tin bệnh nhân)' },
+      { id: 'clinical_findings', title: '4. Clinical Findings (Khám lâm sàng)' },
+      { id: 'timeline', title: '5. Timeline (Diễn tiến)' },
+      { id: 'diagnostic', title: '6. Diagnostic Assessment (Cận lâm sàng & Chẩn đoán)' },
+      { id: 'intervention', title: '7. Therapeutic Intervention (Can thiệp phẫu thuật)' },
+      { id: 'followup', title: '8. Follow-up & Outcomes (Theo dõi & Kết quả)' },
+      { id: 'discussion', title: '9. Discussion (Bàn luận)' }
+    ];
+
+    const RESEARCH_CHECKLISTS = {
+      SCARE: [
+        'Tiêu đề có cụm từ "Case Report" và nêu rõ trọng tâm lâm sàng',
+        'Tóm tắt cấu trúc (Introduction, Case Presentation, Clinical Discussion, Conclusion)',
+        'Đã ẩn danh hoàn toàn thông tin định danh bệnh nhân và hình ảnh',
+        'Có mốc thời gian (Timeline) rõ ràng từ khởi phát đến theo dõi',
+        'Mô tả chi tiết kỹ thuật phẫu thuật và kinh nghiệm phẫu thuật viên',
+        'Có xác nhận đồng ý công bố của bệnh nhân (Written Informed Consent)'
+      ],
+      PRISMA: [
+        'Xác định rõ câu hỏi nghiên cứu theo mô hình PICO',
+        'Đăng ký đề cương hệ thống (PROSPERO) trước khi trích xuất dữ liệu',
+        'Chiến lược tìm kiếm đầy đủ ít nhất 2 cơ sở dữ liệu (PubMed, Embase, Cochrane)',
+        'Vẽ lưu đồ sàng lọc nghiên cứu PRISMA 2020 Flow Diagram',
+        'Đánh giá nguy cơ sai lệch (Risk of Bias: RoB 2 / ROBINS-I / NOS)',
+        'Phân tích độ không đồng nhất (I²) và sai lệch xuất bản (Funnel plot)'
+      ],
+      STROBE: [
+        'Nêu rõ thiết kế nghiên cứu (đoàn hệ, bệnh-chứng, cắt ngang) ở tiêu đề/tóm tắt',
+        'Định nghĩa rõ tiêu chuẩn chọn mẫu, tiêu chuẩn loại trừ và cỡ mẫu',
+        'Xác định rõ biến số phơi nhiễm, kết cục chính và yếu tố gây nhiễu',
+        'Mô tả phương pháp thống kê xử lý dữ liệu khuyết (missing data)',
+        'Trình bày bảng đặc điểm nền (Table 1) đầy đủ',
+        'Thảo luận rõ hạn chế nghiên cứu và khả năng khái quát hóa'
+      ]
+    };
+
+    const PHRASEBANK = {
+      Introduction: [
+        'Despite advances in surgical techniques, [condition] remains associated with substantial morbidity and mortality.',
+        'To the best of our knowledge, this is one of the few reported cases describing [technique/condition].',
+        'Herein, we report a rare case of [diagnosis] successfully managed by [procedure], in accordance with the SCARE criteria.'
+      ],
+      Methods: [
+        'A retrospective review of prospectively collected clinical data was conducted between [date] and [date].',
+        'Continuous variables were expressed as mean ± standard deviation or median with interquartile range, as appropriate.',
+        'Written informed consent was obtained from the patient for publication of this case report and accompanying images.'
+      ],
+      Results: [
+        'The postoperative course was uneventful, and the patient was discharged on postoperative day [X].',
+        'Follow-up computed tomography angiography at [X] months confirmed graft patency without pseudoaneurysm or stenosis.',
+        'No procedure-related mortality or major adverse cardiovascular events were observed during the follow-up period.'
+      ],
+      Discussion: [
+        'Our findings align with previous studies demonstrating the feasibility and safety of [procedure] in selected patients.',
+        'Early recognition and prompt surgical intervention are critical to preventing limb loss and life-threatening hemorrhage.',
+        'The main limitations of this report include its single-case nature and relatively short follow-up duration.'
+      ]
+    };
+
+    function getDefaultData() {
+      return {
+        theme: 'light',
+        streak: { count: 7, lastDate: '' },
+        monographs: [
+          {
+            id: 'mono-cabg',
+            title: 'Phẫu thuật bắc cầu động mạch vành (CABG): Nguyên tắc chọn cầu nối',
+            specialty: 'cardiac',
+            tags: ['CABG', 'LIMA-LAD', 'Mạch vành'],
+            updatedAt: '2026-12-20',
+            content: `# Phẫu thuật bắc cầu động mạch vành (CABG): Nguyên tắc chọn cầu nối\n\n## 1. Chỉ định phẫu thuật chính\n- Hẹp thân chung động mạch vành trái (Left Main) ≥ 50%.\n- Bệnh 3 thân động mạch vành có điểm SYNTAX > 22 hoặc kèm đái tháo đường.\n- Bệnh 2 thân có hẹp đoạn gần động mạch liên thất trước (LAD).\n\n## 2. Nguyên tắc lựa chọn cầu nối\n| Cầu nối | Độ thông sau 10 năm | Ghi chú lâm sàng |\n| :--- | :--- | :--- |\n| LIMA (ĐM vú trong trái) | > 90% | Tiêu chuẩn vàng cho LAD |\n| Radial Artery (ĐM quay) | 80–85% | Ưu tiên khi hẹp ĐMV > 70% |\n| Saphenous Vein (TM hiển) | 50–60% | Kỹ thuật No-touch cải thiện độ thông |\n\n### 2.1. Chiến lược đa cầu nối động mạch\n- Ưu tiên ở bệnh nhân trẻ (< 70 tuổi), kỳ vọng sống > 10 năm.\n- Kiểm tra test Allen / siêu âm Doppler trước khi lấy động mạch quay.`
+          },
+          {
+            id: 'mono-vats',
+            title: 'Cắt thùy phổi nội soi lồng ngực (VATS Lobectomy): Kỹ thuật cơ bản',
+            specialty: 'thoracic',
+            tags: ['VATS', 'Ung thư phổi', 'Lồng ngực'],
+            updatedAt: '2026-12-24',
+            content: `# Cắt thùy phổi nội soi lồng ngực (VATS Lobectomy): Kỹ thuật cơ bản\n\n## 1. Tiêu chuẩn chọn bệnh\n- Ung thư phổi không tế bào nhỏ (NSCLC) giai đoạn sớm (I–II), kích thước u ≤ 5 cm.\n- Chức năng hô hấp dự đoán sau mổ: ppoFEV1 và ppoDLCO > 40%.\n\n## 2. Kỹ thuật phẫu tích rốn phổi\n### 2.1. Trình tự tiếp cận\n- Phẫu tích riêng biệt tĩnh mạch phổi, động mạch phổi và phế quản thùy bằng stapler nội soi.\n- Hạn chế kẹp trực tiếp nhu mô chứa u.\n\n### 2.2. Nạo vét hạch trung thất\n- Nạo hạch hệ thống tối thiểu 3 nhóm hạch N2 (bắt buộc có nhóm 7 dưới carina) và các nhóm N1.\n\n## 3. Chăm sóc hậu phẫu\n- Rút dẫn lưu màng phổi khi hết rò khí và dịch < 200–250 ml/24h.`
+          },
+          {
+            id: 'mono-avf',
+            title: 'Cầu nối động-tĩnh mạch cánh tay - cánh tay hai thì (Two-stage AVF)',
+            specialty: 'vascular',
+            tags: ['AVF', 'Lọc máu', 'Mạch máu'],
+            updatedAt: '2026-12-27',
+            content: `# Cầu nối động-tĩnh mạch cánh tay - cánh tay hai thì (Two-stage AVF)\n\n## 1. Chỉ định lâm sàng\n- Bệnh nhân bệnh thận mạn giai đoạn cuối không còn tĩnh mạch đầu phù hợp.\n- Tĩnh mạch nền (basilic vein) hoặc tĩnh mạch cánh tay nằm sâu, đường kính ≥ 2.5–3.0 mm.\n\n## 2. Quy trình 2 thì\n- **Thì 1:** Tạo miệng nối tận-bên giữa tĩnh mạch và động mạch cánh tay. Chờ 4–6 tuần để tĩnh mạch trưởng thành và dày thành.\n- **Thì 2:** Phẫu tích giải phóng tĩnh mạch, bảo tồn thần kinh bì cẳng tay trong và đưa ra đường hầm dưới da nông (transposition/superficialization).\n\n## 3. Tiêu chuẩn trưởng thành (Rule of 6s)\n- Lưu lượng > 600 ml/phút, đường kính > 6 mm, độ sâu dưới da < 6 mm.`
+          }
+        ],
+        cases: [
+          {
+            id: 'case-vas-001',
+            code: 'VAS-26-001',
+            specialty: 'vascular',
+            surgeryDate: '2026-12-18',
+            role: 'PTV chính',
+            diagnosis: 'Đứt hoàn toàn động - tĩnh mạch đùi nông do thanh sắt xuyên thấu',
+            procedure: 'Ghép đoạn tĩnh mạch hiển đảo chiều nối tận-tận ĐM đùi nông + khâu nối TM đùi nông + mở cân dự phòng',
+            images: [],
+            scare: {
+              abstract: 'Báo cáo ca lâm sàng xử trí cấp cứu thành công vết thương đứt hoàn toàn động - tĩnh mạch đùi nông phải do thanh sắt xuyên thấu.',
+              introduction: 'Vết thương phối hợp động - tĩnh mạch đùi nông có nguy cơ mất chi cao nếu thời gian thiếu máu kéo dài quá 6 giờ.',
+              patient_info: 'Bệnh nhân nam, 34 tuổi, công nhân xây dựng, tiền sử khỏe mạnh, nhập viện giờ thứ 2 sau tai nạn lao động.',
+              clinical_findings: 'Mạch 112 lần/phút, HA 95/60 mmHg. Chi dưới phải lạnh, tái, mất mạch khoeo và mạch mu chân.',
+              timeline: 'Giờ 0: Tai nạn. Giờ 2: Nhập viện cấp cứu. Giờ 2.5: Phẫu thuật tái thông mạch. Ngày 10: Xuất viện.',
+              diagnostic: 'Siêu âm Doppler tại giường không ghi nhận tín hiệu dòng chảy ĐM khoeo và chày trước/sau phải.',
+              intervention: 'Kiểm soát đầu gần và đầu xa bó mạch đùi nông. Ghép đoạn tĩnh mạch hiển lớn chân đối bên đảo chiều nối tận-tận ĐM đùi nông; khâu nối TM đùi nông; mở cân cẳng chân dự phòng.',
+              followup: 'Sau mổ chi ấm hồng, siêu âm Doppler sau 1 tháng cầu nối thông tốt.',
+              discussion: 'Tái thông đồng thời cả động mạch và tĩnh mạch lớn kết hợp mở cân dự phòng giúp tối ưu tỷ lệ bảo tồn chi.'
+            }
+          },
+          {
+            id: 'case-tho-002',
+            code: 'THO-26-002',
+            specialty: 'thoracic',
+            surgeryDate: '2026-12-22',
+            role: 'PTV chính',
+            diagnosis: 'Cắt u trung thất trước qua nội soi lồng ngực (VATS)',
+            procedure: 'Phẫu thuật nội soi lồng ngực (VATS) tiếp cận bên phải cắt trọn u trung thất trước',
+            images: [],
+            scare: {
+              abstract: 'Trình bày kỹ thuật VATS tiếp cận từ bên phải cắt trọn u trung thất trước kích thước 5x5 cm an toàn.',
+              introduction: 'VATS cắt u tuyến ức giúp giảm đau sau mổ và rút ngắn thời gian nằm viện so với mở xương ức.',
+              patient_info: 'Bệnh nhân nữ, 52 tuổi, phát hiện tình cờ khối u trung thất trước khi khám sức khỏe, không triệu chứng nhược cơ.',
+              clinical_findings: 'Khám hô hấp và thần kinh bình thường.',
+              timeline: 'Ngày 1: Nhập viện. Ngày 2: Phẫu thuật VATS. Ngày 5: Rút dẫn lưu và xuất viện.',
+              diagnostic: 'CT ngực có cản quang: Khối trung thất trước 52x48mm, giới hạn rõ, chưa xâm lấn tĩnh mạch vô danh.',
+              intervention: 'Phẫu thuật VATS 3 lỗ bên phải, cắt trọn u và mô mỡ trung thất trước, bảo tồn thần kinh hoành hai bên.',
+              followup: 'Giải phẫu bệnh: U tuyến ức type AB (Masaoka I), hồi phục tốt.',
+              discussion: ''
+            }
+          }
+        ],
+        articles: [
+          {
+            id: 'art-1',
+            journal: 'JTCVS',
+            specialty: 'cardiac',
+            date: '2026-12',
+            title: 'Long-term outcomes of multi-arterial versus single-arterial grafting in diabetic patients undergoing CABG',
+            summary: 'Nghiên cứu đa trung tâm cho thấy đa cầu nối động mạch cải thiện tỷ lệ sống còn sau 10 năm ở bệnh nhân đái tháo đường.',
+            url: 'https://www.jtcvs.org/',
+            saved: true,
+            takeaway: 'Ưu tiên LIMA + Radial cho bệnh nhân đái tháo đường trẻ tuổi.'
+          },
+          {
+            id: 'art-2',
+            journal: 'ATS',
+            specialty: 'cardiac',
+            date: '2026-11',
+            title: 'Contemporary management of acute Type A aortic dissection with malperfusion syndrome',
+            summary: 'Chiến lược tái tưới máu sớm kết hợp sửa chữa quai động mạch chủ giúp giảm tỷ lệ tử vong bệnh viện.',
+            url: 'https://www.annalsthoracicsurgery.org/',
+            saved: false,
+            takeaway: ''
+          },
+          {
+            id: 'art-3',
+            journal: 'EJCTS',
+            specialty: 'thoracic',
+            date: '2026-12',
+            title: 'Uniportal VATS segmentectomy versus lobectomy for stage IA1-IA2 non-small cell lung cancer',
+            summary: 'Cắt phân thùy phổi qua VATS đạt kết quả ung thư học tương đương cắt thùy ở u ngoại vi ≤ 2cm và bảo tồn FEV1 tốt hơn.',
+            url: 'https://academic.oup.com/ejcts',
+            saved: true,
+            takeaway: 'Cân nhắc cắt phân thùy khi u ≤ 2cm ngoại vi, bờ cắt ≥ 2cm.'
+          },
+          {
+            id: 'art-4',
+            journal: 'JVS',
+            specialty: 'vascular',
+            date: '2026-12',
+            title: 'Two-stage brachiobasilic arteriovenous fistula maturation and patency rates: A 5-year institutional review',
+            summary: 'AVF hai thì có tỷ lệ trưởng thành cao hơn rõ rệt so với kỹ thuật một thì khi đường kính tĩnh mạch nền giới hạn.',
+            url: 'https://www.jvascsurg.org/',
+            saved: true,
+            takeaway: 'Nên làm 2 thì khi đường kính TM nền 2.5–3.5mm.'
+          },
+          {
+            id: 'art-5',
+            journal: 'EJVES',
+            specialty: 'vascular',
+            date: '2026-11',
+            title: 'Updated clinical practice guidelines on chronic limb-threatening ischaemia (CLTI) and WIfI staging',
+            summary: 'Nhấn mạnh vai trò phân tầng nguy cơ WIfI và tái thông mạch sớm để giảm tỷ lệ cắt cụt chi lớn.',
+            url: 'https://www.ejves.com/',
+            saved: false,
+            takeaway: ''
+          }
+        ],
+        flashcards: [
+          { q: 'Tiêu chuẩn vàng cầu nối cho động mạch liên thất trước (LAD) trong CABG là gì?', a: 'Động mạch vú trong trái (LIMA), với tỷ lệ thông sau 10 năm > 90%.' },
+          { q: 'Quy tắc "Rule of 6s" đánh giá trưởng thành cầu nối AVF gồm những chỉ số nào?', a: 'Lưu lượng > 600 ml/phút, đường kính tĩnh mạch > 6 mm, độ sâu dưới da < 6 mm.' },
+          { q: 'Trong phẫu thuật VATS ung thư phổi, nhóm hạch trung thất N2 nào bắt buộc phải nạo vét?', a: 'Ít nhất 3 nhóm hạch N2, trong đó bắt buộc có nhóm 7 (dưới carina).' },
+          { q: 'Giá trị ABI bao nhiêu gợi ý động mạch bị vôi hóa cứng không ép được?', a: 'ABI > 1.40 (thường gặp ở bệnh nhân đái tháo đường hoặc bệnh thận mạn).' }
+        ],
+        checklistState: {},
+        researchNotes: [
+          {
+            id: 'rn-1',
+            title: 'Prompt rà soát tiếng Anh học thuật phần Discussion',
+            content: 'Act as a cardiothoracic surgery journal reviewer. Proofread the following Discussion section for academic tone, clarity, and conciseness while preserving all clinical data.'
+          }
+        ],
+        personalNotesList: [
+          { id: 'pn-1', text: 'Anastomosis: miệng nối mạch máu' },
+          { id: 'pn-2', text: 'Patency rate: tỷ lệ thông cầu nối' },
+          { id: 'pn-3', text: 'Ý tưởng: Tổng hợp chuỗi ca vết thương mạch máu chi dưới năm 2026' }
+        ]
+      };
+    }
+
+    /* =========================================================
+       2. APPLICATION STATE
+       ========================================================= */
+    let appData = getDefaultData();
+    let activeView = 'dashboard';
+    let dashFilter = 'all';
+    let wikiFilter = 'all';
+    let activeMonographId = null;
+    let wikiMode = 'view';
+    let activeCaseId = null;
+    let activeResearchTab = 'checklists';
+    let journalFilter = 'all';
+    let flashcardIdx = 0;
+    let flashcardFlipped = false;
+    let confirmCallback = null;
+    let importTargetMode = 'wiki'; // 'wiki' or 'case'
+    let cloudConfig = { ...DEFAULT_CLOUD_CONFIG };
+    let isReadOnly = false;
+    let cloudPushTimer = null;
+
+    function isCloudConfigured() {
+      return Boolean(cloudConfig.supabaseUrl && cloudConfig.supabaseKey && cloudConfig.workspaceId);
+    }
+
+    function getSupabaseHeaders(extra = {}) {
+      const headers = { 'apikey': cloudConfig.supabaseKey, ...extra };
+      // Chỉ gửi Authorization Bearer với khóa JWT cũ (bắt đầu bằng eyJ); khóa mới sb_publishable_ chỉ dùng apikey
+      if (cloudConfig.supabaseKey.startsWith('eyJ')) {
+        headers['Authorization'] = `Bearer ${cloudConfig.supabaseKey}`;
+      }
+      return headers;
+    }
+
+    function loadCloudConfig() {
+      const params = new URLSearchParams(window.location.search);
+      isReadOnly = params.get('ro') === '1';
+
+      let saved = {};
+      try {
+        const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
+        if (raw) saved = JSON.parse(raw);
+      } catch (e) { saved = {}; }
+
+      cloudConfig = {
+        supabaseUrl: (params.get('sb_url') || saved.supabaseUrl || DEFAULT_CLOUD_CONFIG.supabaseUrl || '').trim().replace(/\/+$/, ''),
+        supabaseKey: (params.get('sb_key') || saved.supabaseKey || DEFAULT_CLOUD_CONFIG.supabaseKey || '').trim(),
+        workspaceId: (params.get('ws') || saved.workspaceId || DEFAULT_CLOUD_CONFIG.workspaceId || 'surgical-hub-main').trim()
+      };
+    }
+
+    function setSyncPillState(state, detail = '') {
+      const pill = document.getElementById('btnSyncPill');
+      const badge = document.getElementById('cloudCardStatusBadge');
+      if (!pill) return;
+      pill.className = 'sync-pill';
+      if (state === 'local') {
+        pill.textContent = '💾 Cục bộ';
+        if (badge) badge.textContent = 'Chưa kết nối';
+      } else if (state === 'syncing') {
+        pill.classList.add('syncing');
+        pill.textContent = '🔄 Đang đồng bộ...';
+        if (badge) badge.textContent = 'Đang đồng bộ...';
+      } else if (state === 'synced') {
+        pill.classList.add('synced');
+        const hhmm = detail || new Date().toTimeString().slice(0, 5);
+        pill.textContent = `☁️ Đã đồng bộ (${hhmm})`;
+        if (badge) badge.textContent = `Đã đồng bộ (${hhmm})`;
+      } else if (state === 'error') {
+        pill.classList.add('error');
+        pill.textContent = '⚠️ Ngoại tuyến (Đã lưu máy)';
+        if (badge) badge.textContent = detail || 'Lỗi kết nối / Ngoại tuyến';
+      }
+    }
+
+    async function pullFromCloud(silent = false) {
+      if (!isCloudConfigured()) {
+        setSyncPillState('local');
+        return false;
+      }
+      setSyncPillState('syncing');
+      try {
+        const endpoint = `${cloudConfig.supabaseUrl}/rest/v1/surgical_hub_store?id=eq.${encodeURIComponent(cloudConfig.workspaceId)}&select=data,updated_at`;
+        const res = await fetch(endpoint, {
+          method: 'GET',
+          headers: getSupabaseHeaders()
+        });
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          throw new Error(`HTTP ${res.status}${errText ? ' — ' + errText.slice(0, 80) : ''}`);
+        }
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0 && rows[0].data) {
+          const cloudData = rows[0].data;
+          const cloudTs = new Date(rows[0].updated_at || 0).getTime();
+          const localTs = Number(appData._updatedAt || 0);
+          if (!silent || cloudTs >= localTs) {
+            appData = Object.assign(getDefaultData(), cloudData);
+            appData._updatedAt = cloudTs || Date.now();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            if (appData.monographs.length > 0 && !appData.monographs.some(m => m.id === activeMonographId)) {
+              activeMonographId = appData.monographs[0].id;
+            }
+            if (appData.cases.length > 0 && !appData.cases.some(c => c.id === activeCaseId)) {
+              activeCaseId = appData.cases[0].id;
+            }
+            applyTheme(appData.theme || 'light');
+            switchView(activeView);
+          }
+          setSyncPillState('synced');
+          if (!silent) showToast('⬇️ Đã tải dữ liệu mới nhất từ Cloud!');
+          return true;
+        } else {
+          setSyncPillState('synced');
+          if (!silent) showToast('☁️ Kết nối thành công! Kho Cloud đang trống, hãy nhấn "Đẩy dữ liệu lên Cloud".');
+          return true;
+        }
+      } catch (err) {
+        setSyncPillState('error', err.message);
+        if (!silent) showToast(`⚠️ Không thể tải từ Cloud (${err.message}).`);
+        return false;
+      }
+    }
+
+    async function pushToCloud(silent = false) {
+      if (!isCloudConfigured() || isReadOnly) return false;
+      setSyncPillState('syncing');
+      try {
+        const nowIso = new Date().toISOString();
+        appData._updatedAt = Date.now();
+        const endpoint = `${cloudConfig.supabaseUrl}/rest/v1/surgical_hub_store`;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: getSupabaseHeaders({
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=merge-duplicates'
+          }),
+          body: JSON.stringify({
+            id: cloudConfig.workspaceId,
+            data: appData,
+            updated_at: nowIso
+          })
+        });
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          throw new Error(`HTTP ${res.status}${errText ? ' — ' + errText.slice(0, 80) : ''}`);
+        }
+        setSyncPillState('synced');
+        if (!silent) showToast('⬆️ Đã đẩy toàn bộ dữ liệu lên Cloud!');
+        return true;
+      } catch (err) {
+        setSyncPillState('error', err.message);
+        if (!silent) showToast(`⚠️ Lỗi đẩy dữ liệu lên Cloud (${err.message}).`);
+        return false;
+      }
+    }
+
+    function scheduleCloudPush() {
+      if (!isCloudConfigured() || isReadOnly) return;
+      clearTimeout(cloudPushTimer);
+      cloudPushTimer = setTimeout(() => { pushToCloud(true); }, 800);
+    }
+
+    function applyReadOnlyUI() {
+      if (!isReadOnly) return;
+      document.getElementById('roBanner').style.display = 'flex';
+      const disableIds = [
+        'btnQuickNewCase', 'btnNewMonograph', 'btnWikiImportFile', 'btnSaveMonograph',
+        'btnDeleteMonograph', 'btnNewCase', 'btnCaseImportFile', 'btnSaveCase',
+        'btnDeleteCase', 'btnAttachAnonToCase', 'btnPushCloud', 'btnResetDemoData'
+      ];
+      disableIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.disabled = true; el.style.opacity = '0.45'; el.style.pointerEvents = 'none'; }
+      });
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appData = Object.assign(getDefaultData(), parsed);
+        }
+      } catch (e) {
+        appData = getDefaultData();
+      }
+      if (appData.monographs.length > 0) activeMonographId = appData.monographs[0].id;
+      if (appData.cases.length > 0) activeCaseId = appData.cases[0].id;
+    }
+
+    function saveData() {
+      if (isReadOnly) {
+        showToast('👁️ Đang ở chế độ Chỉ xem (Read-only).');
+        return;
+      }
+      appData._updatedAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        showToast('⚠️ Bộ nhớ trình duyệt gần đầy, hãy xuất sao lưu JSON.');
+      }
+      scheduleCloudPush();
+    }
+
+    /* =========================================================
+       3. UTILITIES (HTML ESCAPE, TOAST, MODAL, CLIPBOARD, MARKDOWN)
+       ========================================================= */
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 2800);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('open');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
+
+    function askConfirm(title, message, onYes) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onYes;
+      openModal('modalConfirm');
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('📋 Đã sao chép vào bộ nhớ tạm!');
+      } catch (e) {
+        showToast('⚠️ Không thể sao chép tự động.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function downloadBlob(filename, blob) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function renderMarkdown(md) {
+      if (!md) return '<p style="color:var(--text-muted)">Chưa có nội dung.</p>';
+      const lines = md.split('\n');
+      let html = '';
+      let inUl = false, inOl = false, inTable = false;
+
+      const formatInline = (txt) => escapeHtml(txt)
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>')
+        .replace(/`(.+?)`/g, '<code style="background:var(--bg-subtle);padding:1px 5px;border-radius:4px;">$1</code>');
+
+      const closeLists = () => {
+        if (inUl) { html += '</ul>'; inUl = false; }
+        if (inOl) { html += '</ol>'; inOl = false; }
+      };
+      const closeTable = () => {
+        if (inTable) { html += '</tbody></table>'; inTable = false; }
+      };
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) { closeLists(); closeTable(); continue; }
+
+        if (line.startsWith('|') && line.endsWith('|')) {
+          closeLists();
+          const cells = line.slice(1, -1).split('|').map(c => c.trim());
+          if (cells.every(c => /^:?-+:?$/.test(c))) continue;
+          if (!inTable) {
+            html += '<table><thead><tr>' + cells.map(c => `<th>${formatInline(c)}</th>`).join('') + '</tr></thead><tbody>';
+            inTable = true;
+          } else {
+            html += '<tr>' + cells.map(c => `<td>${formatInline(c)}</td>`).join('') + '</tr>';
+          }
+          continue;
+        } else {
+          closeTable();
+        }
+
+        if (line.startsWith('### ')) { closeLists(); html += `<h3>${formatInline(line.slice(4))}</h3>`; }
+        else if (line.startsWith('## ')) { closeLists(); html += `<h2>${formatInline(line.slice(3))}</h2>`; }
+        else if (line.startsWith('# ')) { closeLists(); html += `<h1>${formatInline(line.slice(2))}</h1>`; }
+        else if (line.startsWith('> ')) { closeLists(); html += `<blockquote>${formatInline(line.slice(2))}</blockquote>`; }
+        else if (/^[-*]\s+/.test(line)) {
+          if (inOl) { html += '</ol>'; inOl = false; }
+          if (!inUl) { html += '<ul>'; inUl = true; }
+          html += `<li>${formatInline(line.replace(/^[-*]\s+/, ''))}</li>`;
+        } else if (/^\d+\.\s+/.test(line)) {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          if (!inOl) { html += '<ol>'; inOl = true; }
+          html += `<li>${formatInline(line.replace(/^\d+\.\s+/, ''))}</li>`;
+        } else {
+          closeLists();
+          html += `<p>${formatInline(line)}</p>`;
+        }
+      }
+      closeLists();
+      closeTable();
+      return html;
+    }
+
+    /* =========================================================
+       4. PURE-JS OFFLINE .DOCX READER & WORD (.DOC) EXPORTER
+       ========================================================= */
+    async function extractTextFromDocxPureJS(arrayBuffer) {
+      const bytes = new Uint8Array(arrayBuffer);
+      const view = new DataView(arrayBuffer);
+      let offset = 0;
+
+      while (offset + 30 < bytes.length) {
+        if (view.getUint32(offset, true) !== 0x04034b50) break;
+        const compression = view.getUint16(offset + 8, true);
+        const compSize = view.getUint32(offset + 18, true);
+        const nameLen = view.getUint16(offset + 26, true);
+        const extraLen = view.getUint16(offset + 28, true);
+        const name = new TextDecoder().decode(bytes.slice(offset + 30, offset + 30 + nameLen));
+        const dataStart = offset + 30 + nameLen + extraLen;
+        const dataEnd = dataStart + compSize;
+
+        if (name === 'word/document.xml') {
+          let xmlBytes = bytes.slice(dataStart, dataEnd);
+          if (compression === 8) {
+            if (typeof DecompressionStream === 'undefined') {
+              throw new Error('Trình duyệt hiện tại không hỗ trợ DecompressionStream để giải nén .docx. Hãy lưu file sang .txt hoặc .md.');
+            }
+            const ds = new DecompressionStream('deflate-raw');
+            const stream = new Blob([xmlBytes]).stream().pipeThrough(ds);
+            xmlBytes = new Uint8Array(await new Response(stream).arrayBuffer());
+          }
+          const xmlStr = new TextDecoder('utf-8').decode(xmlBytes);
+          const doc = new DOMParser().parseFromString(xmlStr, 'application/xml');
+          const paragraphs = Array.from(doc.getElementsByTagName('w:p'));
+          return paragraphs.map(p => {
+            const texts = Array.from(p.getElementsByTagName('w:t')).map(t => t.textContent);
+            return texts.join('').trim();
+          }).filter(Boolean).join('\n\n');
+        }
+        offset = dataEnd;
+      }
+      throw new Error('Không tìm thấy nội dung word/document.xml trong file .docx.');
+    }
+
+    async function readUploadedFileText(file) {
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (ext === 'docx') {
+        const buf = await file.arrayBuffer();
+        return await extractTextFromDocxPureJS(buf);
+      }
+      return (await file.text()).trim();
+    }
+
+    function parseScareSections(rawText) {
+      const scare = {};
+      const lines = (rawText || '').split(/\r?\n/);
+      const patterns = [
+        { id: 'abstract', re: /^(?:#+\s*)?(?:\d+\.\s*)?(?:abstract|tóm tắt)\b/i },
+        { id: 'introduction', re: /^(?:#+\s*)?(?:\d+\.\s*)?(?:introduction|đặt vấn đề|giới thiệu)\b/i },
+        { id: 'patient_info', re: /^(?:#+\s*)?(?:\d+\.\s*)?(?:patient|thông tin bệnh nhân|ca lâm sàng|trình bày ca)\b/i },
+        { id: 'clinical_findings', re: /^(?:#+\s*)?(?:\d+\.\s*)?(?:clinical|khám lâm sàng|lâm sàng|khám thực thể)\b/i },
+        { id: 'timeline', re: /^(?:#+\s*)?(?:\d+\.\s*)?(?:timeline|diễn tiến|mốc thời gian)\b/i },
+        { id: 'diagnostic', re: /^(?:#+\s*)?(?:\d+\.\s*)?(?:diagnostic|cận lâm sàng|chẩn đoán)\b/i },
+        { id: 'intervention', re: /^(?:#+\s*)?(?:\d+\.\s*)?(?:therapeutic|intervention|phẫu thuật|can thiệp|tường trình)\b/i },
+        { id: 'followup', re: /^(?:#+\s*)?(?:\d+\.\s*)?(?:follow-up|follow up|theo dõi|kết quả|hậu phẫu)\b/i },
+        { id: 'discussion', re: /^(?:#+\s*)?(?:\d+\.\s*)?(?:discussion|bàn luận|kết luận)\b/i }
+      ];
+
+      let currentId = null;
+      let matchedCount = 0;
+
+      lines.forEach(line => {
+        const trimmed = line.trim();
+        if (!trimmed) return;
+        const hit = patterns.find(p => p.re.test(trimmed));
+        if (hit && trimmed.length < 100) {
+          currentId = hit.id;
+          if (!scare[currentId]) {
+            scare[currentId] = '';
+            matchedCount++;
+          }
+          return;
+        }
+        if (currentId) {
+          scare[currentId] = (scare[currentId] ? scare[currentId] + '\n' : '') + trimmed;
+        }
+      });
+
+      return { scare, matchedCount };
+    }
+
+    function buildWordDocHtml(bodyHtml, title) {
+      return `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+  <meta charset="utf-8" />
+  <title>${escapeHtml(title)}</title>
+  <style>
+    @page { size: A4; margin: 2.54cm; }
+    body { font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 150%; color: #000; }
+    h1 { font-size: 15pt; text-align: center; font-weight: bold; margin-bottom: 12pt; }
+    h2 { font-size: 13pt; font-weight: bold; margin-top: 14pt; margin-bottom: 6pt; }
+    h3 { font-size: 12pt; font-weight: bold; margin-top: 10pt; margin-bottom: 4pt; }
+    p { text-align: justify; margin: 0 0 8pt 0; }
+    table { width: 100%; border-collapse: collapse; margin: 10pt 0; font-size: 11.5pt; }
+    th, td { border: 1px solid #333; padding: 6pt 8pt; text-align: left; }
+    th { background: #f1f5f9; font-weight: bold; }
+    .img-block { text-align: center; margin: 14pt 0; }
+    .img-caption { font-style: italic; font-size: 11pt; text-align: center; margin-top: 4pt; }
+  </style>
+</head>
+<body>${bodyHtml}</body>
+</html>`;
+    }
+
+    function exportMonographToWord(mono) {
+      const html = buildWordDocHtml(renderMarkdown(mono.content), mono.title);
+      const blob = new Blob(['\ufeff', html], { type: 'application/msword;charset=utf-8' });
+      const safeName = mono.title.replace(/[^\p{L}\p{N}_-]+/gu, '_');
+      downloadBlob(`${safeName}.doc`, blob);
+      showToast(`📄 Đã xuất chuyên đề ra Word (${safeName}.doc)!`);
+    }
+
+    function exportCaseToWord(c) {
+      const specLabel = (SPECIALTY_META[c.specialty]?.label || c.specialty).replace(/^[^\s]+\s/, '');
+      let body = `<h1>CASE REPORT: ${escapeHtml(c.diagnosis)}</h1>`;
+      body += `<table>
+        <tr><th style="width:32%;">Mã ca ẩn danh</th><td>${escapeHtml(c.code)}</td></tr>
+        <tr><th>Chuyên ngành</th><td>${escapeHtml(specLabel)}</td></tr>
+        <tr><th>Ngày phẫu thuật</th><td>${escapeHtml(c.surgeryDate || '—')}</td></tr>
+        <tr><th>Vai trò</th><td>${escapeHtml(c.role || '—')}</td></tr>
+        <tr><th>Chẩn đoán</th><td>${escapeHtml(c.diagnosis || '—')}</td></tr>
+        <tr><th>Phương pháp phẫu thuật</th><td>${escapeHtml(c.procedure || '—')}</td></tr>
+      </table>`;
+
+      SCARE_SECTIONS.forEach(sec => {
+        const text = (c.scare[sec.id] || '').trim();
+        body += `<h2>${escapeHtml(sec.title)}</h2>`;
+        if (text) {
+          text.split(/\n+/).forEach(p => { body += `<p>${escapeHtml(p)}</p>`; });
+        } else {
+          body += `<p><em>[Chưa nhập nội dung]</em></p>`;
+        }
+      });
+
+      if (c.images && c.images.length > 0) {
+        body += `<h2>Hình ảnh lâm sàng đã ẩn danh</h2>`;
+        c.images.forEach((im, idx) => {
+          body += `<div class="img-block"><img src="${im.dataUrl}" width="460" /><div class="img-caption">${escapeHtml(im.caption || ('Hình ' + (idx + 1)))}</div></div>`;
+        });
+      }
+
+      const html = buildWordDocHtml(body, c.code);
+      const blob = new Blob(['\ufeff', html], { type: 'application/msword;charset=utf-8' });
+      downloadBlob(`${c.code || 'Case'}_CaseReport.doc`, blob);
+      showToast(`📄 Đã xuất bản thảo Word (${c.code}_CaseReport.doc)!`);
+    }
+
+    /* =========================================================
+       5. NAVIGATION & THEME
+       ========================================================= */
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const isDark = theme === 'dark';
+      document.getElementById('btnThemeToggle').textContent = isDark ? '☀️ Sáng' : '🌙 Tối';
+      document.getElementById('btnSidebarTheme').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function switchView(viewName) {
+      activeView = viewName;
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById('view-' + viewName);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('#desktopNav .nav-item, #mobileNav .mobile-nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewName);
+      });
+
+      if (viewName === 'dashboard') renderDashboard();
+      if (viewName === 'wiki') renderWiki();
+      if (viewName === 'cases') renderCases();
+      if (viewName === 'research') renderResearch();
+      if (viewName === 'journal') renderJournal();
+      if (viewName === 'personal') renderPersonal();
+    }
+
+    /* =========================================================
+       6. RENDER FUNCTIONS FOR ALL 6 MODULES
+       ========================================================= */
+    function getCaseScarePct(c) {
+      const done = SCARE_SECTIONS.filter(s => (c.scare && c.scare[s.id] || '').trim()).length;
+      return Math.round((done / SCARE_SECTIONS.length) * 100);
+    }
+
+    /* MODULE 1: DASHBOARD */
+    function renderDashboard() {
+      const filteredMonos = dashFilter === 'all' ? appData.monographs : appData.monographs.filter(m => m.specialty === dashFilter);
+      const filteredCases = dashFilter === 'all' ? appData.cases : appData.cases.filter(c => c.specialty === dashFilter);
+      const savedArts = appData.articles.filter(a => a.saved && (dashFilter === 'all' || a.specialty === dashFilter));
+
+      document.getElementById('statMonographs').textContent = filteredMonos.length;
+      document.getElementById('statCases').textContent = filteredCases.length;
+      document.getElementById('statSavedArticles').textContent = savedArts.length;
+
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('statStreak').textContent = `${appData.streak.count} ngày`;
+      document.getElementById('statStreakNote').textContent = appData.streak.lastDate === today
+        ? '✓ Hôm nay bạn đã điểm danh đọc báo!'
+        : 'Nhấn điểm danh sau khi đọc xong bài báo hôm nay';
+
+      const draftsEl = document.getElementById('dashDraftsList');
+      let html = '';
+      filteredCases.slice(0, 3).forEach(c => {
+        const meta = SPECIALTY_META[c.specialty] || SPECIALTY_META.cardiac;
+        html += `<div class="list-item" data-open-case="${c.id}" style="border:1px solid var(--border-color);">
+          <div class="list-item-row">
+            <strong>🩺 ${escapeHtml(c.code)} — ${escapeHtml(c.diagnosis)}</strong>
+            <span class="badge ${meta.cls}">${meta.label}</span>
+          </div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">Tiến độ SCARE: ${getCaseScarePct(c)}%</div>
+        </div>`;
+      });
+      filteredMonos.slice(0, 3).forEach(m => {
+        const meta = SPECIALTY_META[m.specialty] || SPECIALTY_META.cardiac;
+        html += `<div class="list-item" data-open-mono="${m.id}" style="border:1px solid var(--border-color);">
+          <div class="list-item-row">
+            <strong>📚 ${escapeHtml(m.title)}</strong>
+            <span class="badge ${meta.cls}">${meta.label}</span>
+          </div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">Cập nhật: ${escapeHtml(m.updatedAt)}</div>
+        </div>`;
+      });
+      draftsEl.innerHTML = html || '<p style="color:var(--text-muted); font-size:13px;">Chưa có dữ liệu cho chuyên ngành này.</p>';
+
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      const cards = appData.flashcards || [];
+      if (cards.length === 0) {
+        document.getElementById('flashcardCounter').textContent = '0 / 0';
+        document.getElementById('flashcardContent').textContent = 'Chưa có thẻ ôn tập nào. Nhấn "+ Thêm thẻ" để tạo.';
+        return;
+      }
+      const idx = ((flashcardIdx % cards.length) + cards.length) % cards.length;
+      const card = cards[idx];
+      document.getElementById('flashcardCounter').textContent = `${idx + 1} / ${cards.length}`;
+      document.getElementById('flashcardSideLabel').textContent = flashcardFlipped
+        ? 'ĐÁP ÁN / ĐIỂM CỐT LÕI (Nhấn để quay lại)'
+        : 'CÂU HỎI LÂM SÀNG (Nhấn để lật đáp án)';
+      document.getElementById('flashcardContent').textContent = flashcardFlipped ? card.a : card.q;
+    }
+
+    /* MODULE 2: WIKI */
+    function renderWiki() {
+      const emptyEl = document.getElementById('wikiEmptyState');
+      const mainEl = document.getElementById('wikiMainLayout');
+
+      if (appData.monographs.length === 0) {
+        activeMonographId = null;
+        emptyEl.style.display = 'block';
+        mainEl.style.display = 'none';
+        return;
+      }
+      emptyEl.style.display = 'none';
+      mainEl.style.display = 'grid';
+
+      const q = (document.getElementById('wikiSearchInput').value || '').toLowerCase();
+      const filtered = appData.monographs.filter(m => {
+        const matchSpec = wikiFilter === 'all' || m.specialty === wikiFilter;
+        const matchQ = !q || m.title.toLowerCase().includes(q) || (m.tags || []).join(' ').toLowerCase().includes(q);
+        return matchSpec && matchQ;
+      });
+
+      const listEl = document.getElementById('wikiListContainer');
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<p style="font-size:13px; color:var(--text-muted); padding:8px;">Không tìm thấy chuyên đề phù hợp.</p>';
+      } else {
+        listEl.innerHTML = filtered.map(m => {
+          const meta = SPECIALTY_META[m.specialty] || SPECIALTY_META.cardiac;
+          return `<div class="list-item ${m.id === activeMonographId ? 'active' : ''}" data-select-mono="${m.id}">
+            <div class="list-item-row">
+              <div style="font-weight:600; font-size:13px; margin-bottom:4px;">${escapeHtml(m.title)}</div>
+              <button class="btn-icon-del" data-del-mono="${m.id}" title="Xóa chuyên đề">🗑️</button>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <span class="badge ${meta.cls}">${meta.label}</span>
+              <span style="font-size:11px; color:var(--text-muted);">${escapeHtml(m.updatedAt)}</span>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      const active = appData.monographs.find(m => m.id === activeMonographId) || filtered[0] || appData.monographs[0];
+      if (!active) return;
+      activeMonographId = active.id;
+
+      const meta = SPECIALTY_META[active.specialty] || SPECIALTY_META.cardiac;
+      document.getElementById('wikiMetaHeader').innerHTML = `
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span class="badge ${meta.cls}">${meta.label}</span>
+          ${(active.tags || []).map(t => `<span class="badge badge-neutral">#${escapeHtml(t)}</span>`).join('')}
+          <span style="font-size:12px; color:var(--text-muted); margin-left:auto;">Cập nhật: ${escapeHtml(active.updatedAt)}</span>
+        </div>`;
+
+      const viewEl = document.getElementById('wikiViewContainer');
+      viewEl.innerHTML = renderMarkdown(active.content);
+
+      const headings = viewEl.querySelectorAll('h2, h3');
+      const tocEl = document.getElementById('wikiTocContainer');
+      if (headings.length >= 2) {
+        let tocItems = '';
+        headings.forEach((h, idx) => {
+          const hid = 'wiki-h-' + idx;
+          h.id = hid;
+          tocItems += `<li class="${h.tagName === 'H3' ? 'toc-h3' : ''}"><a href="#${hid}">${escapeHtml(h.textContent)}</a></li>`;
+        });
+        tocEl.innerHTML = `<div class="wiki-toc"><strong>📑 Mục lục tự động</strong><ul>${tocItems}</ul></div>`;
+      } else {
+        tocEl.innerHTML = '';
+      }
+
+      document.getElementById('editWikiTitle').value = active.title;
+      document.getElementById('editWikiSpecialty').value = active.specialty;
+      document.getElementById('editWikiTags').value = (active.tags || []).join(', ');
+      document.getElementById('editWikiContent').value = active.content;
+
+      const isEdit = wikiMode === 'edit';
+      document.getElementById('wikiReadPane').style.display = isEdit ? 'none' : 'block';
+      document.getElementById('wikiEditPane').style.display = isEdit ? 'block' : 'none';
+    }
+
+    function deleteMonographById(id) {
+      const m = appData.monographs.find(x => x.id === id);
+      if (!m) return;
+      askConfirm(
+        'Xóa chuyên đề?',
+        `Bạn có chắc muốn xóa vĩnh viễn chuyên đề "${m.title}"? Hành động này không thể hoàn tác.`,
+        () => {
+          appData.monographs = appData.monographs.filter(x => x.id !== m.id);
+          if (activeMonographId === m.id) activeMonographId = appData.monographs[0]?.id || null;
+          saveData();
+          renderWiki();
+          showToast(`🗑️ Đã xóa chuyên đề "${m.title}".`);
+        }
+      );
+    }
+
+    /* MODULE 3: CASES */
+    function renderCases() {
+      const emptyEl = document.getElementById('casesEmptyState');
+      const mainEl = document.getElementById('casesMainLayout');
+
+      if (appData.cases.length === 0) {
+        activeCaseId = null;
+        emptyEl.style.display = 'block';
+        mainEl.style.display = 'none';
+        return;
+      }
+      emptyEl.style.display = 'none';
+      mainEl.style.display = 'grid';
+
+      const active = appData.cases.find(c => c.id === activeCaseId) || appData.cases[0];
+      activeCaseId = active.id;
+
+      // Left column case list
+      document.getElementById('caseListContainer').innerHTML = appData.cases.map(c => {
+        const meta = SPECIALTY_META[c.specialty] || SPECIALTY_META.cardiac;
+        const pct = getCaseScarePct(c);
+        return `<div class="list-item ${c.id === activeCaseId ? 'active' : ''}" data-select-case="${c.id}">
+          <div class="list-item-row">
+            <div style="font-weight:600; font-size:13px; margin-bottom:4px;">${escapeHtml(c.code)} — ${escapeHtml(c.diagnosis)}</div>
+            <button class="btn-icon-del" data-del-case="${c.id}" title="Xóa ca lâm sàng">🗑️</button>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <span class="badge ${meta.cls}">${meta.label}</span>
+            <span style="font-size:11.5px; color:var(--text-muted); font-weight:600;">SCARE ${pct}%</span>
+          </div>
+        </div>`;
+      }).join('');
+
+      // Metadata form
+      document.getElementById('caseCodeInput').value = active.code || '';
+      document.getElementById('caseSpecialtyInput').value = active.specialty || 'cardiac';
+      document.getElementById('caseDateInput').value = active.surgeryDate || '';
+      document.getElementById('caseRoleInput').value = active.role || 'PTV chính';
+      document.getElementById('caseDiagnosisInput').value = active.diagnosis || '';
+      document.getElementById('caseProcedureInput').value = active.procedure || '';
+
+      // Progress bar
+      const pct = getCaseScarePct(active);
+      document.getElementById('scareProgressText').textContent = `${pct}%`;
+      document.getElementById('scareProgressBar').style.width = `${pct}%`;
+
+      // 9 SCARE Editors
+      document.getElementById('scareEditorsContainer').innerHTML = SCARE_SECTIONS.map(sec => {
+        const val = (active.scare && active.scare[sec.id]) || '';
+        return `<div class="form-group">
+          <label class="form-label" style="display:flex; justify-content:space-between;">
+            <span>${escapeHtml(sec.title)}</span>
+            <span style="color:${val.trim() ? 'var(--success)' : 'var(--text-muted)'}; font-weight:500;">${val.trim() ? '✓ Đã nhập' : 'Chưa nhập'}</span>
+          </label>
+          <textarea class="form-control scare-textarea" data-scare-id="${sec.id}" rows="3" placeholder="Nhập nội dung ${escapeHtml(sec.title)}...">${escapeHtml(val)}</textarea>
+        </div>`;
+      }).join('');
+
+      // Attached Images Gallery
+      const gallery = document.getElementById('caseImagesGallery');
+      const imgs = active.images || [];
+      if (imgs.length === 0) {
+        gallery.innerHTML = '<div style="grid-column:1/-1; font-size:13px; color:var(--text-muted);">Chưa có ảnh đính kèm.</div>';
+      } else {
+        gallery.innerHTML = imgs.map((im, idx) => `
+          <div class="case-img-card">
+            <img src="${im.dataUrl}" alt="${escapeHtml(im.caption)}" />
+            <button class="case-img-del" data-del-case-img="${idx}" title="Xóa ảnh">✕</button>
+            <div class="case-img-caption" title="${escapeHtml(im.caption)}">${escapeHtml(im.caption)}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function saveActiveCase() {
+      const c = appData.cases.find(x => x.id === activeCaseId);
+      if (!c) return;
+      c.code = document.getElementById('caseCodeInput').value.trim() || c.code;
+      c.specialty = document.getElementById('caseSpecialtyInput').value;
+      c.surgeryDate = document.getElementById('caseDateInput').value;
+      c.role = document.getElementById('caseRoleInput').value;
+      c.diagnosis = document.getElementById('caseDiagnosisInput').value.trim() || 'Chưa có chẩn đoán';
+      c.procedure = document.getElementById('caseProcedureInput').value.trim();
+      if (!c.scare) c.scare = {};
+      document.querySelectorAll('.scare-textarea').forEach(ta => {
+        c.scare[ta.dataset.scareId] = ta.value;
+      });
+      saveData();
+      renderCases();
+      showToast('💾 Đã lưu hồ sơ ca lâm sàng!');
+    }
+
+    function createNewCase() {
+      const num = String(appData.cases.length + 1).padStart(3, '0');
+      const newCase = {
+        id: 'case-' + Date.now(),
+        code: `SUR-26-${num}`,
+        specialty: 'cardiac',
+        surgeryDate: new Date().toISOString().slice(0, 10),
+        role: 'PTV chính',
+        diagnosis: 'Ca lâm sàng mới',
+        procedure: '',
+        images: [],
+        scare: {}
+      };
+      appData.cases.unshift(newCase);
+      activeCaseId = newCase.id;
+      saveData();
+      switchView('cases');
+      showToast(`✨ Đã tạo ca mới: ${newCase.code}`);
+    }
+
+    function deleteCaseById(id) {
+      const c = appData.cases.find(x => x.id === id);
+      if (!c) return;
+      askConfirm(
+        'Xóa ca lâm sàng?',
+        `Bạn có chắc muốn xóa vĩnh viễn ca "${c.code} — ${c.diagnosis}"? Hành động này không thể hoàn tác.`,
+        () => {
+          appData.cases = appData.cases.filter(x => x.id !== c.id);
+          if (activeCaseId === c.id) activeCaseId = appData.cases[0]?.id || null;
+          saveData();
+          renderCases();
+          showToast(`🗑️ Đã xóa ca "${c.code}".`);
+        }
+      );
+    }
+
+    /* MODULE 4: RESEARCH TOOLKIT */
+    function renderResearch() {
+      ['checklists', 'phrasebank', 'notes'].forEach(t => {
+        document.getElementById('rtab-' + t).style.display = activeResearchTab === t ? 'block' : 'none';
+      });
+      document.querySelectorAll('#researchTabs .tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.rtab === activeResearchTab);
+      });
+
+      // Checklists
+      const type = document.getElementById('checklistTypeSelect').value;
+      const items = RESEARCH_CHECKLISTS[type] || [];
+      let done = 0;
+      document.getElementById('researchChecklistContainer').innerHTML = items.map((txt, idx) => {
+        const key = `${type}_${idx}`;
+        const checked = Boolean(appData.checklistState[key]);
+        if (checked) done++;
+        return `<label style="display:flex; gap:10px; align-items:flex-start; padding:9px 0; border-bottom:1px solid var(--border-color); cursor:pointer;">
+          <input type="checkbox" data-check-key="${key}" ${checked ? 'checked' : ''} style="margin-top:3px;" />
+          <span style="font-size:13.5px; ${checked ? 'text-decoration:line-through; color:var(--text-muted);' : ''}">${escapeHtml(txt)}</span>
+        </label>`;
+      }).join('');
+      const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+      document.getElementById('researchChecklistPct').textContent = `${pct}% (${done}/${items.length})`;
+      document.getElementById('researchChecklistBar').style.width = `${pct}%`;
+
+      // Phrasebank
+      const sec = document.getElementById('phraseSectionSelect').value;
+      const phrases = PHRASEBANK[sec] || [];
+      document.getElementById('phrasebankContainer').innerHTML = phrases.map((p, idx) => `
+        <div class="phrase-card">
+          <span style="font-size:13px;">${escapeHtml(p)}</span>
+          <button class="btn btn-secondary btn-sm" data-copy-phrase="${sec}|${idx}">📋 Copy</button>
+        </div>
+      `).join('');
+
+      // Personal Research Notes & Prompts
+      const notes = appData.researchNotes || [];
+      document.getElementById('researchNotesList').innerHTML = notes.length === 0
+        ? '<p style="color:var(--text-muted); font-size:13px;">Chưa có ghi chú hoặc Prompt nào.</p>'
+        : notes.map(n => `
+          <div class="phrase-card" style="flex-direction:column; align-items:stretch;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <strong>${escapeHtml(n.title)}</strong>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-secondary btn-sm" data-copy-rn="${n.id}">📋 Copy</button>
+                <button class="btn btn-secondary btn-sm" data-edit-rn="${n.id}">✏️ Sửa</button>
+                <button class="btn btn-danger btn-sm" data-del-rn="${n.id}">🗑️</button>
+              </div>
+            </div>
+            <p style="font-size:13px; color:var(--text-secondary); white-space:pre-wrap; margin-top:4px;">${escapeHtml(n.content)}</p>
+          </div>
+        `).join('');
+    }
+
+    /* MODULE 5: JOURNAL FEED */
+    function renderJournal() {
+      const filtered = appData.articles.filter(a => {
+        if (journalFilter === 'all') return true;
+        if (journalFilter === 'saved') return a.saved;
+        return a.specialty === journalFilter;
+      });
+
+      const grid = document.getElementById('journalGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="card"><p style="color:var(--text-muted);">Không có bài báo nào trong mục này.</p></div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(a => {
+        const meta = SPECIALTY_META[a.specialty] || SPECIALTY_META.cardiac;
+        return `<div class="card journal-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <span class="badge ${meta.cls}">${meta.label}</span>
+              <span class="badge badge-neutral">${escapeHtml(a.journal)} • ${escapeHtml(a.date)}</span>
+            </div>
+            <button class="btn btn-ghost btn-sm" data-toggle-star="${a.id}" style="font-size:17px; color:${a.saved ? '#eab308' : 'var(--text-muted)'};" title="Lưu bài báo">
+              ${a.saved ? '★' : '☆'}
+            </button>
+          </div>
+          <h4 style="font-size:14.5px; font-weight:600; line-height:1.4;">${escapeHtml(a.title)}</h4>
+          <p style="font-size:13px; color:var(--text-secondary); flex:1;">${escapeHtml(a.summary)}</p>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <a href="${escapeHtml(a.url)}" target="_blank" rel="noopener" style="font-size:12px; font-weight:600;">🔗 Xem bài gốc ↗</a>
+            <button class="btn btn-secondary btn-sm" data-copy-vancouver="${a.id}">📋 Trích dẫn Vancouver</button>
+          </div>
+          <details ${a.takeaway ? 'open' : ''} style="margin-top:4px;">
+            <summary style="font-size:12.5px; font-weight:600; color:var(--text-secondary); cursor:pointer;">📝 Ghi chú cá nhân (Takeaway)</summary>
+            <input type="text" class="form-control article-takeaway-input" data-takeaway-id="${a.id}" value="${escapeHtml(a.takeaway || '')}" placeholder="Nhập điểm rút ra từ bài báo..." style="margin-top:6px; font-size:12.5px;" />
+          </details>
+        </div>`;
+      }).join('');
+    }
+
+    /* MODULE 6: PERSONAL CORNER */
+    function interpretAbi(val) {
+      if (val > 1.40) return 'Động mạch cứng / vôi hóa (> 1.40)';
+      if (val >= 1.00) return 'Bình thường (1.00 – 1.40)';
+      if (val >= 0.91) return 'Giới hạn (0.91 – 0.99)';
+      if (val >= 0.70) return 'PAD nhẹ (0.70 – 0.90)';
+      if (val >= 0.40) return 'PAD trung bình (0.40 – 0.69)';
+      return 'PAD nặng / Thiếu máu chi đe dọa (< 0.40)';
+    }
+
+    function updateAbiCalculation() {
+      const rB = parseFloat(document.getElementById('abiRBrach').value) || 0;
+      const lB = parseFloat(document.getElementById('abiLBrach').value) || 0;
+      const maxBrach = Math.max(rB, lB);
+      const rDP = parseFloat(document.getElementById('abiRDP').value) || 0;
+      const rPT = parseFloat(document.getElementById('abiRPT').value) || 0;
+      const lDP = parseFloat(document.getElementById('abiLDP').value) || 0;
+      const lPT = parseFloat(document.getElementById('abiLPT').value) || 0;
+      const box = document.getElementById('abiResultBox');
+
+      if (maxBrach <= 0) {
+        box.textContent = 'Nhập HA cánh tay (Phải/Trái) và HA cổ chân (DP/PT) để tự động tính ABI.';
+        return;
+      }
+
+      const maxRAnkle = Math.max(rDP, rPT);
+      const maxLAnkle = Math.max(lDP, lPT);
+      let html = `<div style="font-size:12px; color:var(--text-muted); margin-bottom:4px;">HA cánh tay cao nhất dùng làm mẫu số: <strong>${maxBrach} mmHg</strong></div>`;
+      if (maxRAnkle > 0) {
+        const val = (maxRAnkle / maxBrach).toFixed(2);
+        html += `<div><strong>ABI Phải:</strong> <span style="color:var(--vascular); font-weight:700;">${val}</span> — ${interpretAbi(parseFloat(val))}</div>`;
+      }
+      if (maxLAnkle > 0) {
+        const val = (maxLAnkle / maxBrach).toFixed(2);
+        html += `<div><strong>ABI Trái:</strong> <span style="color:var(--vascular); font-weight:700;">${val}</span> — ${interpretAbi(parseFloat(val))}</div>`;
+      }
+      box.innerHTML = html;
+    }
+
+    function renderPersonal() {
+      const list = appData.personalNotesList || [];
+      document.getElementById('personalNotesList').innerHTML = list.length === 0
+        ? '<p style="font-size:13px; color:var(--text-muted);">Chưa có ghi chú nào.</p>'
+        : list.map(item => `
+          <div class="phrase-card" style="align-items:center;">
+            <span style="font-size:13px;">${escapeHtml(item.text)}</span>
+            <button class="btn-icon-del" data-del-pnote="${item.id}" title="Xóa ghi chú">🗑️</button>
+          </div>
+        `).join('');
+
+      document.getElementById('sbUrlInput').value = cloudConfig.supabaseUrl || '';
+      document.getElementById('sbKeyInput').value = cloudConfig.supabaseKey || '';
+      document.getElementById('sbWorkspaceInput').value = cloudConfig.workspaceId || 'surgical-hub-main';
+    }
+
+    /* =========================================================
+       7. IMAGE ANONYMIZER (HTML5 CANVAS)
+       ========================================================= */
+    let anonImg = null;
+    let anonBoxes = [];
+    let isDrawingBox = false;
+    let startX = 0, startY = 0;
+
+    function redrawAnonCanvas(previewBox = null) {
+      const canvas = document.getElementById('anonCanvas');
+      const ctx = canvas.getContext('2d');
+      if (!anonImg) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(anonImg, 0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#000000';
+      anonBoxes.forEach(b => ctx.fillRect(b.x, b.y, b.w, b.h));
+      if (previewBox) {
+        ctx.fillStyle = 'rgba(0,0,0,0.75)';
+        ctx.fillRect(previewBox.x, previewBox.y, previewBox.w, previewBox.h);
+      }
+    }
+
+    function getCanvasCoords(canvas, evt) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    /* =========================================================
+       8. GLOBAL SEARCH (Ctrl+K)
+       ========================================================= */
+    function renderGlobalSearchResults(query) {
+      const q = (query || '').trim().toLowerCase();
+      const container = document.getElementById('globalSearchResults');
+      const results = [];
+
+      appData.monographs.forEach(m => {
+        if (!q || m.title.toLowerCase().includes(q) || m.content.toLowerCase().includes(q)) {
+          results.push({ type: 'Chuyên đề', title: m.title, kind: 'mono', id: m.id });
+        }
+      });
+      appData.cases.forEach(c => {
+        if (!q || c.code.toLowerCase().includes(q) || c.diagnosis.toLowerCase().includes(q)) {
+          results.push({ type: 'Ca lâm sàng', title: `${c.code} — ${c.diagnosis}`, kind: 'case', id: c.id });
+        }
+      });
+      appData.articles.forEach(a => {
+        if (!q || a.title.toLowerCase().includes(q) || a.journal.toLowerCase().includes(q)) {
+          results.push({ type: a.journal, title: a.title, kind: 'article', id: a.id });
+        }
+      });
+
+      if (results.length === 0) {
+        container.innerHTML = '<p style="color:var(--text-muted); padding:10px; font-size:13px;">Không tìm thấy kết quả phù hợp.</p>';
+        return;
+      }
+
+      container.innerHTML = results.slice(0, 12).map(r => `
+        <div class="list-item" data-search-kind="${r.kind}" data-search-id="${r.id}" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span style="font-size:13px;">${escapeHtml(r.title)}</span>
+          <span class="badge badge-neutral">${escapeHtml(r.type)}</span>
+        </div>
+      `).join('');
+    }
+
+    /* =========================================================
+       9. FILE IMPORT MODAL HELPER
+       ========================================================= */
+    function openFileImportModal(mode) {
+      importTargetMode = mode;
+      document.getElementById('importFileInput').value = '';
+      document.getElementById('importSelectedFileLabel').textContent = 'Hoặc nhấn để chọn file từ máy tính';
+      document.getElementById('importTitleInput').value = '';
+      document.getElementById('importPreviewTextarea').value = '';
+
+      const isCase = mode === 'case';
+      document.getElementById('importModalTitle').textContent = isCase ? '📥 Nhập ca lâm sàng (.docx / .md / .txt)' : '📥 Nhập chuyên đề (.docx / .md / .txt)';
+      document.getElementById('importNameLabel').textContent = isCase ? 'Chẩn đoán chính' : 'Tiêu đề chuyên đề';
+      document.getElementById('importCodeGroup').style.display = isCase ? 'block' : 'none';
+      document.getElementById('importCaseOptions').style.display = isCase ? 'block' : 'none';
+      if (isCase) {
+        document.getElementById('importCaseCodeInput').value = `SUR-26-${String(appData.cases.length + 1).padStart(3, '0')}`;
+        document.getElementById('importMapStatus').textContent = 'Chưa có nội dung';
+      }
+      openModal('modalFileImport');
+    }
+
+    function updateImportMapBadge() {
+      if (importTargetMode !== 'case') return;
+      const txt = document.getElementById('importPreviewTextarea').value.trim();
+      const auto = document.getElementById('importAutoMapCheck').checked;
+      const badge = document.getElementById('importMapStatus');
+      if (!txt) { badge.textContent = 'Chưa có nội dung'; return; }
+      if (!auto) { badge.textContent = 'Đưa vào mục mặc định'; return; }
+      const parsed = parseScareSections(txt);
+      badge.textContent = parsed.matchedCount > 0
+        ? `✓ Tự động nhận diện ${parsed.matchedCount}/9 mục SCARE`
+        : 'Không thấy đề mục SCARE -> dùng mục mặc định';
+    }
+
+    /* =========================================================
+       10. INITIALIZATION & CLEAN EVENT DELEGATION
+       ========================================================= */
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        loadData();
+        loadCloudConfig();
+        applyTheme(appData.theme || 'light');
+        applyReadOnlyUI();
+
+        // Topbar Sync Pill -> Jump to Cloud Sync card
+        document.getElementById('btnSyncPill').addEventListener('click', () => {
+          switchView('personal');
+          setTimeout(() => {
+            const card = document.getElementById('cloudSyncCard');
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 60);
+        });
+
+        // Cloud Sync Card Actions
+        document.getElementById('btnSaveTestCloud').addEventListener('click', async () => {
+          const url = document.getElementById('sbUrlInput').value.trim().replace(/\/+$/, '');
+          const key = document.getElementById('sbKeyInput').value.trim();
+          const ws = document.getElementById('sbWorkspaceInput').value.trim() || 'surgical-hub-main';
+          if (!url || !key) {
+            showToast('⚠️ Vui lòng nhập đủ Project URL và Anon Public Key.');
+            return;
+          }
+          cloudConfig = { supabaseUrl: url, supabaseKey: key, workspaceId: ws };
+          localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cloudConfig));
+          await pullFromCloud(false);
+        });
+
+        document.getElementById('btnPushCloud').addEventListener('click', () => pushToCloud(false));
+        document.getElementById('btnPullCloud').addEventListener('click', () => pullFromCloud(false));
+
+        document.getElementById('btnDisconnectCloud').addEventListener('click', () => {
+          localStorage.removeItem(CLOUD_CONFIG_KEY);
+          cloudConfig = { ...DEFAULT_CLOUD_CONFIG };
+          setSyncPillState('local');
+          renderPersonal();
+          showToast('🔌 Đã ngắt kết nối Cloud, quay về chế độ lưu cục bộ.');
+        });
+
+        const buildShareUrl = (readOnlyFlag) => {
+          if (!isCloudConfigured()) {
+            showToast('⚠️ Hãy kết nối Supabase trước khi tạo link chia sẻ.');
+            return null;
+          }
+          const base = window.location.origin + window.location.pathname;
+          const q = new URLSearchParams({
+            sb_url: cloudConfig.supabaseUrl,
+            sb_key: cloudConfig.supabaseKey,
+            ws: cloudConfig.workspaceId
+          });
+          if (readOnlyFlag) q.set('ro', '1');
+          return `${base}?${q.toString()}`;
+        };
+
+        document.getElementById('btnCopyShareRO').addEventListener('click', () => {
+          const link = buildShareUrl(true);
+          if (link) copyTextToClipboard(link);
+        });
+
+        document.getElementById('btnCopyShareRW').addEventListener('click', () => {
+          const link = buildShareUrl(false);
+          if (link) copyTextToClipboard(link);
+        });
+
+        // Navigation
+        document.querySelectorAll('#desktopNav .nav-item, #mobileNav .mobile-nav-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchView(btn.dataset.view));
+        });
+
+        // Theme toggle
+        const toggleTheme = () => {
+          appData.theme = appData.theme === 'dark' ? 'light' : 'dark';
+          applyTheme(appData.theme);
+          saveData();
+        };
+        document.getElementById('btnThemeToggle').addEventListener('click', toggleTheme);
+        document.getElementById('btnSidebarTheme').addEventListener('click', toggleTheme);
+
+        // Close Modals via data-close-modal or backdrop click
+        document.addEventListener('click', e => {
+          const closeBtn = e.target.closest('[data-close-modal]');
+          if (closeBtn) closeModal(closeBtn.dataset.closeModal);
+          if (e.target.classList.contains('modal-backdrop')) e.target.classList.remove('open');
+
+          const jumpBtn = e.target.closest('[data-jump-view]');
+          if (jumpBtn) switchView(jumpBtn.dataset.jumpView);
+        });
+
+        // Global Search Modal (Ctrl+K)
+        const openSearch = () => {
+          openModal('modalGlobalSearch');
+          const inp = document.getElementById('globalSearchInput');
+          inp.value = '';
+          renderGlobalSearchResults('');
+          setTimeout(() => inp.focus(), 50);
+        };
+        document.getElementById('btnOpenGlobalSearch').addEventListener('click', openSearch);
+        document.getElementById('globalSearchInput').addEventListener('input', e => renderGlobalSearchResults(e.target.value));
+        document.addEventListener('keydown', e => {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            openSearch();
+          }
+          if (e.key === 'Escape') {
+            document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+          }
+        });
+        document.getElementById('globalSearchResults').addEventListener('click', e => {
+          const item = e.target.closest('[data-search-kind]');
+          if (!item) return;
+          closeModal('modalGlobalSearch');
+          const { searchKind, searchId } = item.dataset;
+          if (searchKind === 'mono') { activeMonographId = searchId; wikiMode = 'view'; switchView('wiki'); }
+          if (searchKind === 'case') { activeCaseId = searchId; switchView('cases'); }
+          if (searchKind === 'article') { switchView('journal'); }
+        });
+
+        // Dashboard Events
+        document.querySelectorAll('#dashSpecialtyFilters .pill').forEach(p => {
+          p.addEventListener('click', () => {
+            document.querySelectorAll('#dashSpecialtyFilters .pill').forEach(x => x.classList.remove('active'));
+            p.classList.add('active');
+            dashFilter = p.dataset.spec;
+            renderDashboard();
+          });
+        });
+
+        document.getElementById('dashDraftsList').addEventListener('click', e => {
+          const cEl = e.target.closest('[data-open-case]');
+          if (cEl) { activeCaseId = cEl.dataset.openCase; switchView('cases'); return; }
+          const mEl = e.target.closest('[data-open-mono]');
+          if (mEl) { activeMonographId = mEl.dataset.openMono; wikiMode = 'view'; switchView('wiki'); }
+        });
+
+        document.getElementById('btnCheckInStreak').addEventListener('click', () => {
+          const today = new Date().toISOString().slice(0, 10);
+          if (appData.streak.lastDate === today) { showToast('🔥 Hôm nay bạn đã điểm danh rồi!'); return; }
+          appData.streak.count += 1;
+          appData.streak.lastDate = today;
+          saveData();
+          renderDashboard();
+          showToast(`🔥 Chuỗi đọc báo đạt ${appData.streak.count} ngày!`);
+        });
+
+        // Flashcards Events
+        document.getElementById('flashcardBox').addEventListener('click', () => { flashcardFlipped = !flashcardFlipped; renderFlashcard(); });
+        document.getElementById('btnPrevCard').addEventListener('click', () => { flashcardIdx--; flashcardFlipped = false; renderFlashcard(); });
+        document.getElementById('btnNextCard').addEventListener('click', () => { flashcardIdx++; flashcardFlipped = false; renderFlashcard(); });
+        document.getElementById('btnOpenAddFlashcard').addEventListener('click', () => {
+          document.getElementById('fcQuestionInput').value = '';
+          document.getElementById('fcAnswerInput').value = '';
+          openModal('modalAddFlashcard');
+        });
+        document.getElementById('btnConfirmAddFlashcard').addEventListener('click', () => {
+          const q = document.getElementById('fcQuestionInput').value.trim();
+          const a = document.getElementById('fcAnswerInput').value.trim();
+          if (!q || !a) { showToast('⚠️ Vui lòng nhập đủ câu hỏi và đáp án.'); return; }
+          appData.flashcards.push({ q, a });
+          flashcardIdx = appData.flashcards.length - 1;
+          flashcardFlipped = false;
+          saveData();
+          closeModal('modalAddFlashcard');
+          renderFlashcard();
+          showToast('🧠 Đã thêm thẻ ôn tập mới!');
+        });
+
+        // Wiki Events
+        document.querySelectorAll('#wikiSpecialtyFilters .pill').forEach(p => {
+          p.addEventListener('click', () => {
+            document.querySelectorAll('#wikiSpecialtyFilters .pill').forEach(x => x.classList.remove('active'));
+            p.classList.add('active');
+            wikiFilter = p.dataset.spec;
+            renderWiki();
+          });
+        });
+        document.getElementById('wikiSearchInput').addEventListener('input', renderWiki);
+        document.getElementById('btnWikiModeView').addEventListener('click', () => { wikiMode = 'view'; renderWiki(); });
+        document.getElementById('btnWikiModeEdit').addEventListener('click', () => { wikiMode = 'edit'; renderWiki(); });
+
+        const createNewMono = () => {
+          const m = {
+            id: 'mono-' + Date.now(),
+            title: 'Chuyên đề mới',
+            specialty: 'cardiac',
+            tags: ['Chuyên đề'],
+            updatedAt: new Date().toISOString().slice(0, 10),
+            content: '# Chuyên đề mới\n\n## 1. Tổng quan\nNhập nội dung chuyên đề tại đây...'
+          };
+          appData.monographs.unshift(m);
+          activeMonographId = m.id;
+          wikiMode = 'edit';
+          saveData();
+          renderWiki();
+        };
+        document.getElementById('btnNewMonograph').addEventListener('click', createNewMono);
+        document.getElementById('btnEmptyNewMono').addEventListener('click', createNewMono);
+        document.getElementById('btnWikiImportFile').addEventListener('click', () => openFileImportModal('wiki'));
+        document.getElementById('btnEmptyImportMono').addEventListener('click', () => openFileImportModal('wiki'));
+
+        document.getElementById('wikiListContainer').addEventListener('click', e => {
+          const delBtn = e.target.closest('[data-del-mono]');
+          if (delBtn) { e.stopPropagation(); deleteMonographById(delBtn.dataset.delMono); return; }
+          const item = e.target.closest('[data-select-mono]');
+          if (item) { activeMonographId = item.dataset.selectMono; wikiMode = 'view'; renderWiki(); }
+        });
+
+        document.getElementById('btnSaveMonograph').addEventListener('click', () => {
+          const m = appData.monographs.find(x => x.id === activeMonographId);
+          if (!m) return;
+          m.title = document.getElementById('editWikiTitle').value.trim() || 'Chuyên đề chưa đặt tên';
+          m.specialty = document.getElementById('editWikiSpecialty').value;
+          m.tags = document.getElementById('editWikiTags').value.split(',').map(s => s.trim()).filter(Boolean);
+          m.content = document.getElementById('editWikiContent').value;
+          m.updatedAt = new Date().toISOString().slice(0, 10);
+          saveData();
+          wikiMode = 'view';
+          renderWiki();
+          showToast('💾 Đã lưu chuyên đề!');
+        });
+
+        document.getElementById('btnExportMonographWord').addEventListener('click', () => {
+          const m = appData.monographs.find(x => x.id === activeMonographId);
+          if (m) exportMonographToWord(m);
+        });
+        document.getElementById('btnDeleteMonograph').addEventListener('click', () => {
+          if (activeMonographId) deleteMonographById(activeMonographId);
+        });
+
+        // Cases Events
+        document.getElementById('btnQuickNewCase').addEventListener('click', createNewCase);
+        document.getElementById('btnNewCase').addEventListener('click', createNewCase);
+        document.getElementById('btnEmptyNewCase').addEventListener('click', createNewCase);
+        document.getElementById('btnCaseImportFile').addEventListener('click', () => openFileImportModal('case'));
+        document.getElementById('btnEmptyImportCase').addEventListener('click', () => openFileImportModal('case'));
+
+        document.getElementById('caseListContainer').addEventListener('click', e => {
+          const delBtn = e.target.closest('[data-del-case]');
+          if (delBtn) { e.stopPropagation(); deleteCaseById(delBtn.dataset.delCase); return; }
+          const item = e.target.closest('[data-select-case]');
+          if (item) { activeCaseId = item.dataset.selectCase; renderCases(); }
+        });
+
+        document.getElementById('btnSaveCase').addEventListener('click', saveActiveCase);
+        document.getElementById('btnExportCaseWord').addEventListener('click', () => {
+          const c = appData.cases.find(x => x.id === activeCaseId);
+          if (c) exportCaseToWord(c);
+        });
+        document.getElementById('btnDeleteCase').addEventListener('click', () => {
+          if (activeCaseId) deleteCaseById(activeCaseId);
+        });
+
+        document.getElementById('caseImagesGallery').addEventListener('click', e => {
+          const delBtn = e.target.closest('[data-del-case-img]');
+          if (!delBtn) return;
+          const c = appData.cases.find(x => x.id === activeCaseId);
+          if (!c || !c.images) return;
+          c.images.splice(parseInt(delBtn.dataset.delCaseImg, 10), 1);
+          saveData();
+          renderCases();
+          showToast('🗑️ Đã xóa ảnh đính kèm.');
+        });
+
+        // Unified File Import Modal Events
+        const dropzone = document.getElementById('importDropzone');
+        const fileInput = document.getElementById('importFileInput');
+        const handleFilePicked = async (f) => {
+          if (!f) return;
+          document.getElementById('importSelectedFileLabel').textContent = `Đang đọc: ${f.name}...`;
+          const titleInp = document.getElementById('importTitleInput');
+          if (!titleInp.value.trim()) titleInp.value = f.name.replace(/\.(docx|md|markdown|txt)$/i, '');
+          try {
+            const txt = await readUploadedFileText(f);
+            document.getElementById('importPreviewTextarea').value = txt;
+            document.getElementById('importSelectedFileLabel').textContent = `✓ Đã đọc: ${f.name} (${Math.round(f.size / 1024)} KB)`;
+            updateImportMapBadge();
+          } catch (err) {
+            document.getElementById('importSelectedFileLabel').textContent = `❌ ${err.message}`;
+            showToast('❌ ' + err.message);
+          }
+        };
+
+        dropzone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', e => handleFilePicked(e.target.files[0]));
+        dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+        dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+        dropzone.addEventListener('drop', e => {
+          e.preventDefault(); dropzone.classList.remove('dragover');
+          if (e.dataTransfer.files[0]) handleFilePicked(e.dataTransfer.files[0]);
+        });
+        document.getElementById('importPreviewTextarea').addEventListener('input', updateImportMapBadge);
+        document.getElementById('importAutoMapCheck').addEventListener('change', updateImportMapBadge);
+
+        document.getElementById('btnConfirmFileImport').addEventListener('click', () => {
+          const title = document.getElementById('importTitleInput').value.trim() || 'Tài liệu mới nhập';
+          const spec = document.getElementById('importSpecialtyInput').value;
+          const rawText = document.getElementById('importPreviewTextarea').value.trim();
+
+          if (importTargetMode === 'wiki') {
+            const newMono = {
+              id: 'mono-' + Date.now(),
+              title,
+              specialty: spec,
+              tags: ['Đã nhập'],
+              updatedAt: new Date().toISOString().slice(0, 10),
+              content: rawText || `# ${title}`
+            };
+            appData.monographs.unshift(newMono);
+            activeMonographId = newMono.id;
+            wikiMode = 'view';
+            saveData();
+            closeModal('modalFileImport');
+            renderWiki();
+            showToast(`📥 Đã nhập chuyên đề "${title}"!`);
+          } else {
+            const code = document.getElementById('importCaseCodeInput').value.trim() || `SUR-26-${String(appData.cases.length + 1).padStart(3, '0')}`;
+            const autoMap = document.getElementById('importAutoMapCheck').checked;
+            const fallback = document.getElementById('importFallbackSection').value;
+            let scareObj = {};
+            if (rawText) {
+              if (autoMap) {
+                const parsed = parseScareSections(rawText);
+                scareObj = parsed.matchedCount > 0 ? parsed.scare : { [fallback]: rawText };
+              } else {
+                scareObj[fallback] = rawText;
+              }
+            }
+            const newCase = {
+              id: 'case-' + Date.now(),
+              code,
+              specialty: spec,
+              surgeryDate: new Date().toISOString().slice(0, 10),
+              role: 'PTV chính',
+              diagnosis: title,
+              procedure: '',
+              images: [],
+              scare: scareObj
+            };
+            appData.cases.unshift(newCase);
+            activeCaseId = newCase.id;
+            saveData();
+            closeModal('modalFileImport');
+            renderCases();
+            showToast(`📥 Đã nhập ca lâm sàng "${code}"!`);
+          }
+        });
+
+        // Image Anonymizer Events
+        const anonCanvas = document.getElementById('anonCanvas');
+        const openAnon = () => openModal('modalAnonymizer');
+        document.getElementById('btnOpenAnonymizer').addEventListener('click', openAnon);
+        document.getElementById('btnAddImageInline').addEventListener('click', openAnon);
+
+        document.getElementById('anonymizerFileInput').addEventListener('change', e => {
+          const f = e.target.files[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            const img = new Image();
+            img.onload = () => {
+              anonImg = img;
+              anonBoxes = [];
+              const maxW = 620;
+              const scale = img.width > maxW ? maxW / img.width : 1;
+              anonCanvas.width = Math.round(img.width * scale);
+              anonCanvas.height = Math.round(img.height * scale);
+              document.getElementById('anonPlaceholder').style.display = 'none';
+              redrawAnonCanvas();
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(f);
+        });
+
+        const startDraw = (e) => {
+          if (!anonImg) return;
+          e.preventDefault();
+          const pt = getCanvasCoords(anonCanvas, e);
+          isDrawingBox = true; startX = pt.x; startY = pt.y;
+        };
+        const moveDraw = (e) => {
+          if (!isDrawingBox || !anonImg) return;
+          e.preventDefault();
+          const pt = getCanvasCoords(anonCanvas, e);
+          redrawAnonCanvas({ x: startX, y: startY, w: pt.x - startX, h: pt.y - startY });
+        };
+        const endDraw = (e) => {
+          if (!isDrawingBox || !anonImg) return;
+          isDrawingBox = false;
+          const pt = getCanvasCoords(anonCanvas, e.changedTouches ? { touches: e.changedTouches } : e);
+          const w = pt.x - startX, h = pt.y - startY;
+          if (Math.abs(w) > 4 && Math.abs(h) > 4) anonBoxes.push({ x: startX, y: startY, w, h });
+          redrawAnonCanvas();
+        };
+
+        anonCanvas.addEventListener('mousedown', startDraw);
+        anonCanvas.addEventListener('mousemove', moveDraw);
+        window.addEventListener('mouseup', endDraw);
+        anonCanvas.addEventListener('touchstart', startDraw, { passive: false });
+        anonCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+        anonCanvas.addEventListener('touchend', endDraw);
+
+        document.getElementById('btnUndoBox').addEventListener('click', () => { anonBoxes.pop(); redrawAnonCanvas(); });
+        document.getElementById('btnClearBoxes').addEventListener('click', () => { anonBoxes = []; redrawAnonCanvas(); });
+        document.getElementById('btnAttachAnonToCase').addEventListener('click', () => {
+          if (!anonImg) { showToast('⚠️ Vui lòng chọn ảnh trước!'); return; }
+          const c = appData.cases.find(x => x.id === activeCaseId);
+          if (!c) return;
+          if (!c.images) c.images = [];
+          const caption = document.getElementById('anonCaptionInput').value.trim() || `Hình ${c.images.length + 1}. Ảnh lâm sàng đã ẩn danh`;
+          c.images.push({ dataUrl: anonCanvas.toDataURL('image/jpeg', 0.82), caption });
+          saveData();
+          document.getElementById('anonCaptionInput').value = '';
+          closeModal('modalAnonymizer');
+          renderCases();
+          showToast('📎 Đã đính kèm ảnh ẩn danh vào Case hiện tại!');
+        });
+
+        // Research Toolkit Events
+        document.querySelectorAll('#researchTabs .tab-btn').forEach(b => {
+          b.addEventListener('click', () => { activeResearchTab = b.dataset.rtab; renderResearch(); });
+        });
+        document.getElementById('checklistTypeSelect').addEventListener('change', renderResearch);
+        document.getElementById('phraseSectionSelect').addEventListener('change', renderResearch);
+
+        document.getElementById('researchChecklistContainer').addEventListener('change', e => {
+          const cb = e.target.closest('[data-check-key]');
+          if (!cb) return;
+          appData.checklistState[cb.dataset.checkKey] = cb.checked;
+          saveData();
+          renderResearch();
+        });
+
+        document.getElementById('phrasebankContainer').addEventListener('click', e => {
+          const btn = e.target.closest('[data-copy-phrase]');
+          if (!btn) return;
+          const [sec, idx] = btn.dataset.copyPhrase.split('|');
+          const txt = (PHRASEBANK[sec] || [])[parseInt(idx, 10)];
+          if (txt) copyTextToClipboard(txt);
+        });
+
+        document.getElementById('btnAddResearchNote').addEventListener('click', () => {
+          document.getElementById('rnEditId').value = '';
+          document.getElementById('rnTitle').value = '';
+          document.getElementById('rnContent').value = '';
+          document.getElementById('researchNotesForm').style.display = 'block';
+        });
+        document.getElementById('btnCancelRn').addEventListener('click', () => {
+          document.getElementById('researchNotesForm').style.display = 'none';
+        });
+        document.getElementById('btnSaveRn').addEventListener('click', () => {
+          const id = document.getElementById('rnEditId').value;
+          const title = document.getElementById('rnTitle').value.trim();
+          const content = document.getElementById('rnContent').value.trim();
+          if (!title || !content) { showToast('⚠️ Vui lòng nhập tiêu đề và nội dung.'); return; }
+          if (!appData.researchNotes) appData.researchNotes = [];
+          if (id) {
+            const item = appData.researchNotes.find(x => x.id === id);
+            if (item) { item.title = title; item.content = content; }
+          } else {
+            appData.researchNotes.unshift({ id: 'rn-' + Date.now(), title, content });
+          }
+          saveData();
+          document.getElementById('researchNotesForm').style.display = 'none';
+          renderResearch();
+          showToast('💾 Đã lưu ghi chú NCKH!');
+        });
+
+        document.getElementById('researchNotesList').addEventListener('click', e => {
+          const copyBtn = e.target.closest('[data-copy-rn]');
+          if (copyBtn) {
+            const n = appData.researchNotes.find(x => x.id === copyBtn.dataset.copyRn);
+            if (n) copyTextToClipboard(n.content);
+            return;
+          }
+          const editBtn = e.target.closest('[data-edit-rn]');
+          if (editBtn) {
+            const n = appData.researchNotes.find(x => x.id === editBtn.dataset.editRn);
+            if (!n) return;
+            document.getElementById('rnEditId').value = n.id;
+            document.getElementById('rnTitle').value = n.title;
+            document.getElementById('rnContent').value = n.content;
+            document.getElementById('researchNotesForm').style.display = 'block';
+            return;
+          }
+          const delBtn = e.target.closest('[data-del-rn]');
+          if (delBtn) {
+            appData.researchNotes = appData.researchNotes.filter(x => x.id !== delBtn.dataset.delRn);
+            saveData();
+            renderResearch();
+            showToast('🗑️ Đã xóa ghi chú.');
+          }
+        });
+
+        // Journal Events
+        document.querySelectorAll('#journalFilters .pill').forEach(p => {
+          p.addEventListener('click', () => {
+            document.querySelectorAll('#journalFilters .pill').forEach(x => x.classList.remove('active'));
+            p.classList.add('active');
+            journalFilter = p.dataset.filter;
+            renderJournal();
+          });
+        });
+
+        document.getElementById('journalGrid').addEventListener('click', e => {
+          const starBtn = e.target.closest('[data-toggle-star]');
+          if (starBtn) {
+            const a = appData.articles.find(x => x.id === starBtn.dataset.toggleStar);
+            if (!a) return;
+            a.saved = !a.saved;
+            saveData();
+            renderJournal();
+            showToast(a.saved ? '★ Đã lưu bài báo!' : 'Đã bỏ lưu bài báo.');
+            return;
+          }
+          const vanBtn = e.target.closest('[data-copy-vancouver]');
+          if (vanBtn) {
+            const a = appData.articles.find(x => x.id === vanBtn.dataset.copyVancouver);
+            if (a) copyTextToClipboard(`${a.title}. ${a.journal}. ${a.date}. Available from: ${a.url}`);
+          }
+        });
+
+        document.getElementById('journalGrid').addEventListener('change', e => {
+          const inp = e.target.closest('.article-takeaway-input');
+          if (!inp) return;
+          const a = appData.articles.find(x => x.id === inp.dataset.takeawayId);
+          if (!a) return;
+          a.takeaway = inp.value;
+          saveData();
+          showToast('💾 Đã lưu ghi chú bài báo!');
+        });
+
+        document.getElementById('btnOpenAddArticle').addEventListener('click', () => {
+          document.getElementById('artTitleInput').value = '';
+          document.getElementById('artJournalInput').value = '';
+          document.getElementById('artUrlInput').value = '';
+          document.getElementById('artSummaryInput').value = '';
+          openModal('modalAddArticle');
+        });
+        document.getElementById('btnConfirmAddArticle').addEventListener('click', () => {
+          const title = document.getElementById('artTitleInput').value.trim();
+          if (!title) { showToast('⚠️ Vui lòng nhập tiêu đề bài báo.'); return; }
+          appData.articles.unshift({
+            id: 'art-' + Date.now(),
+            title,
+            journal: document.getElementById('artJournalInput').value.trim() || 'Journal',
+            specialty: document.getElementById('artSpecialtyInput').value,
+            date: document.getElementById('artDateInput').value.trim() || '2026-12',
+            url: document.getElementById('artUrlInput').value.trim() || '#',
+            summary: document.getElementById('artSummaryInput').value.trim() || 'Chưa có tóm tắt.',
+            saved: true,
+            takeaway: ''
+          });
+          saveData();
+          closeModal('modalAddArticle');
+          renderJournal();
+          showToast('📰 Đã thêm bài báo mới!');
+        });
+
+        // Personal Corner Events
+        ['abiRBrach', 'abiLBrach', 'abiRDP', 'abiRPT', 'abiLDP', 'abiLPT'].forEach(id => {
+          document.getElementById(id).addEventListener('input', updateAbiCalculation);
+        });
+
+        document.getElementById('btnAddPersonalNote').addEventListener('click', () => {
+          const inp = document.getElementById('newPersonalNoteInput');
+          const text = inp.value.trim();
+          if (!text) return;
+          if (!appData.personalNotesList) appData.personalNotesList = [];
+          appData.personalNotesList.unshift({ id: 'pn-' + Date.now(), text });
+          inp.value = '';
+          saveData();
+          renderPersonal();
+          showToast('💾 Đã thêm ghi chú!');
+        });
+
+        document.getElementById('personalNotesList').addEventListener('click', e => {
+          const delBtn = e.target.closest('[data-del-pnote]');
+          if (!delBtn) return;
+          appData.personalNotesList = appData.personalNotesList.filter(x => x.id !== delBtn.dataset.delPnote);
+          saveData();
+          renderPersonal();
+        });
+
+        document.getElementById('btnExportJson').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+          downloadBlob(`SurgicalHub_Backup_${new Date().toISOString().slice(0, 10)}.json`, blob);
+          showToast('📤 Đã xuất file sao lưu JSON!');
+        });
+
+        document.getElementById('inputImportJson').addEventListener('change', e => {
+          const f = e.target.files[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              appData = Object.assign(getDefaultData(), parsed);
+              saveData();
+              switchView(activeView);
+              showToast('✅ Đã khôi phục dữ liệu thành công!');
+            } catch (err) {
+              showToast('❌ File JSON không hợp lệ.');
+            }
+          };
+          reader.readAsText(f);
+        });
+
+        document.getElementById('btnResetDemoData').addEventListener('click', () => {
+          askConfirm(
+            'Nạp lại dữ liệu mẫu?',
+            'Toàn bộ dữ liệu hiện tại sẽ được thay thế bằng dữ liệu mẫu mặc định. Bạn có chắc chắn muốn tiếp tục?',
+            () => {
+              appData = getDefaultData();
+              activeMonographId = appData.monographs[0].id;
+              activeCaseId = appData.cases[0].id;
+              saveData();
+              switchView(activeView);
+              showToast('🔄 Đã nạp lại dữ liệu mẫu!');
+            }
+          );
+        });
+
+        // Custom Confirm Modal Yes Button
+        document.getElementById('btnConfirmYes').addEventListener('click', () => {
+          closeModal('modalConfirm');
+          if (typeof confirmCallback === 'function') confirmCallback();
+        });
+
+        // Initial Render
+        renderDashboard();
+        if (isCloudConfigured()) {
+          pullFromCloud(true);
+        } else {
+          setSyncPillState('local');
+        }
+      } catch (err) {
+        console.error('App initialization error:', err);
+        showToast('⚠️ Đã xảy ra lỗi khởi tạo, vui lòng tải lại trang.');
+      }
+    });
+  </script>
+</body>
+</html>
