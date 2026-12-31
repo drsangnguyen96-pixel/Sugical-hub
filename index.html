@@ -2,7 +2,11 @@
 <html lang="vi" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" id="metaThemeColor" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>Personal Surgical Hub — Tim • Lồng Ngực • Mạch Máu</title>
   <style>
     /* =========================================================
@@ -86,11 +90,11 @@
       font-size: 14px;
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
-    input, select, textarea { font-family: inherit; color: var(--text-primary); background: var(--bg-surface); }
-    a { color: var(--vascular); text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; touch-action: manipulation; }
     a:hover { text-decoration: underline; }
 
     /* =========================================================
@@ -166,6 +170,7 @@
       display: flex;
       flex-direction: column;
       min-width: 0;
+      max-width: 100%;
     }
 
     .topbar {
@@ -183,26 +188,26 @@
       padding: 8px 12px;
       border: 1px solid var(--border-color);
       border-radius: var(--radius-sm);
-      background: var(--bg-subtle);
-      color: var(--text-muted);
-      font-size: 13px;
-      text-align: left;
-    }
-    .search-trigger:hover { border-color: var(--border-strong); color: var(--text-primary); }
-    .kbd {
-      font-size: 11px; padding: 2px 6px;
-      border-radius: 4px; border: 1px solid var(--border-strong);
-      background: var(--bg-surface); color: var(--text-muted);
-    }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
-    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+    .mobile-brand {
+      display: none;
+      width: 32px; height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #9f1239, #1d4ed8);
+      color: #fff;
+      align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13px; flex-shrink: 0;
+      cursor: pointer;
+    }
+    .search-text-mobile, .mobile-only-inline { display: none; }
 
     .sync-pill {
       display: inline-flex; align-items: center; gap: 5px;
       padding: 6px 11px; border-radius: 999px;
       font-size: 12px; font-weight: 600;
       background: var(--bg-subtle); border: 1px solid var(--border-color);
-      color: var(--text-secondary); white-space: nowrap;
+      color: var(--text-secondary); white-space: nowrap; flex-shrink: 0;
       transition: background 0.15s, border-color 0.15s;
     }
     .sync-pill:hover { border-color: var(--border-strong); color: var(--text-primary); }
@@ -231,27 +236,27 @@
     .mobile-nav {
       display: none;
       position: fixed; bottom: 0; left: 0; right: 0;
-      background: var(--bg-surface);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-top: 1px solid var(--border-color);
       z-index: 45;
-      padding: 6px 4px;
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
       justify-content: space-around;
+      gap: 2px;
+    }
+    [data-theme="dark"] .mobile-nav {
+      background: rgba(17, 24, 39, 0.94);
     }
     .mobile-nav-btn {
-      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      flex: 1; min-width: 0;
       font-size: 10.5px; color: var(--text-muted);
-      padding: 4px 6px; border-radius: var(--radius-sm);
+      padding: 5px 4px; border-radius: 10px;
+      transition: background 0.15s, color 0.15s;
     }
-    .mobile-nav-btn.active { color: var(--vascular); font-weight: 600; }
-    .mobile-nav-btn .icon { font-size: 17px; }
-
-    /* =========================================================
-       3. UI COMPONENTS
-       ========================================================= */
-    .page-header {
-      display: flex; align-items: flex-start; justify-content: space-between;
-      gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
-    }
+    .mobile-nav-btn.active { color: var(--vascular); font-weight: 600; background: var(--accent-soft); }
+    .mobile-nav-btn .icon { font-size: 18px; line-height: 1.1; }
     .page-title { font-size: 20px; font-weight: 700; line-height: 1.3; }
     .page-subtitle { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
 
@@ -261,6 +266,8 @@
       border-radius: var(--radius-md);
       padding: 16px;
       box-shadow: var(--shadow-sm);
+      min-width: 0;
+      max-width: 100%;
     }
     .card-header {
       display: flex; align-items: center; justify-content: space-between;
@@ -349,22 +356,22 @@
     .list-item:hover { background: var(--bg-subtle); }
     .list-item.active { background: var(--bg-subtle); border-color: var(--vascular); }
     .list-item-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
-
-    .btn-icon-del {
-      width: 24px; height: 24px; border-radius: 6px;
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 12px; color: var(--text-muted); flex-shrink: 0;
+    .list-pane-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-weight: 600; font-size: 13.5px; margin-bottom: 10px;
     }
-    .btn-icon-del:hover { background: var(--danger-bg); color: var(--danger); }
-
-    .flashcard {
-      border: 1px solid var(--border-color); border-radius: var(--radius-md);
-      background: var(--bg-subtle); padding: 20px; min-height: 160px;
-      display: flex; flex-direction: column; justify-content: center; cursor: pointer;
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .wiki-mode-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .wiki-action-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-mode-active {
+      background: var(--accent-soft);
+      border-color: var(--vascular);
+      color: var(--vascular);
+      font-weight: 600;
     }
-    .flashcard:hover { border-color: var(--vascular); }
-    .flashcard-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; }
-    .flashcard-text { font-size: 14.5px; font-weight: 500; line-height: 1.6; }
+    .stat-card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .scroll-target { scroll-margin-top: 72px; }
+    .cloud-btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
 
     /* Markdown Preview & TOC */
     .md-preview h1 { font-size: 21px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border-color); }
@@ -469,14 +476,151 @@
 
     @media (max-width: 960px) {
       .dashboard-grid, .split-layout { grid-template-columns: 1fr; }
+      #wikiListContainer, #caseListContainer {
+        max-height: 240px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-right: 2px;
+      }
+      .mobile-only-inline { display: inline-flex; }
     }
     @media (max-width: 768px) {
       .sidebar { display: none; }
-      .main-wrapper { margin-left: 0; padding-bottom: 68px; }
+      .hide-mobile, .kbd, .search-text-desktop { display: none !important; }
+      .mobile-brand { display: flex; }
+      .search-text-mobile { display: inline; }
+
+      .main-wrapper {
+        margin-left: 0;
+        padding-bottom: calc(76px + env(safe-area-inset-bottom));
+      }
       .mobile-nav { display: flex; }
-      .topbar { padding: 0 12px; }
-      .content-area { padding: 14px 12px; }
-      .toast-container { bottom: 74px; right: 12px; left: 12px; }
+
+      .topbar {
+        height: auto;
+        min-height: 54px;
+        padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
+        gap: 6px;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+      [data-theme="dark"] .topbar {
+        background: rgba(17, 24, 39, 0.94);
+      }
+      .search-trigger {
+        flex: 1;
+        min-width: 0;
+        max-width: none;
+        padding: 8px 10px;
+        font-size: 13px;
+        min-height: 38px;
+      }
+      .topbar-actions { gap: 5px; }
+      .sync-pill { padding: 6px 9px; min-height: 38px; justify-content: center; }
+      .sync-pill .sync-label { display: none; }
+      #btnThemeToggle, #btnQuickNewCase {
+        min-height: 38px;
+        min-width: 38px;
+        padding: 6px 10px;
+      }
+
+      .ro-banner { font-size: 12px; padding: 7px 12px; text-align: center; }
+
+      .content-area { padding: 14px 12px 18px; }
+      .page-header { flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 12px; }
+      .page-title { font-size: 18px; }
+      .page-subtitle { font-size: 12.5px; line-height: 1.45; }
+      .header-actions { width: 100%; }
+      .header-actions .btn { flex: 1 1 calc(50% - 4px); }
+
+      .card { padding: 14px; border-radius: 14px; }
+      .card-header { gap: 8px; margin-bottom: 10px; }
+      .card-title { font-size: 14.5px; }
+
+      /* Single-row horizontally scrollable filter chips & tabs */
+      .filter-pills {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 4px;
+        margin: 0 -12px 14px;
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+      .filter-pills::-webkit-scrollbar,
+      .tabs-bar::-webkit-scrollbar { display: none; }
+      .pill { flex-shrink: 0; white-space: nowrap; padding: 7px 13px; font-size: 12.5px; }
+
+      .tabs-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        margin-bottom: 14px;
+      }
+      .tab-btn { flex-shrink: 0; white-space: nowrap; padding: 9px 12px; font-size: 13px; }
+
+      /* Crisp 2x2 KPI stats grid on mobile */
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+      .stat-card { padding: 12px; gap: 4px; }
+      .stat-value { font-size: 22px; }
+      .stat-card-top { flex-direction: column; align-items: flex-start; gap: 6px; }
+      #btnCheckInStreak { padding: 5px 9px; font-size: 11.5px; min-height: 30px; }
+
+      /* Stack grids cleanly without overflow */
+      .two-col-grid, .journal-grid { grid-template-columns: 1fr; gap: 12px; }
+      .meta-grid { grid-template-columns: 1fr; gap: 10px; }
+      .meta-grid.abi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .case-images-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+      /* Prevent iOS zoom on input focus & enlarge tap targets */
+      .form-control { font-size: 16px; padding: 10px 12px; }
+      .form-label { font-size: 12.5px; }
+      .btn { min-height: 40px; padding: 9px 12px; }
+      .btn-sm { min-height: 36px; padding: 7px 10px; font-size: 12.5px; }
+      .btn-icon-del { width: 34px; height: 34px; font-size: 14px; }
+      .list-item { padding: 11px 12px; margin-bottom: 8px; }
+      .phrase-card { flex-direction: column; align-items: stretch; gap: 8px; }
+      .phrase-card .btn { align-self: flex-end; }
+
+      .wiki-mode-group { width: 100%; }
+      .wiki-mode-group .btn { flex: 1; }
+      .wiki-action-group { width: 100%; }
+      .wiki-action-group .btn { flex: 1 1 auto; }
+      .cloud-btn-group .btn { flex: 1 1 calc(50% - 4px); }
+
+      /* Comfortable reading & horizontal scroll for wide tables */
+      .md-preview { font-size: 14.5px; line-height: 1.65; overflow-wrap: anywhere; }
+      .md-preview table {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        font-size: 12.5px;
+      }
+      .md-preview th, .md-preview td { white-space: nowrap; padding: 7px 9px; }
+      .journal-card p, .flashcard-text { font-size: 14px; line-height: 1.6; }
+      .flashcard { padding: 16px; min-height: 140px; }
+
+      /* Native-feel mobile bottom sheet modals (search stays near top above keyboard) */
+      .modal-backdrop { padding: 10px; align-items: flex-end; }
+      #modalGlobalSearch { align-items: flex-start; padding-top: calc(14px + env(safe-area-inset-top)); }
+      .modal-box {
+        padding: 16px;
+        border-radius: 18px 18px 14px 14px;
+        max-height: 88dvh;
+      }
+      #anonCanvas { max-height: 52dvh; }
+
+      .toast-container { bottom: calc(78px + env(safe-area-inset-bottom)); right: 12px; left: 12px; }
+      .toast { max-width: none; text-align: center; }
+    }
+    @media (max-width: 400px) {
+      .stats-grid { gap: 8px; }
+      .stat-value { font-size: 20px; }
+      .mobile-nav-btn { font-size: 10px; }
     }
   </style>
 </head>
@@ -510,15 +654,17 @@
     <!-- ==================== MAIN CONTENT ==================== -->
     <div class="main-wrapper">
       <header class="topbar">
+        <div class="mobile-brand" id="mobileBrand" title="Về Tổng quan">SH</div>
         <button class="search-trigger" id="btnOpenGlobalSearch">
-          <span>🔍 Tìm chuyên đề, ca lâm sàng, bài báo...</span>
+          <span class="search-text-desktop">🔍 Tìm chuyên đề, ca lâm sàng, bài báo...</span>
+          <span class="search-text-mobile">🔍 Tìm kiếm...</span>
           <span class="kbd">Ctrl+K</span>
         </button>
 
         <div class="topbar-actions">
-          <button class="sync-pill" id="btnSyncPill" title="Cài đặt đồng bộ đám mây Supabase">💾 Cục bộ</button>
-          <button class="btn btn-secondary btn-sm" id="btnThemeToggle">🌙 Tối</button>
-          <button class="btn btn-primary btn-sm" id="btnQuickNewCase">＋ Ca mổ mới</button>
+          <button class="sync-pill" id="btnSyncPill" title="Cài đặt đồng bộ đám mây Supabase"><span class="sync-icon">💾</span><span class="sync-label"> Cục bộ</span></button>
+          <button class="btn btn-secondary btn-sm" id="btnThemeToggle" title="Đổi giao diện Sáng/Tối"><span>🌙</span><span class="hide-mobile"> Tối</span></button>
+          <button class="btn btn-primary btn-sm" id="btnQuickNewCase" title="Tạo ca mổ mới">＋<span class="hide-mobile"> Ca mổ mới</span></button>
         </div>
       </header>
 
@@ -565,9 +711,9 @@
             </div>
 
             <div class="card stat-card">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div class="stat-card-top">
                 <span style="font-size:12px; color:var(--text-muted); font-weight:600;">CHUỖI ĐỌC BÁO</span>
-                <button class="btn btn-secondary btn-sm" id="btnCheckInStreak">🔥 Điểm danh hôm nay</button>
+                <button class="btn btn-secondary btn-sm" id="btnCheckInStreak">🔥 Điểm danh<span class="hide-mobile"> hôm nay</span></button>
               </div>
               <div class="stat-value" id="statStreak">0 ngày</div>
               <span style="font-size:12px; color:var(--text-muted);" id="statStreakNote">Duy trì thói quen cập nhật y văn</span>
@@ -612,8 +758,8 @@
               <h2 class="page-title">Kho Chuyên đề (Personal Surgical Wiki)</h2>
               <p class="page-subtitle">Lưu trữ chuyên đề Tim – Lồng ngực – Mạch máu, nhập file (.docx/.md/.txt) và xuất Word</p>
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn btn-secondary" id="btnWikiImportFile">📥 Nhập file (.docx/.md/.txt)</button>
+            <div class="header-actions">
+              <button class="btn btn-secondary" id="btnWikiImportFile">📥 Nhập file<span class="hide-mobile"> (.docx/.md/.txt)</span></button>
               <button class="btn btn-primary" id="btnNewMonograph">＋ Tạo mới</button>
             </div>
           </div>
@@ -636,21 +782,26 @@
           </div>
 
           <div id="wikiMainLayout" class="split-layout">
-            <div class="card" style="padding:12px;">
+            <div class="card scroll-target" id="wikiListCard" style="padding:12px;">
+              <div class="list-pane-header">
+                <span>📚 Danh sách chuyên đề</span>
+                <span class="badge badge-neutral" id="wikiListCount">0</span>
+              </div>
               <input type="text" id="wikiSearchInput" class="form-control" placeholder="Tìm tiêu đề hoặc thẻ..." style="margin-bottom:10px;" />
               <div id="wikiListContainer"></div>
             </div>
 
-            <div class="card">
+            <div class="card scroll-target" id="wikiDetailCard">
               <div class="card-header">
-                <div style="display:flex; gap:6px;">
-                  <button class="btn btn-secondary btn-sm" id="btnWikiModeView">📖 Chế độ Đọc</button>
-                  <button class="btn btn-secondary btn-sm" id="btnWikiModeEdit">✏️ Chế độ Sửa</button>
+                <div class="wiki-mode-group">
+                  <button class="btn btn-ghost btn-sm mobile-only-inline" id="btnJumpWikiList">↑ Danh sách</button>
+                  <button class="btn btn-secondary btn-sm" id="btnWikiModeView">📖 <span class="hide-mobile">Chế độ </span>Đọc</button>
+                  <button class="btn btn-secondary btn-sm" id="btnWikiModeEdit">✏️ <span class="hide-mobile">Chế độ </span>Sửa</button>
                 </div>
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <div class="wiki-action-group">
                   <button class="btn btn-primary btn-sm" id="btnSaveMonograph">💾 Lưu</button>
                   <button class="btn btn-secondary btn-sm" id="btnExportMonographWord">📄 Xuất Word</button>
-                  <button class="btn btn-danger btn-sm" id="btnDeleteMonograph">🗑️ Xóa chuyên đề</button>
+                  <button class="btn btn-danger btn-sm" id="btnDeleteMonograph">🗑️ Xóa<span class="hide-mobile"> chuyên đề</span></button>
                 </div>
               </div>
 
@@ -697,8 +848,8 @@
               <h2 class="page-title">Trạm Case Report & Logbook (Chuẩn SCARE)</h2>
               <p class="page-subtitle">Ghi nhận ca mổ ẩn danh, soạn đủ 9 mục SCARE, che thông tin ảnh và xuất bản thảo Word</p>
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn btn-secondary" id="btnCaseImportFile">📥 Nhập ca lâm sàng (.docx/.md/.txt)</button>
+            <div class="header-actions">
+              <button class="btn btn-secondary" id="btnCaseImportFile">📥 Nhập ca<span class="hide-mobile"> lâm sàng (.docx/.md/.txt)</span></button>
               <button class="btn btn-primary" id="btnNewCase">＋ Tạo ca mới</button>
             </div>
           </div>
@@ -715,27 +866,33 @@
 
           <div id="casesMainLayout" class="split-layout">
             <!-- Left Column: Case List -->
-            <div class="card" style="padding:12px;">
-              <div style="font-weight:600; font-size:13.5px; margin-bottom:10px;">📋 Danh sách ca lâm sàng</div>
+            <div class="card scroll-target" id="caseListCard" style="padding:12px;">
+              <div class="list-pane-header">
+                <span>📋 Danh sách ca lâm sàng</span>
+                <span class="badge badge-neutral" id="caseListCount">0</span>
+              </div>
               <div id="caseListContainer"></div>
             </div>
 
             <!-- Right Column: Metadata + Actions + 9 SCARE Sections + Images -->
-            <div style="display:flex; flex-direction:column; gap:14px;">
+            <div class="scroll-target" id="caseDetailPane" style="display:flex; flex-direction:column; gap:14px;">
               <div class="card">
                 <div class="card-header">
                   <div style="flex:1; min-width:200px;">
-                    <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:4px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12.5px; margin-bottom:4px;">
                       <strong>Tiến độ hoàn thiện SCARE</strong>
-                      <strong id="scareProgressText">0%</strong>
+                      <div style="display:flex; align-items:center; gap:6px;">
+                        <button class="btn btn-ghost btn-sm mobile-only-inline" id="btnJumpCaseList" style="padding:2px 6px; min-height:auto;">↑ Danh sách</button>
+                        <strong id="scareProgressText">0%</strong>
+                      </div>
                     </div>
                     <div class="progress-bar-bg">
                       <div class="progress-bar-fill" id="scareProgressBar" style="width:0%;"></div>
                     </div>
                   </div>
-                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <div class="wiki-action-group">
                     <button class="btn btn-primary btn-sm" id="btnSaveCase">💾 Lưu</button>
-                    <button class="btn btn-secondary btn-sm" id="btnOpenAnonymizer">🖼️ Che thông tin ảnh</button>
+                    <button class="btn btn-secondary btn-sm" id="btnOpenAnonymizer">🖼️ Che ảnh</button>
                     <button class="btn btn-secondary btn-sm" id="btnExportCaseWord">📄 Xuất Word</button>
                     <button class="btn btn-danger btn-sm" id="btnDeleteCase">🗑️ Xóa ca</button>
                   </div>
@@ -923,7 +1080,7 @@
                   <p class="page-subtitle">Nhập HA tâm thu (mmHg) động mạch cánh tay, mu chân (DP) và chày sau (PT)</p>
                 </div>
               </div>
-              <div class="meta-grid" style="margin-bottom:12px;">
+              <div class="meta-grid abi-grid" style="margin-bottom:12px;">
                 <div>
                   <label class="form-label">Cánh tay PHẢI</label>
                   <input type="number" id="abiRBrach" class="form-control" placeholder="vd: 130" min="0" />
@@ -1009,14 +1166,14 @@
                 </div>
               </div>
 
-              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <div class="cloud-btn-group" style="margin-bottom:10px;">
                 <button class="btn btn-primary btn-sm" id="btnSaveTestCloud">🔗 Lưu & Kiểm tra kết nối</button>
                 <button class="btn btn-secondary btn-sm" id="btnPushCloud">⬆️ Đẩy dữ liệu lên Cloud</button>
                 <button class="btn btn-secondary btn-sm" id="btnPullCloud">⬇️ Tải dữ liệu từ Cloud</button>
                 <button class="btn btn-danger btn-sm" id="btnDisconnectCloud">Ngắt kết nối</button>
               </div>
 
-              <div style="display:flex; gap:8px; flex-wrap:wrap; padding-top:10px; border-top:1px solid var(--border-color);">
+              <div class="cloud-btn-group" style="padding-top:10px; border-top:1px solid var(--border-color);">
                 <button class="btn btn-secondary btn-sm" id="btnCopyShareRO">📋 Copy link chia sẻ (Chỉ xem)</button>
                 <button class="btn btn-secondary btn-sm" id="btnCopyShareRW">📋 Copy link chia sẻ (Đồng bộ 2 chiều)</button>
               </div>
@@ -1536,20 +1693,24 @@
       if (!pill) return;
       pill.className = 'sync-pill';
       if (state === 'local') {
-        pill.textContent = '💾 Cục bộ';
+        pill.innerHTML = '<span class="sync-icon">💾</span><span class="sync-label"> Cục bộ</span>';
+        pill.title = 'Lưu cục bộ — nhấn để cài đặt đồng bộ Cloud';
         if (badge) badge.textContent = 'Chưa kết nối';
       } else if (state === 'syncing') {
         pill.classList.add('syncing');
-        pill.textContent = '🔄 Đang đồng bộ...';
+        pill.innerHTML = '<span class="sync-icon">🔄</span><span class="sync-label"> Đang đồng bộ...</span>';
+        pill.title = 'Đang đồng bộ với Supabase...';
         if (badge) badge.textContent = 'Đang đồng bộ...';
       } else if (state === 'synced') {
         pill.classList.add('synced');
         const hhmm = detail || new Date().toTimeString().slice(0, 5);
-        pill.textContent = `☁️ Đã đồng bộ (${hhmm})`;
+        pill.innerHTML = `<span class="sync-icon">☁️</span><span class="sync-label"> Đã đồng bộ (${hhmm})</span>`;
+        pill.title = `Đã đồng bộ Cloud lúc ${hhmm}`;
         if (badge) badge.textContent = `Đã đồng bộ (${hhmm})`;
       } else if (state === 'error') {
         pill.classList.add('error');
-        pill.textContent = '⚠️ Ngoại tuyến (Đã lưu máy)';
+        pill.innerHTML = '<span class="sync-icon">⚠️</span><span class="sync-label"> Ngoại tuyến (Đã lưu máy)</span>';
+        pill.title = detail || 'Ngoại tuyến — dữ liệu vẫn lưu trên máy';
         if (badge) badge.textContent = detail || 'Lỗi kết nối / Ngoại tuyến';
       }
     }
@@ -1972,8 +2133,31 @@
     function applyTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
       const isDark = theme === 'dark';
-      document.getElementById('btnThemeToggle').textContent = isDark ? '☀️ Sáng' : '🌙 Tối';
+      document.getElementById('btnThemeToggle').innerHTML = isDark
+        ? '<span>☀️</span><span class="hide-mobile"> Sáng</span>'
+        : '<span>🌙</span><span class="hide-mobile"> Tối</span>';
       document.getElementById('btnSidebarTheme').textContent = isDark ? '☀️' : '🌙';
+      const metaTheme = document.getElementById('metaThemeColor');
+      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#111827' : '#ffffff');
+    }
+
+    function switchView(viewName) {
+      activeView = viewName;
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById('view-' + viewName);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('#desktopNav .nav-item, #mobileNav .mobile-nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewName);
+      });
+
+      if (viewName === 'dashboard') renderDashboard();
+      if (viewName === 'wiki') renderWiki();
+      if (viewName === 'cases') renderCases();
+      if (viewName === 'research') renderResearch();
+      if (viewName === 'journal') renderJournal();
+      if (viewName === 'personal') renderPersonal();
+      if (window.innerWidth <= 768) window.scrollTo(0, 0);
     }
 
     function switchView(viewName) {
@@ -2082,6 +2266,9 @@
         return matchSpec && matchQ;
       });
 
+      const wikiCountEl = document.getElementById('wikiListCount');
+      if (wikiCountEl) wikiCountEl.textContent = filtered.length;
+
       const listEl = document.getElementById('wikiListContainer');
       if (filtered.length === 0) {
         listEl.innerHTML = '<p style="font-size:13px; color:var(--text-muted); padding:8px;">Không tìm thấy chuyên đề phù hợp.</p>';
@@ -2138,6 +2325,8 @@
       const isEdit = wikiMode === 'edit';
       document.getElementById('wikiReadPane').style.display = isEdit ? 'none' : 'block';
       document.getElementById('wikiEditPane').style.display = isEdit ? 'block' : 'none';
+      document.getElementById('btnWikiModeView').classList.toggle('btn-mode-active', !isEdit);
+      document.getElementById('btnWikiModeEdit').classList.toggle('btn-mode-active', isEdit);
     }
 
     function deleteMonographById(id) {
@@ -2172,6 +2361,9 @@
 
       const active = appData.cases.find(c => c.id === activeCaseId) || appData.cases[0];
       activeCaseId = active.id;
+
+      const caseCountEl = document.getElementById('caseListCount');
+      if (caseCountEl) caseCountEl.textContent = appData.cases.length;
 
       // Left column case list
       document.getElementById('caseListContainer').innerHTML = appData.cases.map(c => {
@@ -2611,24 +2803,12 @@
         document.querySelectorAll('#desktopNav .nav-item, #mobileNav .mobile-nav-btn').forEach(btn => {
           btn.addEventListener('click', () => switchView(btn.dataset.view));
         });
-
-        // Theme toggle
-        const toggleTheme = () => {
-          appData.theme = appData.theme === 'dark' ? 'light' : 'dark';
-          applyTheme(appData.theme);
-          saveData();
-        };
-        document.getElementById('btnThemeToggle').addEventListener('click', toggleTheme);
-        document.getElementById('btnSidebarTheme').addEventListener('click', toggleTheme);
-
-        // Close Modals via data-close-modal or backdrop click
-        document.addEventListener('click', e => {
-          const closeBtn = e.target.closest('[data-close-modal]');
-          if (closeBtn) closeModal(closeBtn.dataset.closeModal);
-          if (e.target.classList.contains('modal-backdrop')) e.target.classList.remove('open');
-
-          const jumpBtn = e.target.closest('[data-jump-view]');
-          if (jumpBtn) switchView(jumpBtn.dataset.jumpView);
+        document.getElementById('mobileBrand').addEventListener('click', () => switchView('dashboard'));
+        document.getElementById('btnJumpWikiList').addEventListener('click', () => {
+          document.getElementById('wikiListCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        document.getElementById('btnJumpCaseList').addEventListener('click', () => {
+          document.getElementById('caseListCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
 
         // Global Search Modal (Ctrl+K)
@@ -2746,146 +2926,13 @@
           const delBtn = e.target.closest('[data-del-mono]');
           if (delBtn) { e.stopPropagation(); deleteMonographById(delBtn.dataset.delMono); return; }
           const item = e.target.closest('[data-select-mono]');
-          if (item) { activeMonographId = item.dataset.selectMono; wikiMode = 'view'; renderWiki(); }
-        });
-
-        document.getElementById('btnSaveMonograph').addEventListener('click', () => {
-          const m = appData.monographs.find(x => x.id === activeMonographId);
-          if (!m) return;
-          m.title = document.getElementById('editWikiTitle').value.trim() || 'Chuyên đề chưa đặt tên';
-          m.specialty = document.getElementById('editWikiSpecialty').value;
-          m.tags = document.getElementById('editWikiTags').value.split(',').map(s => s.trim()).filter(Boolean);
-          m.content = document.getElementById('editWikiContent').value;
-          m.updatedAt = new Date().toISOString().slice(0, 10);
-          saveData();
-          wikiMode = 'view';
-          renderWiki();
-          showToast('💾 Đã lưu chuyên đề!');
-        });
-
-        document.getElementById('btnExportMonographWord').addEventListener('click', () => {
-          const m = appData.monographs.find(x => x.id === activeMonographId);
-          if (m) exportMonographToWord(m);
-        });
-        document.getElementById('btnDeleteMonograph').addEventListener('click', () => {
-          if (activeMonographId) deleteMonographById(activeMonographId);
-        });
-
-        // Cases Events
-        document.getElementById('btnQuickNewCase').addEventListener('click', createNewCase);
-        document.getElementById('btnNewCase').addEventListener('click', createNewCase);
-        document.getElementById('btnEmptyNewCase').addEventListener('click', createNewCase);
-        document.getElementById('btnCaseImportFile').addEventListener('click', () => openFileImportModal('case'));
-        document.getElementById('btnEmptyImportCase').addEventListener('click', () => openFileImportModal('case'));
-
-        document.getElementById('caseListContainer').addEventListener('click', e => {
-          const delBtn = e.target.closest('[data-del-case]');
-          if (delBtn) { e.stopPropagation(); deleteCaseById(delBtn.dataset.delCase); return; }
-          const item = e.target.closest('[data-select-case]');
-          if (item) { activeCaseId = item.dataset.selectCase; renderCases(); }
-        });
-
-        document.getElementById('btnSaveCase').addEventListener('click', saveActiveCase);
-        document.getElementById('btnExportCaseWord').addEventListener('click', () => {
-          const c = appData.cases.find(x => x.id === activeCaseId);
-          if (c) exportCaseToWord(c);
-        });
-        document.getElementById('btnDeleteCase').addEventListener('click', () => {
-          if (activeCaseId) deleteCaseById(activeCaseId);
-        });
-
-        document.getElementById('caseImagesGallery').addEventListener('click', e => {
-          const delBtn = e.target.closest('[data-del-case-img]');
-          if (!delBtn) return;
-          const c = appData.cases.find(x => x.id === activeCaseId);
-          if (!c || !c.images) return;
-          c.images.splice(parseInt(delBtn.dataset.delCaseImg, 10), 1);
-          saveData();
-          renderCases();
-          showToast('🗑️ Đã xóa ảnh đính kèm.');
-        });
-
-        // Unified File Import Modal Events
-        const dropzone = document.getElementById('importDropzone');
-        const fileInput = document.getElementById('importFileInput');
-        const handleFilePicked = async (f) => {
-          if (!f) return;
-          document.getElementById('importSelectedFileLabel').textContent = `Đang đọc: ${f.name}...`;
-          const titleInp = document.getElementById('importTitleInput');
-          if (!titleInp.value.trim()) titleInp.value = f.name.replace(/\.(docx|md|markdown|txt)$/i, '');
-          try {
-            const txt = await readUploadedFileText(f);
-            document.getElementById('importPreviewTextarea').value = txt;
-            document.getElementById('importSelectedFileLabel').textContent = `✓ Đã đọc: ${f.name} (${Math.round(f.size / 1024)} KB)`;
-            updateImportMapBadge();
-          } catch (err) {
-            document.getElementById('importSelectedFileLabel').textContent = `❌ ${err.message}`;
-            showToast('❌ ' + err.message);
-          }
-        };
-
-        dropzone.addEventListener('click', () => fileInput.click());
-        fileInput.addEventListener('change', e => handleFilePicked(e.target.files[0]));
-        dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
-        dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-        dropzone.addEventListener('drop', e => {
-          e.preventDefault(); dropzone.classList.remove('dragover');
-          if (e.dataTransfer.files[0]) handleFilePicked(e.dataTransfer.files[0]);
-        });
-        document.getElementById('importPreviewTextarea').addEventListener('input', updateImportMapBadge);
-        document.getElementById('importAutoMapCheck').addEventListener('change', updateImportMapBadge);
-
-        document.getElementById('btnConfirmFileImport').addEventListener('click', () => {
-          const title = document.getElementById('importTitleInput').value.trim() || 'Tài liệu mới nhập';
-          const spec = document.getElementById('importSpecialtyInput').value;
-          const rawText = document.getElementById('importPreviewTextarea').value.trim();
-
-          if (importTargetMode === 'wiki') {
-            const newMono = {
-              id: 'mono-' + Date.now(),
-              title,
-              specialty: spec,
-              tags: ['Đã nhập'],
-              updatedAt: new Date().toISOString().slice(0, 10),
-              content: rawText || `# ${title}`
-            };
-            appData.monographs.unshift(newMono);
-            activeMonographId = newMono.id;
+          if (item) {
+            activeMonographId = item.dataset.selectMono;
             wikiMode = 'view';
-            saveData();
-            closeModal('modalFileImport');
             renderWiki();
-            showToast(`📥 Đã nhập chuyên đề "${title}"!`);
-          } else {
-            const code = document.getElementById('importCaseCodeInput').value.trim() || `SUR-26-${String(appData.cases.length + 1).padStart(3, '0')}`;
-            const autoMap = document.getElementById('importAutoMapCheck').checked;
-            const fallback = document.getElementById('importFallbackSection').value;
-            let scareObj = {};
-            if (rawText) {
-              if (autoMap) {
-                const parsed = parseScareSections(rawText);
-                scareObj = parsed.matchedCount > 0 ? parsed.scare : { [fallback]: rawText };
-              } else {
-                scareObj[fallback] = rawText;
-              }
+            if (window.innerWidth <= 960) {
+              document.getElementById('wikiDetailCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
-            const newCase = {
-              id: 'case-' + Date.now(),
-              code,
-              specialty: spec,
-              surgeryDate: new Date().toISOString().slice(0, 10),
-              role: 'PTV chính',
-              diagnosis: title,
-              procedure: '',
-              images: [],
-              scare: scareObj
-            };
-            appData.cases.unshift(newCase);
-            activeCaseId = newCase.id;
-            saveData();
-            closeModal('modalFileImport');
-            renderCases();
-            showToast(`📥 Đã nhập ca lâm sàng "${code}"!`);
           }
         });
 
@@ -3023,16 +3070,16 @@
             if (!n) return;
             document.getElementById('rnEditId').value = n.id;
             document.getElementById('rnTitle').value = n.title;
-            document.getElementById('rnContent').value = n.content;
-            document.getElementById('researchNotesForm').style.display = 'block';
-            return;
-          }
-          const delBtn = e.target.closest('[data-del-rn]');
-          if (delBtn) {
-            appData.researchNotes = appData.researchNotes.filter(x => x.id !== delBtn.dataset.delRn);
-            saveData();
-            renderResearch();
-            showToast('🗑️ Đã xóa ghi chú.');
+        document.getElementById('caseListContainer').addEventListener('click', e => {
+          const delBtn = e.target.closest('[data-del-case]');
+          if (delBtn) { e.stopPropagation(); deleteCaseById(delBtn.dataset.delCase); return; }
+          const item = e.target.closest('[data-select-case]');
+          if (item) {
+            activeCaseId = item.dataset.selectCase;
+            renderCases();
+            if (window.innerWidth <= 960) {
+              document.getElementById('caseDetailPane').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
           }
         });
 
