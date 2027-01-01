@@ -6241,5 +6241,129 @@
   })();
 </script>
 <!-- === SH-WIKI-WIDE-MODE END === -->
+<!-- === SH-AUTHOR-CREDIT START ===
+  Surgical Hub — Phát triển bởi BS Nguyễn Văn Sang
+  Phòng ĐT-NCKH-CĐT, Khoa Ngoại LN-MM, BVĐK Thống Nhất TP Đồng Nai
+=== -->
+<style>
+  .sh-author-footer {
+    margin-top: 28px;
+    padding: 14px 16px 18px;
+    border-top: 1px solid var(--border, #dfe5ef);
+    text-align: center;
+    font-size: 12.2px;
+    line-height: 1.6;
+    color: var(--text-muted, #64748b);
+    clear: both;
+  }
+  .sh-author-footer strong {
+    color: var(--text-secondary, #334155);
+    font-weight: 700;
+  }
+  .sh-author-footer .sh-author-unit {
+    margin-top: 2px;
+    font-size: 11.8px;
+    opacity: 0.92;
+  }
+  .sh-sidebar-credit {
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px dashed var(--border, #dfe5ef);
+    font-size: 10.6px;
+    line-height: 1.45;
+    color: var(--text-muted, #64748b);
+    word-break: break-word;
+  }
+  .sh-sidebar-credit strong {
+    color: var(--text-secondary, #334155);
+    font-weight: 700;
+  }
+  body.sh-focus-wiki .sh-author-footer {
+    display: none !important;
+  }
+  @media (max-width: 960px) {
+    .sh-author-footer {
+      margin-top: 22px;
+      margin-bottom: 14px;
+      padding: 12px 10px 18px;
+      font-size: 11.5px;
+    }
+    .sh-author-footer .sh-author-unit {
+      font-size: 11px;
+    }
+    .sh-sidebar-credit {
+      display: none !important;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    const YEAR = new Date().getFullYear();
+    const AUTHOR = 'BS Nguyễn Văn Sang';
+    const DEPT = 'Phòng ĐT-NCKH-CĐT, Khoa Ngoại LN-MM';
+    const HOSPITAL = 'BVĐK Thống Nhất TP Đồng Nai';
+    const FULL_TEXT = `© ${YEAR} Surgical Hub — Phát triển bởi ${AUTHOR}, ${DEPT}, ${HOSPITAL}`;
+
+    function injectMeta() {
+      if (!document.querySelector('meta[name="author"]')) {
+        const meta = document.createElement('meta');
+        meta.name = 'author';
+        meta.content = `${AUTHOR} — ${DEPT}, ${HOSPITAL}`;
+        document.head.appendChild(meta);
+      }
+    }
+
+    function findSidebar() {
+      const aside = document.querySelector('aside');
+      if (aside && /Kho Chuyên đề/.test(aside.textContent || '')) return aside;
+      const cands = Array.from(document.querySelectorAll('nav, div, section')).filter(el => {
+        const t = el.textContent || '';
+        return t.includes('Quy tắc ẩn danh') && t.includes('Kho Chuyên đề');
+      });
+      return cands.find(el =>
+        !Array.from(el.children).some(ch => {
+          const ct = ch.textContent || '';
+          return ct.includes('Quy tắc ẩn danh') && ct.includes('Kho Chuyên đề');
+        })
+      ) || null;
+    }
+
+    function injectCredit() {
+      injectMeta();
+
+      // 1. Chân trang chính (hiển thị trên cả web máy tính & điện thoại)
+      const main = document.querySelector('main') || document.body;
+      if (main && !document.querySelector('.sh-author-footer')) {
+        const footer = document.createElement('footer');
+        footer.className = 'sh-author-footer';
+        footer.title = FULL_TEXT;
+        footer.innerHTML =
+          `<div>© ${YEAR} <strong>Surgical Hub</strong> • Phát triển bởi <strong>${AUTHOR}</strong></div>` +
+          `<div class="sh-author-unit">${DEPT} • ${HOSPITAL}</div>`;
+        main.appendChild(footer);
+      }
+
+      // 2. Dòng nhỏ gọn ở đáy thanh menu trái (chỉ trên máy tính)
+      const sidebar = findSidebar();
+      if (sidebar && !sidebar.querySelector('.sh-sidebar-credit')) {
+        const sideCredit = document.createElement('div');
+        sideCredit.className = 'sh-sidebar-credit';
+        sideCredit.title = FULL_TEXT;
+        sideCredit.innerHTML =
+          `© ${YEAR} <strong>${AUTHOR}</strong><br>` +
+          `${DEPT}<br>${HOSPITAL}`;
+        sidebar.appendChild(sideCredit);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', injectCredit);
+    } else {
+      injectCredit();
+    }
+  })();
+</script>
+<!-- === SH-AUTHOR-CREDIT END === -->
 </body>
 </html>
