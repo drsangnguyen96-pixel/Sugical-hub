@@ -5849,5 +5849,397 @@
       bootApp();
     }
   </script>
+<!-- === SH-WIKI-WIDE-MODE START === -->
+<style>
+  .sh-wiki-expand-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin: 0 auto 0 6px;
+  }
+  .sh-layout-btn {
+    border: 1px solid var(--border, #dfe5ef);
+    background: var(--bg-card, #ffffff);
+    color: var(--text-secondary, #334155);
+    border-radius: 9px;
+    padding: 5px 9px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .sh-layout-btn:hover {
+    background: var(--bg-surface, #f1f5f9);
+    color: var(--text-primary, #0f172a);
+  }
+  .sh-layout-btn.is-active {
+    background: var(--primary, #2563eb);
+    border-color: var(--primary, #2563eb);
+    color: #ffffff;
+  }
+  .sh-focus-fab {
+    display: none;
+    position: fixed;
+    left: 18px;
+    bottom: 18px;
+    z-index: 95;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: #0f172a;
+    color: #ffffff;
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
+  }
+  .sh-focus-fab:hover {
+    background: var(--primary, #2563eb);
+  }
+
+  /* Chỉ áp dụng trên bản web máy tính (>= 961px), giữ nguyên giao diện điện thoại */
+  @media (min-width: 961px) {
+    body.sh-hide-nav [data-sh-role="sidebar"] {
+      display: none !important;
+    }
+    body.sh-hide-nav [data-sh-role="app-shell-grid"] {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+    body.sh-hide-nav [data-sh-role="main"] {
+      margin-left: 0 !important;
+      width: 100% !important;
+      max-width: none !important;
+    }
+
+    body.sh-hide-wiki-list [data-sh-role="wiki-list"] {
+      display: none !important;
+    }
+    body.sh-hide-wiki-list [data-sh-role="wiki-grid"] {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+    body.sh-hide-wiki-list [data-sh-role="wiki-reader"] {
+      width: 100% !important;
+      max-width: none !important;
+      grid-column: 1 / -1 !important;
+    }
+    body.sh-hide-wiki-list [data-sh-role="wiki-wrap"]:has([data-sh-role="wiki-grid"]) {
+      max-width: none !important;
+      width: 100% !important;
+    }
+
+    body.sh-focus-wiki [data-sh-role="wiki-top"] {
+      display: none !important;
+    }
+    body.sh-focus-wiki [data-sh-role="main"] {
+      padding: 14px 20px !important;
+    }
+    body.sh-focus-wiki [data-sh-role="wiki-reader"] {
+      padding: 24px 38px !important;
+    }
+    body.sh-focus-wiki [data-sh-role="wiki-reader"] > * {
+      max-width: none !important;
+    }
+
+    body.sh-hide-nav .sh-focus-fab,
+    body.sh-focus-wiki .sh-focus-fab {
+      display: inline-flex;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .sh-wiki-expand-bar,
+    .sh-focus-fab {
+      display: none !important;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    const STORE_KEY = 'sh_wiki_wide_pref_v1';
+    let savedListHidden = false;
+    try {
+      savedListHidden = JSON.parse(localStorage.getItem(STORE_KEY) || '{}').hideList === true;
+    } catch (_) {}
+
+    const state = {
+      hideNav: false,
+      hideList: savedListHidden,
+      focus: false
+    };
+
+    let fab = null;
+    let timer = null;
+
+    function setRole(el, role) {
+      if (el && el.getAttribute('data-sh-role') !== role) {
+        el.setAttribute('data-sh-role', role);
+      }
+    }
+
+    function savePref() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify({ hideList: !!state.hideList }));
+      } catch (_) {}
+    }
+
+    function findSidebarAndShell() {
+      let sidebar = document.querySelector('aside');
+      if (!sidebar || !/Kho Chuyên đề/.test(sidebar.textContent || '')) {
+        const candidates = Array.from(document.querySelectorAll('nav, div, section')).filter(el => {
+          const t = el.textContent || '';
+          return t.includes('Quy tắc ẩn danh') && t.includes('Kho Chuyên đề');
+        });
+        sidebar = candidates.find(el =>
+          !Array.from(el.children).some(ch => {
+            const ct = ch.textContent || '';
+            return ct.includes('Quy tắc ẩn danh') && ct.includes('Kho Chuyên đề');
+          })
+        ) || null;
+      }
+      if (!sidebar || !sidebar.parentElement) return null;
+
+      const shell = sidebar.parentElement;
+      let main = document.querySelector('main');
+      if (!main || main === sidebar) {
+        main = Array.from(shell.children)
+          .filter(el => el !== sidebar && !['SCRIPT', 'STYLE'].includes(el.tagName))
+          .sort((a, b) => b.clientWidth - a.clientWidth)[0] || null;
+      }
+      return { sidebar, shell, main };
+    }
+
+    function isBtnMatch(el, re) {
+      const t = (el.textContent || '').trim();
+      return t.length > 0 && t.length <= 22 && re.test(t);
+    }
+
+    function findWikiLayout() {
+      const search = document.querySelector('input[placeholder*="Tìm tên chuyên đề"]');
+      if (!search) return null;
+      let cur = search.parentElement;
+      for (let i = 0; i < 6 && cur && cur !== document.body; i++) {
+        const p = cur.parentElement;
+        if (!p) break;
+        const kids = Array.from(p.children).filter(el =>
+          el.nodeType === 1 && !['SCRIPT', 'STYLE'].includes(el.tagName)
+        );
+        if (kids.length >= 2) {
+          const cs = getComputedStyle(p);
+          if (/grid|flex/.test(cs.display) && p.clientWidth > 500) {
+            const other = kids.find(k => k !== cur);
+            if (other) {
+              const btns = Array.from(other.querySelectorAll('button'));
+              const hasRead = btns.some(b => isBtnMatch(b, /Đọc/));
+              const hasEdit = btns.some(b => isBtnMatch(b, /Sửa/));
+              const hasExport = btns.some(b => isBtnMatch(b, /Xuất Word/i));
+              if ((hasRead && hasEdit) || hasExport) {
+                return { grid: p, list: cur, reader: other };
+              }
+            }
+          }
+        }
+        cur = p;
+      }
+      return null;
+    }
+
+    function findWikiToolbar(reader) {
+      const btns = Array.from(reader.querySelectorAll('button'));
+      const readBtn = btns.find(b => isBtnMatch(b, /Đọc/));
+      if (!readBtn) return null;
+      let cur = readBtn.parentElement;
+      for (let i = 0; i < 4 && cur && cur !== reader; i++) {
+        const innerBtns = Array.from(cur.querySelectorAll('button'));
+        const hasEdit = innerBtns.some(b => isBtnMatch(b, /Sửa/));
+        const hasExport = innerBtns.some(b => isBtnMatch(b, /Xuất Word/i));
+        const cs = getComputedStyle(cur);
+        if (hasEdit && (hasExport || cur.clientWidth > reader.clientWidth * 0.65) && cs.display.includes('flex')) {
+          return cur;
+        }
+        cur = cur.parentElement;
+      }
+      return null;
+    }
+
+    function ensureFab() {
+      if (fab && fab.isConnected) return fab;
+      fab = document.createElement('button');
+      fab.type = 'button';
+      fab.className = 'sh-focus-fab';
+      fab.addEventListener('click', () => {
+        if (state.focus) {
+          state.focus = false;
+          state.hideNav = false;
+          state.hideList = false;
+          savePref();
+        } else {
+          state.hideNav = false;
+        }
+        applyState();
+      });
+      document.body.appendChild(fab);
+      return fab;
+    }
+
+    function applyState() {
+      document.body.classList.toggle('sh-hide-nav', state.hideNav);
+      document.body.classList.toggle('sh-hide-wiki-list', state.hideList);
+      document.body.classList.toggle('sh-focus-wiki', state.focus);
+
+      const bar = document.querySelector('.sh-wiki-expand-bar');
+      if (bar) {
+        const bList = bar.querySelector('[data-sh-act="list"]');
+        const bNav = bar.querySelector('[data-sh-act="nav"]');
+        const bFocus = bar.querySelector('[data-sh-act="focus"]');
+        if (bList) {
+          bList.textContent = state.hideList ? '▶ Hiện DS' : '◀ Ẩn DS';
+          bList.classList.toggle('is-active', state.hideList);
+        }
+        if (bNav) {
+          bNav.textContent = state.hideNav ? '☰ Hiện menu' : '☰ Ẩn menu';
+          bNav.classList.toggle('is-active', state.hideNav);
+        }
+        if (bFocus) {
+          bFocus.textContent = state.focus ? '✕ Thoát (Esc)' : '⛶ Tập trung';
+          bFocus.classList.toggle('is-active', state.focus);
+        }
+      }
+
+      const f = ensureFab();
+      f.textContent = state.focus ? '✕ Thoát tập trung (Esc)' : '☰ Hiện menu';
+    }
+
+    function injectBar(toolbar) {
+      if (!toolbar || toolbar.querySelector('.sh-wiki-expand-bar')) return;
+      const bar = document.createElement('div');
+      bar.className = 'sh-wiki-expand-bar';
+      bar.innerHTML = [
+        '<button type="button" class="sh-layout-btn" data-sh-act="list" title="Ẩn/hiện cột danh sách chuyên đề">◀ Ẩn DS</button>',
+        '<button type="button" class="sh-layout-btn" data-sh-act="nav" title="Ẩn/hiện thanh menu trái">☰ Ẩn menu</button>',
+        '<button type="button" class="sh-layout-btn" data-sh-act="focus" title="Đọc toàn màn hình (nhấn Esc để thoát)">⛶ Tập trung</button>'
+      ].join('');
+
+      bar.addEventListener('click', e => {
+        const btn = e.target.closest('[data-sh-act]');
+        if (!btn) return;
+        const act = btn.getAttribute('data-sh-act');
+        if (act === 'list') {
+          state.hideList = !state.hideList;
+          if (!state.hideList && state.focus) state.focus = false;
+          savePref();
+        } else if (act === 'nav') {
+          state.hideNav = !state.hideNav;
+          if (!state.hideNav && state.focus) state.focus = false;
+        } else if (act === 'focus') {
+          if (state.focus) {
+            state.focus = false;
+            state.hideNav = false;
+            state.hideList = false;
+            savePref();
+          } else {
+            state.focus = true;
+            state.hideNav = true;
+            state.hideList = true;
+          }
+        }
+        applyState();
+      });
+
+      const children = Array.from(toolbar.children);
+      if (children.length >= 2) {
+        toolbar.insertBefore(bar, children[1]);
+      } else {
+        toolbar.appendChild(bar);
+      }
+    }
+
+    function enhance() {
+      const app = findSidebarAndShell();
+      if (app) {
+        setRole(app.sidebar, 'sidebar');
+        if (getComputedStyle(app.shell).display.includes('grid')) {
+          setRole(app.shell, 'app-shell-grid');
+        }
+        if (app.main) setRole(app.main, 'main');
+      }
+
+      const wiki = findWikiLayout();
+      if (wiki) {
+        setRole(wiki.grid, 'wiki-grid');
+        setRole(wiki.list, 'wiki-list');
+        setRole(wiki.reader, 'wiki-reader');
+
+        const parent = wiki.grid.parentElement;
+        if (parent) {
+          Array.from(parent.children).forEach(el => {
+            if (el === wiki.grid) return;
+            if (['SCRIPT', 'STYLE'].includes(el.tagName)) return;
+            if (parent.tagName === 'MAIN' && el.offsetHeight > 220) return;
+            setRole(el, 'wiki-top');
+          });
+        }
+
+        if (app && app.main) {
+          let w = wiki.grid.parentElement;
+          while (w && w !== app.main && w !== document.body) {
+            setRole(w, 'wiki-wrap');
+            w = w.parentElement;
+          }
+        }
+
+        const toolbar = findWikiToolbar(wiki.reader);
+        if (toolbar) injectBar(toolbar);
+      } else if (state.focus) {
+        state.focus = false;
+      }
+
+      ensureFab();
+      applyState();
+    }
+
+    function scheduleEnhance() {
+      clearTimeout(timer);
+      timer = setTimeout(enhance, 80);
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && state.focus) {
+        const hasOpenModal = !!document.querySelector('.modal-backdrop.open');
+        if (!hasOpenModal) {
+          state.focus = false;
+          state.hideNav = false;
+          state.hideList = false;
+          savePref();
+          applyState();
+        }
+      }
+    });
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', enhance);
+    } else {
+      enhance();
+    }
+
+    const observer = new MutationObserver(muts => {
+      const relevant = muts.some(m =>
+        Array.from(m.addedNodes).some(n =>
+          n.nodeType === 1 &&
+          !n.classList.contains('sh-wiki-expand-bar') &&
+          !n.classList.contains('sh-focus-fab')
+        )
+      );
+      if (relevant) scheduleEnhance();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  })();
+</script>
+<!-- === SH-WIKI-WIDE-MODE END === -->
 </body>
 </html>
