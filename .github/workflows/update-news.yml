@@ -1,1 +1,197 @@
+name: Update EN-FR News Static Feed
+
+on:
+  schedule:
+    - cron: '0 23,11 * * *' # 06:00 sáng & 18:00 chiều (giờ Việt Nam)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-news:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Fetch EN & FR RSS feeds
+        run: |
+          node <<'EOF'
+          const fs = require('fs');
+
+          const gnewsSite = (domain, lang) => lang === 'fr'
+            ? `https://news.google.com/rss/search?q=site:${domain}&hl=fr&gl=FR&ceid=FR:fr`
+            : `https://news.google.com/rss/search?q=site:${domain}&hl=en-US&gl=US&ceid=US:en`;
+
+          // Các ID khớp trực tiếp 1-1 với index.html hiện tại
+          const FEEDS = [
+            // ===== ENGLISH =====
+            { id: 'bbc-world', lang: 'en', name: 'BBC World', cat: 'Thời sự', level: 'B1–B2', url: 'https://feeds.bbci.co.uk/news/world/rss.xml', fallbackUrl: gnewsSite('bbc.com', 'en') },
+            { id: 'bbc-health', lang: 'en', name: 'BBC Health', cat: 'Y khoa', level: 'B1–B2', url: 'https://feeds.bbci.co.uk/news/health/rss.xml', fallbackUrl: 'https://news.google.com/rss/search?q=site:bbc.com+health&hl=en-US&gl=US&ceid=US:en' },
+            { id: 'guardian-world', lang: 'en', name: 'The Guardian (World)', cat: 'Thời sự', level: 'B2–C1', url: 'https://www.theguardian.com/world/rss', fallbackUrl: gnewsSite('theguardian.com', 'en') },
+            { id: 'guardian-sci', lang: 'en', name: 'The Guardian (Science)', cat: 'Khoa học', level: 'B2–C1', url: 'https://www.theguardian.com/science/rss', fallbackUrl: 'https://news.google.com/rss/search?q=site:theguardian.com+science&hl=en-US&gl=US&ceid=US:en' },
+            { id: 'guardian-audio', lang: 'en', name: 'Guardian Long Read (Audio)', cat: 'Audio + Đọc', level: 'C1', url: 'https://www.theguardian.com/news/series/the-audio-long-read/rss' },
+            { id: 'npr-top', lang: 'en', name: 'NPR News', cat: 'Thời sự', level: 'B2', url: 'https://feeds.npr.org/1001/rss.xml', fallbackUrl: gnewsSite('npr.org', 'en') },
+            { id: 'sciencedaily-health', lang: 'en', name: 'ScienceDaily (Health)', cat: 'Y khoa', level: 'B2', url: 'https://www.sciencedaily.com/rss/health_medicine.xml', fallbackUrl: gnewsSite('sciencedaily.com', 'en') },
+            { id: 'nature-news', lang: 'en', name: 'Nature News', cat: 'Khoa học', level: 'C1', url: 'https://www.nature.com/nature.rss', fallbackUrl: gnewsSite('nature.com', 'en') },
+            { id: 'science-news', lang: 'en', name: 'Science Magazine', cat: 'Khoa học', level: 'C1', url: 'https://www.science.org/rss/news_current.xml', fallbackUrl: gnewsSite('science.org', 'en') },
+            { id: 'conv-en', lang: 'en', name: 'The Conversation (EN)', cat: 'Học thuật', level: 'B2–C1', url: 'https://theconversation.com/global/articles.atom', fallbackUrl: gnewsSite('theconversation.com', 'en') },
+            { id: 'gnews-en-health', lang: 'en', name: 'Google News EN (Health)', cat: 'Tổng hợp Y tế', level: 'B2', url: 'https://news.google.com/rss/headlines/section/topic/HEALTH?hl=en-US&gl=US&ceid=US:en' },
+            { id: 'gnews-en-sci', lang: 'en', name: 'Google News EN (Science)', cat: 'Khoa học', level: 'B2', url: 'https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=en-US&gl=US&ceid=US:en' },
+
+            // ===== FRANÇAIS =====
+            { id: 'gnews-fr-top', lang: 'fr', name: 'Google News FR (Đa báo)', cat: 'Tổng hợp', level: 'B1–C1', url: 'https://news.google.com/rss?hl=fr&gl=FR&ceid=FR:fr' },
+            { id: 'gnews-fr-sante', lang: 'fr', name: 'Google News FR (Santé)', cat: 'Tổng hợp Y tế', level: 'B2', url: 'https://news.google.com/rss/headlines/section/topic/HEALTH?hl=fr&gl=FR&ceid=FR:fr' },
+            { id: 'gnews-fr-sci', lang: 'fr', name: 'Google News FR (Science)', cat: 'Khoa học', level: 'B2', url: 'https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=fr&gl=FR&ceid=FR:fr' },
+            { id: 'lefigaro-fr', lang: 'fr', name: 'Le Figaro', cat: 'Thời sự', level: 'B2', url: 'https://www.lefigaro.fr/rss/figaro_actualites.xml', fallbackUrl: gnewsSite('lefigaro.fr', 'fr') },
+            { id: 'gnews-lemonde', lang: 'fr', name: 'Le Monde', cat: 'Thời sự', level: 'B2–C1', url: gnewsSite('lemonde.fr', 'fr') },
+            { id: 'gnews-franceinfo', lang: 'fr', name: 'Franceinfo', cat: 'Thời sự', level: 'B1–B2', url: gnewsSite('franceinfo.fr', 'fr') },
+            { id: 'gnews-courrier', lang: 'fr', name: 'Courrier international', cat: 'Phân tích', level: 'B2–C1', url: gnewsSite('courrierinternational.com', 'fr') },
+            { id: 'gnews-medscape-fr', lang: 'fr', name: 'Medscape France', cat: 'Y khoa', level: 'B2–C1', url: gnewsSite('francais.medscape.com', 'fr') },
+            { id: '20min-fr', lang: 'fr', name: '20 Minutes', cat: 'Tin nhanh', level: 'B1', url: 'https://www.20minutes.fr/feeds/rss-une.xml', fallbackUrl: gnewsSite('20minutes.fr', 'fr') },
+            { id: 'bfm-inter', lang: 'fr', name: 'BFMTV International', cat: 'Quốc tế', level: 'B1–B2', url: 'https://www.bfmtv.com/rss/international/', fallbackUrl: gnewsSite('bfmtv.com', 'fr') },
+            { id: 'lacroix-fr', lang: 'fr', name: 'La Croix', cat: 'Xã hội', level: 'B2–C1', url: 'https://www.la-croix.com/feeds/rss/site.xml', fallbackUrl: gnewsSite('la-croix.com', 'fr') },
+            { id: 'leparisien-inter', lang: 'fr', name: 'Le Parisien (Inter)', cat: 'Quốc tế', level: 'B1–B2', url: 'https://feeds.leparisien.fr/leparisien/rss/international', fallbackUrl: gnewsSite('leparisien.fr', 'fr') },
+            { id: 'slate-fr', lang: 'fr', name: 'Slate FR', cat: 'Văn hóa', level: 'B2', url: 'https://www.slate.fr/rss.xml', fallbackUrl: gnewsSite('slate.fr', 'fr') },
+            { id: 'futura-sante', lang: 'fr', name: 'Futura-Sciences (Santé)', cat: 'Y khoa', level: 'B2', url: 'https://www.futura-sciences.com/rss/sante/actualites.xml', fallbackUrl: gnewsSite('futura-sciences.com/sante', 'fr') },
+            { id: 'sciences-avenir', lang: 'fr', name: 'Sciences et Avenir', cat: 'Khoa học', level: 'B2', url: 'https://www.sciencesetavenir.fr/rss.xml', fallbackUrl: gnewsSite('sciencesetavenir.fr', 'fr') },
+            { id: 'science-vie', lang: 'fr', name: 'Science & Vie', cat: 'Khoa học', level: 'B1–B2', url: 'https://www.science-et-vie.com/feed', fallbackUrl: gnewsSite('science-et-vie.com', 'fr') },
+            { id: 'cnrs-journal', lang: 'fr', name: 'CNRS Le Journal', cat: 'Học thuật', level: 'B2–C1', url: 'https://lejournal.cnrs.fr/rss', fallbackUrl: gnewsSite('lejournal.cnrs.fr', 'fr') },
+            { id: 'sante-mag', lang: 'fr', name: 'Santé Magazine', cat: 'Y tế', level: 'B1–B2', url: 'https://www.santemagazine.fr/feeds/rss', fallbackUrl: gnewsSite('santemagazine.fr', 'fr') },
+            { id: 'geo-fr', lang: 'fr', name: 'GEO (Du lịch & Thế giới)', cat: 'Văn hóa', level: 'B1–B2', url: 'https://feed.prismamediadigital.com/v1/geo/rss?limit=20', fallbackUrl: gnewsSite('geo.fr', 'fr') },
+            { id: 'numerama-fr', lang: 'fr', name: 'Numerama (Tech & IA)', cat: 'Công nghệ', level: 'B2', url: 'https://www.numerama.com/feed/', fallbackUrl: gnewsSite('numerama.com', 'fr') },
+            { id: 'conv-fr', lang: 'fr', name: 'The Conversation (FR)', cat: 'Học thuật', level: 'B2–C1', url: 'https://theconversation.com/fr/articles.atom', fallbackUrl: gnewsSite('theconversation.com/fr', 'fr') },
+            { id: 'rfi-facile', lang: 'fr', name: 'RFI Français facile', cat: 'Audio + Đọc', level: 'A2–B2', url: 'https://www.rfi.fr/fr/podcasts/journal-fran%C3%A7ais-facile/podcast' },
+            { id: 'france24-fr', lang: 'fr', name: 'France 24 (FR)', cat: 'Thời sự', level: 'B1–B2', url: 'https://www.france24.com/fr/rss', fallbackUrl: gnewsSite('france24.com/fr', 'fr') }
+          ];
+
+          const decodeEntities = s => String(s || '')
+            .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+            .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+            .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
+            .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));
+
+          const stripText = s => decodeEntities(s).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+          const getTag = (block, tag) => {
+            const m = block.match(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'i'));
+            return m ? m[1] : '';
+          };
+          const getAttr = (tagStr, attr) => {
+            const m = String(tagStr || '').match(new RegExp(`${attr}\\s*=\\s*["']([^"']+)["']`, 'i'));
+            return m ? decodeEntities(m[1]).trim() : '';
+          };
+
+          function parseFeed(xml, src) {
+            const items = [];
+            const rssBlocks = xml.match(/<item\b[^>]*>[\s\S]*?<\/item>/gi) || [];
+            if (rssBlocks.length > 0) {
+              for (const b of rssBlocks.slice(0, 6)) {
+                const title = stripText(getTag(b, 'title'));
+                const url = decodeEntities(getTag(b, 'link')).trim();
+                if (!title || !/^https?:\/\//i.test(url)) continue;
+                const date = stripText(getTag(b, 'pubDate') || getTag(b, 'dc:date'));
+                const desc = stripText(getTag(b, 'description')).slice(0, 320);
+                let thumb = '', audioUrl = '';
+                const enc = (b.match(/<enclosure\b[^>]*>/i) || [''])[0];
+                if (enc) {
+                  const eUrl = getAttr(enc, 'url');
+                  const eType = getAttr(enc, 'type').toLowerCase();
+                  if (eType.startsWith('audio/') || /\.mp3(\?|$)/i.test(eUrl)) audioUrl = eUrl;
+                  else if (eType.startsWith('image/')) thumb = eUrl;
+                }
+                if (!thumb) {
+                  const mt = (b.match(/<media:(?:thumbnail|content)\b[^>]*>/i) || [''])[0];
+                  const mUrl = getAttr(mt, 'url');
+                  if (/^https?:\/\//i.test(mUrl) && !/\.mp3(\?|$)/i.test(mUrl)) thumb = mUrl;
+                }
+                items.push({
+                  title, url, date, ts: Date.parse(date) || 0, desc, thumb, audioUrl,
+                  sourceId: src.id, sourceName: src.name, lang: src.lang, cat: src.cat, level: src.level
+                });
+              }
+              return items;
+            }
+            const entryBlocks = xml.match(/<entry\b[^>]*>[\s\S]*?<\/entry>/gi) || [];
+            for (const b of entryBlocks.slice(0, 6)) {
+              const title = stripText(getTag(b, 'title'));
+              const linkTags = b.match(/<link\b[^>]*>/gi) || [];
+              const alt = linkTags.find(l => !/rel=/i.test(l) || /rel=["']alternate["']/i.test(l)) || linkTags[0] || '';
+              const url = getAttr(alt, 'href');
+              if (!title || !/^https?:\/\//i.test(url)) continue;
+              const date = stripText(getTag(b, 'published') || getTag(b, 'updated'));
+              const desc = stripText(getTag(b, 'summary') || getTag(b, 'content')).slice(0, 320);
+              items.push({
+                title, url, date, ts: Date.parse(date) || 0, desc, thumb: '', audioUrl: '',
+                sourceId: src.id, sourceName: src.name, lang: src.lang, cat: src.cat, level: src.level
+              });
+            }
+            return items;
+          }
+
+          async function fetchFeed(url, src) {
+            const res = await fetch(url, {
+              headers: {
+                'User-Agent': 'Mozilla/5.0 SurgicalHubFeedReader/1.0',
+                'Accept': 'application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8'
+              },
+              signal: AbortSignal.timeout(12000)
+            });
+            if (!res.ok) throw new Error(`${src.id}: HTTP ${res.status}`);
+            const parsed = parseFeed(await res.text(), src);
+            if (!parsed.length) throw new Error(`${src.id}: empty`);
+            return parsed;
+          }
+
+          async function run() {
+            const results = await Promise.allSettled(FEEDS.map(async src => {
+              try {
+                return await fetchFeed(src.url, src);
+              } catch (err) {
+                if (src.fallbackUrl) return await fetchFeed(src.fallbackUrl, src);
+                throw err;
+              }
+            }));
+
+            const seen = new Set();
+            const articles = [];
+            const okSources = [], failedSources = [];
+            results.forEach((r, idx) => {
+              if (r.status === 'fulfilled' && r.value.length > 0) {
+                okSources.push(FEEDS[idx].name);
+                r.value.forEach(it => {
+                  if (!seen.has(it.url)) { seen.add(it.url); articles.push(it); }
+                });
+              } else {
+                failedSources.push(`${FEEDS[idx].name} (${r.reason?.message || 'err'})`);
+              }
+            });
+
+            if (articles.length === 0) {
+              console.error('No articles fetched! Keeping existing news-feed.json.');
+              process.exit(1);
+            }
+
+            articles.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+            fs.writeFileSync('news-feed.json', JSON.stringify({
+              updatedAt: new Date().toISOString(),
+              okSources,
+              failedSources,
+              articles
+            }, null, 2), 'utf8');
+            console.log(`Saved ${articles.length} articles from ${okSources.length}/${FEEDS.length} sources. Failed: ${failedSources.join(', ')}`);
+          }
+
+          run().catch(err => { console.error(err); process.exit(1); });
+          EOF
+
+      - name: Commit news-feed.json if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add news-feed.json
+          git diff --cached --quiet || (git commit -m "chore: update EN-FR news static feed" && git push)
 
