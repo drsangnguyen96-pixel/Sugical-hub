@@ -8144,6 +8144,12 @@
 <!-- === SH-SCARE-STUDIO START === -->
 <style>
   #shScareRoot {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    flex: 1 0 100% !important;
+    clear: both;
     margin: 18px 0 10px;
     font-family: inherit;
     color: var(--text-primary, #0f172a);
@@ -8151,11 +8157,13 @@
   }
   #shScareRoot * { box-sizing: border-box; }
   .sh-sc-shell {
+    width: 100%;
     background: var(--bg-card, #ffffff);
     border: 1px solid var(--border, #dfe5ef);
     border-radius: 16px;
-    padding: 15px;
+    padding: 16px;
     box-shadow: var(--shadow-sm, 0 2px 10px rgba(15, 23, 42, 0.05));
+    overflow-x: hidden;
   }
   .sh-sc-head {
     display: flex;
@@ -8192,6 +8200,7 @@
     align-items: center;
     justify-content: center;
     gap: 5px;
+    max-width: 100%;
     border: 1px solid var(--border, #dfe5ef);
     background: var(--bg-card, #ffffff);
     color: var(--text-secondary, #334155);
@@ -8199,11 +8208,16 @@
     padding: 6px 10px;
     font-size: 12px;
     font-weight: 600;
-    line-height: 1.2;
+    line-height: 1.25;
     cursor: pointer;
     white-space: nowrap;
     text-decoration: none;
     transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .sh-sc-fg .sh-sc-btn {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.35;
   }
   .sh-sc-btn:hover { background: var(--bg-surface, #f1f5f9); color: var(--text-primary, #0f172a); }
   .sh-sc-btn-primary {
@@ -8287,7 +8301,7 @@
 
   .sh-sc-tabs {
     display: flex;
-    gap: 5px;
+    gap: 6px;
     overflow-x: auto;
     padding-bottom: 6px;
     margin-bottom: 10px;
@@ -8300,8 +8314,8 @@
     background: var(--bg-surface, #f8fafc);
     color: var(--text-secondary, #334155);
     border-radius: 9px;
-    padding: 6px 10px;
-    font-size: 12px;
+    padding: 6px 11px;
+    font-size: 12.2px;
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
@@ -8319,7 +8333,8 @@
     background: var(--bg-surface, #f8fafc);
     border: 1px solid var(--border, #dfe5ef);
     border-radius: 12px;
-    padding: 13px;
+    padding: 14px;
+    min-width: 0;
   }
   .sh-sc-grid2 {
     display: grid;
@@ -8330,6 +8345,11 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
+  }
+  .sh-sc-grid2 > *,
+  .sh-sc-grid3 > *,
+  .sh-sc-fu-row > * {
+    min-width: 0;
   }
   .sh-sc-fg { margin-bottom: 10px; min-width: 0; }
   .sh-sc-fg:last-child { margin-bottom: 0; }
@@ -8351,6 +8371,7 @@
   }
   .sh-sc-inp, .sh-sc-ta, .sh-sc-sel {
     width: 100%;
+    min-width: 0;
     border: 1px solid var(--border, #dfe5ef);
     background: var(--bg-card, #ffffff);
     color: var(--text-primary, #0f172a);
@@ -8368,8 +8389,9 @@
     background: var(--bg-card, #ffffff);
     border: 1px dashed var(--border, #cbd5e1);
     border-radius: 10px;
-    padding: 10px;
+    padding: 11px;
     margin-bottom: 10px;
+    min-width: 0;
   }
   .sh-sc-subbox h4 {
     margin: 0 0 8px;
@@ -8527,15 +8549,6 @@
       return String(s == null ? '' : s)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
-
-    function safeUrl(raw) {
-      const s = String(raw || '').trim();
-      if (!s) return '';
-      try {
-        const u = new URL(s);
-        return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '';
-      } catch (_) { return ''; }
     }
 
     function toast(msg) {
@@ -8705,7 +8718,7 @@
       return { done, total: list.length, pct: Math.round((done / list.length) * 100), list };
     }
 
-    // ---- DÒ FORM HIỆN CÓ CỦA MỤC CASE REPORT & LOGBOOK ----
+    // ---- DÒ FORM & LƯỚI 2 CỘT HIỆN CÓ CỦA MỤC CASE REPORT & LOGBOOK ----
     function isVisible(el) {
       if (!el || el.nodeType !== 1) return false;
       const cs = getComputedStyle(el);
@@ -8739,13 +8752,34 @@
       const codeInput = findControlByLabelRegex(main, /mã ca ẩn danh|case_code/i);
       if (!codeInput || !isVisible(codeInput)) return null;
 
-      // Tìm ô Tóm tắt để gắn ngay dưới thẻ form
       const summaryTa = findControlByLabelRegex(main, /tóm tắt lâm sàng/i);
       let anchorCard = summaryTa ? summaryTa.closest('.card, .panel, form, section, [class*="card"]') : codeInput.closest('.card, .panel, form, section, [class*="card"]');
       if (!anchorCard || anchorCard === main || anchorCard.contains(document.querySelector('aside'))) {
         anchorCard = summaryTa ? summaryTa.parentElement : codeInput.parentElement;
       }
-      return { main, codeInput, summaryTa, anchorCard };
+
+      // Nếu anchorCard nằm trong lưới 2 cột (danh sách ca bên trái + form bên phải), đặt #shScareRoot ngay DƯỚI cả lưới 2 cột để rộng 100%
+      let mountTarget = anchorCard;
+      const parent = anchorCard.parentElement;
+      if (
+        parent &&
+        parent !== main &&
+        !parent.matches('section[id], div[id^="view-"], div.view') &&
+        !parent.contains(document.querySelector('aside'))
+      ) {
+        const parentCs = getComputedStyle(parent);
+        if (/grid|flex/.test(parentCs.display)) {
+          const anchorRect = anchorCard.getBoundingClientRect();
+          const hasSideSibling = Array.from(parent.children).some(el => {
+            if (el === anchorCard || el.id === 'shScareRoot' || el.nodeType !== 1 || ['SCRIPT', 'STYLE'].includes(el.tagName) || !isVisible(el)) return false;
+            const r = el.getBoundingClientRect();
+            return Math.abs(r.left - anchorRect.left) > 80 && r.width > 80;
+          });
+          if (hasSideSibling) mountTarget = parent;
+        }
+      }
+
+      return { main, codeInput, summaryTa, anchorCard, mountTarget };
     }
 
     function readHostSnapshot(host) {
@@ -9120,7 +9154,7 @@
       toast('📋 Đã đưa tóm tắt lên ô trên — bấm “Lưu ca” để đồng bộ Supabase!');
     }
 
-    function buildPubMedHref(draft) {
+    function buildPubMedHref() {
       const snap = currentSnap || {};
       const q = `${snap.diag || ''} ${snap.proc || ''} case report`.trim() || 'vascular trauma venous graft case report';
       return `https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(q)}`;
@@ -9142,7 +9176,7 @@
             </div>
             <div class="sh-sc-fg">
               <label>Gợi ý tra cứu y văn nhanh</label>
-              <a class="sh-sc-btn" style="width:100%;" href="${esc(buildPubMedHref(draft))}" target="_blank" rel="noopener">🔎 Tìm ca tương tự trên PubMed ↗</a>
+              <a class="sh-sc-btn" style="width:100%;" href="${esc(buildPubMedHref())}" target="_blank" rel="noopener">🔎 Tìm ca tương tự trên PubMed ↗</a>
             </div>
           </div>
           <div class="sh-sc-fg">
@@ -9327,7 +9361,7 @@
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0 6px;">
             <strong style="font-size:13px;">Bảng đối chiếu các ca tương tự trong y văn</strong>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <a class="sh-sc-btn" href="${esc(buildPubMedHref(draft))}" target="_blank" rel="noopener">🔎 PubMed ↗</a>
+              <a class="sh-sc-btn" href="${esc(buildPubMedHref())}" target="_blank" rel="noopener">🔎 PubMed ↗</a>
               <button type="button" class="sh-sc-btn sh-sc-btn-primary" data-sc-act="add-lit">＋ Thêm bài đối chiếu</button>
             </div>
           </div>
@@ -9588,17 +9622,17 @@
       currentSnap = snap;
 
       let root = document.getElementById('shScareRoot');
-      const newlyMounted = !root || !host.main.contains(root);
-      if (newlyMounted) {
+      const needsMove = !root || !root.isConnected || host.mountTarget.nextElementSibling !== root;
+      if (needsMove) {
         root = root || document.createElement('div');
         root.id = 'shScareRoot';
         wireRoot(root);
-        host.anchorCard.insertAdjacentElement('afterend', root);
+        host.mountTarget.insertAdjacentElement('afterend', root);
       }
 
       const focusInside = document.activeElement && root.contains(document.activeElement);
       const codeChanged = snap.code !== activeCode;
-      if (newlyMounted || (codeChanged && !focusInside) || (forceSync && !focusInside)) {
+      if (needsMove || (codeChanged && !focusInside) || (forceSync && !focusInside)) {
         activeCode = snap.code;
         render();
       }
