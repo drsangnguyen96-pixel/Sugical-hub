@@ -8141,5 +8141,1507 @@
   })();
 </script>
 <!-- === SH-NCKH-PIPELINE END === -->
+<!-- === SH-SCARE-STUDIO START === -->
+<style>
+  #shScareRoot {
+    margin: 18px 0 10px;
+    font-family: inherit;
+    color: var(--text-primary, #0f172a);
+    box-sizing: border-box;
+  }
+  #shScareRoot * { box-sizing: border-box; }
+  .sh-sc-shell {
+    background: var(--bg-card, #ffffff);
+    border: 1px solid var(--border, #dfe5ef);
+    border-radius: 16px;
+    padding: 15px;
+    box-shadow: var(--shadow-sm, 0 2px 10px rgba(15, 23, 42, 0.05));
+  }
+  .sh-sc-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .sh-sc-head h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.35;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .sh-sc-head p {
+    margin: 3px 0 0;
+    font-size: 12.2px;
+    color: var(--text-muted, #64748b);
+    line-height: 1.45;
+  }
+  .sh-sc-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .sh-sc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid var(--border, #dfe5ef);
+    background: var(--bg-card, #ffffff);
+    color: var(--text-secondary, #334155);
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .sh-sc-btn:hover { background: var(--bg-surface, #f1f5f9); color: var(--text-primary, #0f172a); }
+  .sh-sc-btn-primary {
+    background: var(--primary, #2563eb);
+    border-color: var(--primary, #2563eb);
+    color: #ffffff;
+  }
+  .sh-sc-btn-primary:hover { filter: brightness(0.94); background: var(--primary, #2563eb); color: #fff; }
+  .sh-sc-btn-success {
+    background: var(--success-soft, #ecfdf5);
+    border-color: rgba(5, 150, 105, 0.35);
+    color: var(--success, #047857);
+  }
+  .sh-sc-btn-danger {
+    background: var(--danger-soft, #fef2f2);
+    border-color: rgba(220, 38, 38, 0.35);
+    color: var(--danger, #dc2626);
+  }
+  .sh-sc-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .sh-sc-b-blue { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+  .sh-sc-b-green { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+  .sh-sc-b-amber { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+  .sh-sc-b-red { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+  .sh-sc-b-neut { background: var(--bg-surface, #f1f5f9); color: var(--text-secondary, #334155); border-color: var(--border, #dfe5ef); }
+  html[data-theme="dark"] .sh-sc-b-blue { background: rgba(59, 130, 246, 0.18); color: #93c5fd; border-color: rgba(59, 130, 246, 0.35); }
+  html[data-theme="dark"] .sh-sc-b-green { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
+  html[data-theme="dark"] .sh-sc-b-amber { background: rgba(245, 158, 11, 0.18); color: #fde68a; border-color: rgba(245, 158, 11, 0.35); }
+  html[data-theme="dark"] .sh-sc-b-red { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+
+  .sh-sc-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: var(--bg-surface, #f8fafc);
+    border: 1px solid var(--border, #dfe5ef);
+    border-radius: 11px;
+    padding: 8px 11px;
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+  .sh-sc-bar {
+    flex: 1 1 120px;
+    min-width: 90px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--border, #e2e8f0);
+    overflow: hidden;
+  }
+  .sh-sc-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #2563eb, #059669);
+    transition: width 0.25s ease;
+  }
+  .sh-sc-pii-warn {
+    display: none;
+    align-items: flex-start;
+    gap: 8px;
+    background: #fef3c7;
+    border: 1px solid #f59e0b;
+    color: #92400e;
+    border-radius: 10px;
+    padding: 8px 11px;
+    margin-bottom: 10px;
+    font-size: 12.2px;
+    line-height: 1.45;
+  }
+  .sh-sc-pii-warn.is-show { display: flex; }
+  html[data-theme="dark"] .sh-sc-pii-warn { background: rgba(245, 158, 11, 0.16); color: #fde68a; }
+
+  .sh-sc-tabs {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border, #dfe5ef);
+    scrollbar-width: thin;
+  }
+  .sh-sc-tab {
+    flex: 0 0 auto;
+    border: 1px solid var(--border, #dfe5ef);
+    background: var(--bg-surface, #f8fafc);
+    color: var(--text-secondary, #334155);
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .sh-sc-tab.is-active {
+    background: var(--text-primary, #0f172a);
+    border-color: var(--text-primary, #0f172a);
+    color: #ffffff;
+  }
+  html[data-theme="dark"] .sh-sc-tab.is-active {
+    background: var(--primary, #2563eb);
+    border-color: var(--primary, #2563eb);
+  }
+  .sh-sc-panel {
+    background: var(--bg-surface, #f8fafc);
+    border: 1px solid var(--border, #dfe5ef);
+    border-radius: 12px;
+    padding: 13px;
+  }
+  .sh-sc-grid2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .sh-sc-grid3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .sh-sc-fg { margin-bottom: 10px; min-width: 0; }
+  .sh-sc-fg:last-child { margin-bottom: 0; }
+  .sh-sc-fg label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary, #334155);
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+  .sh-sc-hint {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted, #64748b);
+  }
+  .sh-sc-inp, .sh-sc-ta, .sh-sc-sel {
+    width: 100%;
+    border: 1px solid var(--border, #dfe5ef);
+    background: var(--bg-card, #ffffff);
+    color: var(--text-primary, #0f172a);
+    border-radius: 9px;
+    padding: 7px 10px;
+    font-family: inherit;
+    font-size: 13.2px;
+    line-height: 1.45;
+  }
+  .sh-sc-inp:focus, .sh-sc-ta:focus, .sh-sc-sel:focus {
+    outline: 2px solid rgba(37, 99, 235, 0.28);
+    border-color: var(--primary, #2563eb);
+  }
+  .sh-sc-subbox {
+    background: var(--bg-card, #ffffff);
+    border: 1px dashed var(--border, #cbd5e1);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .sh-sc-subbox h4 {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .sh-sc-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border, #dfe5ef);
+    border-radius: 10px;
+    background: var(--bg-card, #ffffff);
+    margin-bottom: 8px;
+  }
+  .sh-sc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.2px;
+    min-width: 540px;
+  }
+  .sh-sc-table th, .sh-sc-table td {
+    border-bottom: 1px solid var(--border, #dfe5ef);
+    padding: 6px 7px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .sh-sc-table th {
+    background: var(--bg-surface, #f1f5f9);
+    font-weight: 700;
+    color: var(--text-secondary, #334155);
+    white-space: nowrap;
+  }
+  .sh-sc-table tr:last-child td { border-bottom: 0; }
+  .sh-sc-table input, .sh-sc-table textarea {
+    width: 100%;
+    border: 1px solid var(--border, #dfe5ef);
+    background: var(--bg-card, #ffffff);
+    color: var(--text-primary, #0f172a);
+    border-radius: 7px;
+    padding: 5px 7px;
+    font-family: inherit;
+    font-size: 12.5px;
+  }
+  .sh-sc-fu-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .sh-sc-fu-card {
+    background: var(--bg-card, #ffffff);
+    border: 1px solid var(--border, #dfe5ef);
+    border-radius: 10px;
+    padding: 8px;
+  }
+  .sh-sc-ready-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 6px 9px;
+    border-radius: 8px;
+    background: var(--bg-card, #ffffff);
+    border: 1px solid var(--border, #dfe5ef);
+    font-size: 12.5px;
+    margin-bottom: 5px;
+  }
+  .sh-sc-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border, #dfe5ef);
+  }
+  .sh-sc-saved {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--success, #059669);
+  }
+  .sh-sc-note-tip {
+    font-size: 12px;
+    color: var(--text-secondary, #334155);
+    background: var(--primary-soft, #eff6ff);
+    border: 1px dashed rgba(37, 99, 235, 0.3);
+    border-radius: 9px;
+    padding: 7px 10px;
+    margin-bottom: 10px;
+    line-height: 1.45;
+  }
+  body.sh-focus-wiki #shScareRoot { display: none !important; }
+  @media (max-width: 960px) {
+    .sh-sc-grid2, .sh-sc-grid3, .sh-sc-fu-row { grid-template-columns: 1fr; }
+    .sh-sc-inp, .sh-sc-ta, .sh-sc-sel { font-size: 16px; }
+  }
+</style>
+
+<script>
+  (function () {
+    const STORE_KEY = 'sh_scare_studio_v1';
+    const PREF_KEY = 'sh_scare_studio_pref_v1';
+    const NCKH_STORE_KEY = 'sh_nckh_pipeline_v1';
+    const AUTHOR_LINE = 'BS Nguyễn Văn Sang — Phòng ĐT-NCKH-CĐT, Khoa Ngoại LN-MM, BVĐK Thống Nhất TP Đồng Nai';
+
+    const SPEC_LABELS = {
+      vasc: '🩸 Mạch máu',
+      card: '❤️ Tim mạch',
+      thor: '🫁 Lồng ngực'
+    };
+
+    const SPEC_FIELDS = {
+      vasc: [
+        { k: 'v_class', label: 'Phân loại / Cơ chế tổn thương', ph: 'VD: Stanford A/B, Rutherford IIb, chấn thương xuyên thấu độ...' },
+        { k: 'v_ischemia', label: 'Thời gian thiếu máu chi (từ chấn thương → tái thông)', ph: 'VD: ~4 giờ 30 phút' },
+        { k: 'v_pre_perf', label: 'Mạch / ABI / Doppler trước mổ', ph: 'VD: Mất mạch khoeo–mu chân, Doppler đơn pha/mất tín hiệu' },
+        { k: 'v_graft', label: 'Mạch ghép / Stent-graft (loại, đường kính, chiều dài)', ph: 'VD: Tĩnh mạch hiển lớn đối bên đảo chiều, dài 4 cm, đk ~5 mm' },
+        { k: 'v_anticoag', label: 'Kháng đông trong & sau mổ', ph: 'VD: Heparin 5000 UI IV, sau mổ Aspirin 81 mg ± LMWH...' },
+        { k: 'v_fascio', label: 'Mở cân giải áp (Fasciotomy) / Khôi phục TM kèm theo', ph: 'VD: Đã nối/ghép TM đùi nông; theo dõi sát hội chứng khoang...' },
+        { k: 'v_post_perf', label: 'Tưới máu / Bảo tồn chi / Doppler kiểm tra sau mổ', ph: 'VD: Mạch mu chân bắt rõ 2+, ABI 0.95, ghép thông tốt' }
+      ],
+      card: [
+        { k: 'c_score', label: 'Điểm nguy cơ (EuroSCORE II / STS)', ph: 'VD: EuroSCORE II 4.2%' },
+        { k: 'c_approach', label: 'Đường tiếp cận phẫu thuật', ph: 'VD: Cắt dọc xương ức / Mini-sternotomy / MICS nội soi' },
+        { k: 'c_cpb', label: 'Thời gian CPB (phút)', ph: 'VD: 92 phút' },
+        { k: 'c_acc', label: 'Thời gian kẹp ĐMC — ACC (phút)', ph: 'VD: 61 phút' },
+        { k: 'c_lvef', label: 'LVEF trước mổ → sau mổ', ph: 'VD: 42% → 54%' },
+        { k: 'c_protect', label: 'Bảo vệ cơ tim & thông số van/cầu nối', ph: 'VD: Custodiol, van sinh học số 29 / cầu nối LIMA-LAD...' },
+        { k: 'c_anticoag', label: 'Chiến lược kháng đông sau mổ', ph: 'VD: Warfarin mục tiêu INR 2.0–3.0...' }
+      ],
+      thor: [
+        { k: 't_stage', label: 'Phân độ (TNM) / Kích thước tổn thương', ph: 'VD: cT2aN0M0, u 3.4 cm thùy trên phải' },
+        { k: 't_pft', label: 'Chức năng hô hấp (FEV1 / DLCO)', ph: 'VD: FEV1 78%, DLCO 72%' },
+        { k: 't_approach', label: 'Đường mổ & Phạm vi cắt', ph: 'VD: VATS 3 lỗ, cắt thùy trên phải + nạo hạch trung thất' },
+        { k: 't_drain', label: 'Thời gian lưu ống dẫn lưu / Rò khí', ph: 'VD: Rút DL ngày 3, không rò khí kéo dài' },
+        { k: 't_path', label: 'Giải phẫu bệnh cuối / Hóa mô miễn dịch', ph: 'VD: Adenocarcinoma, diện cắt âm tính R0' },
+        { k: 't_adjuvant', label: 'Điều trị bổ trợ sau mổ', ph: 'VD: Hội chẩn đa chuyên khoa (MDT)...' }
+      ]
+    };
+
+    const TABS = [
+      { id: 'meta', label: '🎯 Khung & Abstract' },
+      { id: 'case', label: '🧑‍⚕️ Ca bệnh & CĐ' },
+      { id: 'time', label: '📅 Timeline & Hậu phẫu' },
+      { id: 'surg', label: '🔪 Phẫu thuật' },
+      { id: 'disc', label: '💬 Bàn luận & TL' },
+      { id: 'fig', label: '🖼️ Hình & Kiểm tra' }
+    ];
+
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function safeUrl(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      try {
+        const u = new URL(s);
+        return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '';
+      } catch (_) { return ''; }
+    }
+
+    function toast(msg) {
+      if (typeof showToast === 'function') { showToast(msg); return; }
+      let el = document.getElementById('shScareToast');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'shScareToast';
+        el.style.cssText = 'position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:8px 14px;border-radius:999px;font-size:12.5px;font-weight:600;z-index:220;box-shadow:0 8px 24px rgba(15,23,42,0.28);transition:opacity 0.2s;';
+        document.body.appendChild(el);
+      }
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.opacity = '0'; }, 2600);
+    }
+
+    function readStore() {
+      try {
+        const obj = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+        return obj && typeof obj === 'object' ? obj : {};
+      } catch (_) { return {}; }
+    }
+
+    function writeStore(obj) {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(obj));
+      } catch (_) {
+        toast('⚠️ Bộ nhớ trình duyệt đầy — hãy xuất sao lưu JSON.');
+      }
+    }
+
+    function readPref() {
+      try {
+        const p = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
+        return { collapsed: !!p.collapsed, tab: p.tab || 'meta' };
+      } catch (_) { return { collapsed: false, tab: 'meta' }; }
+    }
+
+    function writePref() {
+      try { localStorage.setItem(PREF_KEY, JSON.stringify(pref)); } catch (_) {}
+    }
+
+    function emptyDraft(code, spec) {
+      return {
+        caseCode: code || '',
+        spec: spec || 'vasc',
+        title: '',
+        keywords: 'case report',
+        highlights: '',
+        absIntro: '',
+        absCase: '',
+        absDisc: '',
+        absConc: '',
+        aiUsed: 'no',
+        aiPurpose: '',
+        aiTool: '',
+        aiInputs: '',
+        aiOversight: '',
+        aiEthics: '',
+        demographics: '',
+        presentation: '',
+        pmhSurg: '',
+        medsAllergy: '',
+        familySocial: '',
+        clinicalFindings: '',
+        diagnostics: '',
+        diffDiag: '',
+        challengesProg: '',
+        consentStatus: 'none',
+        consentNote: '',
+        patientPerspective: '',
+        clavien: 'none',
+        adherence: '',
+        complications: '',
+        timeline: [
+          { when: 'Ngày 0 (Nhập viện)', event: '', result: '' },
+          { when: 'Ngày 0 (Trong mổ)', event: '', result: '' }
+        ],
+        followUp: {
+          m1: { done: false, note: '' },
+          m3: { done: false, note: '' },
+          m6: { done: false, note: '' },
+          y1: { done: false, note: '' }
+        },
+        preopOpt: '',
+        technique: '',
+        operatorInfo: '',
+        deviations: '',
+        specData: {},
+        discussion: '',
+        takeaways: '',
+        litCompare: [],
+        references: '',
+        figures: [
+          { label: 'Figure 1A', legend: '', redacted: false, dpiOk: false }
+        ],
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    function detectSpec(text) {
+      const s = String(text || '').toLowerCase();
+      if (/mạch\s*máu|vascular|vas-/.test(s)) return 'vasc';
+      if (/tim|cardiac|car-/.test(s)) return 'card';
+      if (/lồng\s*ngực|thorac|tho-/.test(s)) return 'thor';
+      return 'vasc';
+    }
+
+    function detectPIIWarnings(draft) {
+      const blobs = [
+        draft.title, draft.absCase, draft.demographics, draft.presentation,
+        draft.pmhSurg, draft.clinicalFindings, draft.diagnostics,
+        draft.technique, draft.discussion, draft.patientPerspective,
+        draft.consentNote, draft.adherence, draft.complications,
+        ...(draft.timeline || []).map(r => `${r.when} ${r.event} ${r.result}`),
+        ...(draft.figures || []).map(f => f.legend)
+      ].join('\n');
+
+      const hits = [];
+      if (/(?:\+84|0)(?:3|5|7|8|9)[\s.\-]?\d{3}[\s.\-]?\d{3}[\s.\-]?\d{2}\b/.test(blobs)) {
+        hits.push('Số điện thoại');
+      }
+      if (/\b\d{12}\b/.test(blobs) || /\b\d{9}\b/.test(blobs)) {
+        hits.push('Chuỗi 9/12 số nghi CCCD/CMND');
+      }
+      if (/(?:họ\s*(?:và\s*)?tên|tên\s*bn|mã\s*số\s*bn|msbn|mã\s*hồ\s*sơ|số\s*nhập\s*viện|cccd|cmnd|ngày\s*sinh|sinh\s*ngày|địa\s*chỉ|sđt|điện\s*thoại)\s*[:\-]/i.test(blobs)) {
+        hits.push('Nhãn định danh (Họ tên / MSBN / Ngày sinh / Địa chỉ...)');
+      }
+      if (/(?:sn|sinh)\s*[:\-]?\s*\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/i.test(blobs)) {
+        hits.push('Ngày tháng năm sinh cụ thể');
+      }
+      return hits;
+    }
+
+    function readinessItems(draft, snap) {
+      const code = (snap && snap.code) || draft.caseCode || '';
+      const hasTitleCR = /case\s*report|báo\s*cáo\s*ca/i.test(draft.title || '');
+      const kwCount = String(draft.keywords || '').split(/[,;]/).map(s => s.trim()).filter(Boolean).length;
+      const hasAbs = Boolean(draft.absIntro.trim() && draft.absCase.trim() && draft.absDisc.trim() && draft.absConc.trim());
+      const hasAi = draft.aiUsed === 'no' || (draft.aiUsed === 'yes' && draft.aiPurpose.trim() && draft.aiTool.trim() && draft.aiOversight.trim());
+      const validTimeline = (draft.timeline || []).filter(r => r.when.trim() && r.event.trim()).length;
+      const hasConsent = draft.consentStatus === 'signed';
+      const hasTech = draft.technique.trim().length >= 30;
+      const hasDisc = draft.discussion.trim().length >= 40;
+      const takeawayLines = String(draft.takeaways || '').split('\n').map(s => s.trim()).filter(Boolean).length;
+      const hasFigReady = (draft.figures || []).some(f => f.legend.trim() && f.redacted);
+      const pii = detectPIIWarnings(draft);
+
+      return [
+        { ok: pii.length === 0, req: true, text: pii.length === 0 ? 'Không phát hiện thông tin định danh (PII)' : `Cảnh báo PII: ${pii.join(', ')}` },
+        { ok: Boolean(code), req: true, text: code ? `Có mã ca ẩn danh: ${code}` : 'Chưa có mã ca ẩn danh (case_code)' },
+        { ok: hasConsent, req: true, text: hasConsent ? 'Đã ký đồng thuận bệnh nhân (lưu bản giấy tại khoa)' : 'Chưa đánh dấu “Đã ký đồng thuận BN” (BẮT BUỘC khi nộp báo)' },
+        { ok: hasTitleCR && kwCount >= 3, req: false, text: 'Tiêu đề có “case report / báo cáo ca” & đủ 3–6 từ khóa' },
+        { ok: hasAbs, req: false, text: 'Đã viết đủ Tóm tắt có cấu trúc 4 phần' },
+        { ok: hasAi, req: true, text: 'Đã hoàn thành Công bố sử dụng AI (SCARE 2025 mục 5)' },
+        { ok: validTimeline >= 2, req: false, text: `Bảng Timeline có ít nhất 2 mốc (${validTimeline} mốc hiện tại)` },
+        { ok: hasTech, req: false, text: 'Đã mô tả chi tiết kỹ thuật phẫu thuật (≥ 30 ký tự)' },
+        { ok: hasDisc && takeawayLines >= 3, req: false, text: `Đã viết Bàn luận & ≥ 3 bài học lâm sàng (${takeawayLines} ý)` },
+        { ok: hasFigReady, req: false, text: 'Có ít nhất 1 hình đã che thông tin & viết chú thích' }
+      ];
+    }
+
+    function readinessPct(draft, snap) {
+      const list = readinessItems(draft, snap);
+      const done = list.filter(x => x.ok).length;
+      return { done, total: list.length, pct: Math.round((done / list.length) * 100), list };
+    }
+
+    // ---- DÒ FORM HIỆN CÓ CỦA MỤC CASE REPORT & LOGBOOK ----
+    function isVisible(el) {
+      if (!el || el.nodeType !== 1) return false;
+      const cs = getComputedStyle(el);
+      return cs.display !== 'none' && cs.visibility !== 'hidden' && el.offsetParent !== null;
+    }
+
+    function findControlByLabelRegex(container, re) {
+      const labels = Array.from(container.querySelectorAll('label'));
+      for (const lbl of labels) {
+        if (lbl.closest('#shScareRoot')) continue;
+        if (!re.test(lbl.textContent || '')) continue;
+        if (lbl.htmlFor) {
+          const byFor = document.getElementById(lbl.htmlFor);
+          if (byFor && !byFor.closest('#shScareRoot')) return byFor;
+        }
+        const sib = lbl.nextElementSibling;
+        if (sib && sib.matches('input, select, textarea')) return sib;
+        const inner = lbl.parentElement && lbl.parentElement.querySelector('input, select, textarea');
+        if (inner && !inner.closest('#shScareRoot')) return inner;
+      }
+      return null;
+    }
+
+    function findCaseHost() {
+      const activeNavs = Array.from(document.querySelectorAll('aside .active, nav .active, [data-view].active, [aria-current="page"]'));
+      const onCase = activeNavs.some(el => /case|logbook/i.test((el.textContent || '') + ' ' + (el.getAttribute('data-view') || '')));
+      const onOther = activeNavs.some(el => /tổng quan|chuyên đề|nckh|đọc báo|cá nhân|dashboard|wiki|research|journal|profile/i.test((el.textContent || '') + ' ' + (el.getAttribute('data-view') || '')));
+      if (onOther && !onCase) return null;
+
+      const main = document.querySelector('main') || document.body;
+      const codeInput = findControlByLabelRegex(main, /mã ca ẩn danh|case_code/i);
+      if (!codeInput || !isVisible(codeInput)) return null;
+
+      // Tìm ô Tóm tắt để gắn ngay dưới thẻ form
+      const summaryTa = findControlByLabelRegex(main, /tóm tắt lâm sàng/i);
+      let anchorCard = summaryTa ? summaryTa.closest('.card, .panel, form, section, [class*="card"]') : codeInput.closest('.card, .panel, form, section, [class*="card"]');
+      if (!anchorCard || anchorCard === main || anchorCard.contains(document.querySelector('aside'))) {
+        anchorCard = summaryTa ? summaryTa.parentElement : codeInput.parentElement;
+      }
+      return { main, codeInput, summaryTa, anchorCard };
+    }
+
+    function readHostSnapshot(host) {
+      if (!host) return { code: '', spec: 'vasc', date: '', diag: '', proc: '', role: '', outcome: '', summary: '' };
+      const specSel = findControlByLabelRegex(host.main, /chuyên ngành/i);
+      const dateInp = findControlByLabelRegex(host.main, /ngày mổ/i);
+      const diagInp = findControlByLabelRegex(host.main, /chẩn đoán chính/i);
+      const procInp = findControlByLabelRegex(host.main, /phương pháp phẫu thuật/i);
+      const roleSel = findControlByLabelRegex(host.main, /vai trò/i);
+      const outInp = findControlByLabelRegex(host.main, /kết cục|hậu phẫu/i);
+
+      const specText = specSel && specSel.selectedOptions && specSel.selectedOptions[0]
+        ? specSel.selectedOptions[0].textContent
+        : (specSel ? specSel.value : '');
+      const roleText = roleSel && roleSel.selectedOptions && roleSel.selectedOptions[0]
+        ? roleSel.selectedOptions[0].textContent
+        : (roleSel ? roleSel.value : '');
+
+      const code = (host.codeInput.value || '').trim();
+      return {
+        code,
+        spec: detectSpec(specText + ' ' + code),
+        specText: (specText || '').trim(),
+        date: (dateInp && dateInp.value) || '',
+        diag: (diagInp && diagInp.value) || '',
+        proc: (procInp && procInp.value) || '',
+        role: (roleText || '').trim(),
+        outcome: (outInp && outInp.value) || '',
+        summary: (host.summaryTa && host.summaryTa.value) || ''
+      };
+    }
+
+    let store = readStore();
+    let pref = readPref();
+    let activeCode = '';
+    let currentSnap = null;
+    let saveTimer = null;
+    let mountTimer = null;
+
+    function getActiveKey() {
+      return activeCode || '__NO_CODE__';
+    }
+
+    function getDraft(createIfMissing) {
+      const key = getActiveKey();
+      if (!store[key] && createIfMissing) {
+        store[key] = emptyDraft(activeCode, (currentSnap && currentSnap.spec) || 'vasc');
+        if (currentSnap) {
+          if (currentSnap.diag && !store[key].title) {
+            store[key].title = `${currentSnap.diag}${currentSnap.proc ? ' được xử trí bằng ' + currentSnap.proc : ''}: báo cáo ca lâm sàng`;
+          }
+          if (currentSnap.summary && !store[key].presentation) {
+            store[key].presentation = currentSnap.summary;
+          }
+        }
+      }
+      if (!store[key]) return emptyDraft(activeCode, (currentSnap && currentSnap.spec) || 'vasc');
+      return store[key];
+    }
+
+    function persistDraft(draft) {
+      const key = getActiveKey();
+      draft.caseCode = activeCode;
+      draft.updatedAt = new Date().toISOString();
+      store[key] = draft;
+      writeStore(store);
+      const savedEl = document.getElementById('shScareSaved');
+      if (savedEl) {
+        savedEl.textContent = 'Đã lưu ✓';
+        clearTimeout(savedEl._t);
+        savedEl._t = setTimeout(() => { if (savedEl.isConnected) savedEl.textContent = ''; }, 1500);
+      }
+      updateTopStatus(draft);
+    }
+
+    function schedulePersist(draft) {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => persistDraft(draft), 260);
+    }
+
+    function updateTopStatus(draft) {
+      const r = readinessPct(draft, currentSnap);
+      const fill = document.getElementById('shScareBarFill');
+      const pct = document.getElementById('shScarePct');
+      const consentBadge = document.getElementById('shScareConsentBadge');
+      const piiBox = document.getElementById('shScarePiiWarn');
+      if (fill) fill.style.width = `${r.pct}%`;
+      if (pct) pct.textContent = `${r.done}/${r.total} (${r.pct}%)`;
+      if (consentBadge) {
+        const map = {
+          none: ['sh-sc-b-red', 'Chưa xin đồng thuận'],
+          pending: ['sh-sc-b-amber', 'Đang chờ ký đồng thuận'],
+          signed: ['sh-sc-b-green', '✓ Đã ký đồng thuận (tại khoa)']
+        };
+        const st = map[draft.consentStatus] || map.none;
+        consentBadge.className = `sh-sc-badge ${st[0]}`;
+        consentBadge.textContent = st[1];
+      }
+      if (piiBox) {
+        const hits = detectPIIWarnings(draft);
+        piiBox.classList.toggle('is-show', hits.length > 0);
+        if (hits.length > 0) {
+          piiBox.innerHTML = `<div><strong>⚠️ Cảnh báo bảo mật bệnh nhân:</strong> Phát hiện nội dung có dấu hiệu thông tin định danh — <strong>${esc(hits.join(' • '))}</strong>. Hãy ẩn danh hóa trước khi xuất file hoặc đồng bộ!</div>`;
+        }
+      }
+    }
+
+    // ---- XUẤT BẢN THẢO WORD CHUẨN SCARE 2025 (VI / EN) ----
+    function buildSpecRowsHtml(draft, en) {
+      const fields = SPEC_FIELDS[draft.spec] || SPEC_FIELDS.vasc;
+      const filled = fields.filter(f => (draft.specData && String(draft.specData[f.k] || '').trim()));
+      if (!filled.length) return '';
+      const rows = filled.map(f => `<tr><th style="width:36%;">${esc(f.label)}</th><td>${esc(draft.specData[f.k])}</td></tr>`).join('');
+      return `<h3>${en ? 'Specialty-Specific Surgical Parameters' : 'Thông số phẫu thuật chuyên khoa'} (${esc(SPEC_LABELS[draft.spec] || '')})</h3><table>${rows}</table>`;
+    }
+
+    function exportWord(draft, exportLang) {
+      const en = exportLang === 'en';
+      const snap = currentSnap || {};
+      const pii = detectPIIWarnings(draft);
+      if (draft.consentStatus !== 'signed') {
+        toast('⚠️ Nhắc nhở: Chưa đánh dấu “Đã ký đồng thuận BN” (vẫn xuất bản nháp để soát).');
+      } else if (pii.length > 0) {
+        toast(`⚠️ Cảnh báo PII trong bản nháp: ${pii.join(', ')}!`);
+      }
+
+      const fmtText = t => esc(String(t || '').trim() || (en ? '[To be completed]' : '[Cần bổ sung]')).replace(/\n/g, '<br>');
+      const tlRows = (draft.timeline || []).filter(r => r.when.trim() || r.event.trim() || r.result.trim())
+        .map(r => `<tr><td>${esc(r.when)}</td><td>${esc(r.event)}</td><td>${esc(r.result)}</td></tr>`).join('');
+      const litRows = (draft.litCompare || []).filter(r => r.author.trim() || r.tech.trim())
+        .map(r => `<tr><td>${esc(r.author)}</td><td>${esc(r.lesion)}</td><td>${esc(r.tech)}</td><td>${esc(r.outcome)}</td><td>${esc(r.diff)}</td></tr>`).join('');
+      const figHtml = (draft.figures || []).filter(f => f.label.trim() || f.legend.trim())
+        .map(f => `<p><strong>${esc(f.label)}:</strong> ${esc(f.legend || '')} ${f.redacted ? '<em>(Đã che định danh)</em>' : '<strong>[CHƯA XÁC NHẬN CHE ĐỊNH DANH]</strong>'}</p>`).join('');
+      const fuRows = [
+        ['1 tháng', draft.followUp.m1], ['3 tháng', draft.followUp.m3],
+        ['6 tháng', draft.followUp.m6], ['1 năm', draft.followUp.y1]
+      ].map(([lbl, v]) => `<tr><td>${lbl}</td><td>${v && v.done ? '☑' : '☐'}</td><td>${esc((v && v.note) || '')}</td></tr>`).join('');
+
+      const aiBlock = draft.aiUsed === 'yes'
+        ? `<p><strong>${en ? 'Purpose & Scope:' : 'Mục đích & phạm vi:'}</strong> ${fmtText(draft.aiPurpose)}<br>
+           <strong>${en ? 'Tools / Configuration:' : 'Công cụ / phiên bản:'}</strong> ${fmtText(draft.aiTool)}<br>
+           <strong>${en ? 'Data Inputs & Safeguards:' : 'Dữ liệu đầu vào & ẩn danh:'}</strong> ${fmtText(draft.aiInputs)}<br>
+           <strong>${en ? 'Human Oversight:' : 'Kiểm duyệt của tác giả:'}</strong> ${fmtText(draft.aiOversight)}<br>
+           <strong>${en ? 'Ethics / Bias / COI:' : 'Đạo đức / thiên lệch / XĐL:'}</strong> ${fmtText(draft.aiEthics)}</p>`
+        : `<p>${en ? 'No artificial intelligence tools were used in patient care data analysis or manuscript preparation.' : 'Không sử dụng trí tuệ nhân tạo (AI) trong xử lý dữ liệu ca bệnh và soạn thảo bản thảo.'}</p>`;
+
+      const readyRows = readinessItems(draft, snap).map(it =>
+        `<tr><td style="width:36pt;text-align:center;">${it.ok ? '☑' : '☐'}</td><td>${esc(it.text)}</td></tr>`
+      ).join('');
+
+      const titleDisplay = draft.title.trim() || `${snap.diag || (en ? 'Untitled Surgical Case' : 'Báo cáo ca lâm sàng')}`;
+      const highlightsList = String(draft.highlights || '').split('\n').map(s => s.trim()).filter(Boolean)
+        .map(s => `<li>${esc(s.replace(/^[-•*]\s*/, ''))}</li>`).join('');
+      const takeawayList = String(draft.takeaways || '').split('\n').map(s => s.trim()).filter(Boolean)
+        .map(s => `<li>${esc(s.replace(/^[-•*]\s*/, ''))}</li>`).join('');
+
+      const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="utf-8"><title>${esc(titleDisplay)}</title>
+        <style>
+          body { font-family: "Times New Roman", Arial, sans-serif; font-size: 12pt; line-height: 1.5; color: #0f172a; }
+          h1 { font-size: 16pt; margin: 0 0 6pt; color: #0f172a; }
+          h2 { font-size: 13pt; margin: 14pt 0 4pt; color: #1e3a8a; border-bottom: 1pt solid #cbd5e1; padding-bottom: 2pt; }
+          h3 { font-size: 11.5pt; margin: 10pt 0 4pt; color: #334155; }
+          p { margin: 4pt 0; text-align: justify; }
+          table { width: 100%; border-collapse: collapse; margin: 6pt 0; font-size: 10.5pt; }
+          th, td { border: 1px solid #94a3b8; padding: 5pt 7pt; text-align: left; vertical-align: top; }
+          th { background: #f1f5f9; font-weight: bold; }
+          .meta { background: #f8fafc; border: 1px solid #cbd5e1; padding: 7pt 10pt; margin-bottom: 10pt; font-size: 10.5pt; }
+          .foot { margin-top: 20pt; padding-top: 8pt; border-top: 1px solid #cbd5e1; font-size: 9.5pt; color: #475569; text-align: center; }
+        </style></head><body>
+          <h1>${esc(titleDisplay)}</h1>
+          <div class="meta">
+            <div><strong>Case Code:</strong> ${esc(activeCode || '—')} &nbsp;|&nbsp; <strong>${en ? 'Specialty' : 'Chuyên ngành'}:</strong> ${esc(SPEC_LABELS[draft.spec] || snap.specText || '')} &nbsp;|&nbsp; <strong>${en ? 'Role' : 'Vai trò'}:</strong> ${esc(snap.role || '—')} &nbsp;|&nbsp; <strong>${en ? 'Surgery Date' : 'Ngày mổ'}:</strong> ${esc(snap.date || '—')}</div>
+            <div><strong>${en ? 'Guideline' : 'Khung chuẩn'}:</strong> SCARE 2025 &nbsp;|&nbsp; <strong>Clavien-Dindo:</strong> ${esc(draft.clavien === 'none' ? (en ? 'None' : 'Không biến chứng') : draft.clavien)} &nbsp;|&nbsp; <strong>${en ? 'Consent' : 'Đồng thuận BN'}:</strong> ${esc(draft.consentStatus === 'signed' ? (en ? 'Written informed consent obtained (kept offline)' : 'Đã ký văn bản (lưu hồ sơ khoa)') : (en ? 'Pending / Not obtained' : 'Chưa hoàn tất'))}</div>
+          </div>
+
+          ${highlightsList ? `<h2>${en ? 'Highlights' : 'Điểm nổi bật (Highlights)'}</h2><ul>${highlightsList}</ul>` : ''}
+
+          <h2>${en ? 'Abstract' : 'Tóm tắt (Structured Abstract)'}</h2>
+          <p><strong>${en ? 'Introduction and Importance:' : 'Đặt vấn đề & tầm quan trọng:'}</strong> ${fmtText(draft.absIntro)}</p>
+          <p><strong>${en ? 'Presentation of Case:' : 'Trình bày ca bệnh:'}</strong> ${fmtText(draft.absCase)}</p>
+          <p><strong>${en ? 'Clinical Discussion:' : 'Bàn luận lâm sàng:'}</strong> ${fmtText(draft.absDisc)}</p>
+          <p><strong>${en ? 'Conclusion:' : 'Kết luận:'}</strong> ${fmtText(draft.absConc)}</p>
+          <p><strong>${en ? 'Keywords:' : 'Từ khóa:'}</strong> ${esc(draft.keywords || 'case report')}</p>
+
+          <h2>${en ? '1. Introduction' : '1. Đặt vấn đề'}</h2>
+          <p>${fmtText(draft.absIntro)}</p>
+
+          <h2>${en ? '2. Presentation of Case' : '2. Trình bày ca bệnh'}</h2>
+          <p><strong>${en ? 'Patient Information (De-identified):' : 'Thông tin người bệnh (đã ẩn danh):'}</strong> ${fmtText(draft.demographics)} ${draft.presentation ? '<br>' + fmtText(draft.presentation) : ''}</p>
+          <p><strong>${en ? 'Past Medical & Surgical History:' : 'Tiền căn nội – ngoại khoa:'}</strong> ${fmtText(draft.pmhSurg)}</p>
+          <p><strong>${en ? 'Medications & Allergies:' : 'Thuốc đang dùng & dị ứng:'}</strong> ${fmtText(draft.medsAllergy)}</p>
+          ${draft.familySocial.trim() ? `<p><strong>${en ? 'Family & Social History:' : 'Tiền căn gia đình & xã hội:'}</strong> ${fmtText(draft.familySocial)}</p>` : ''}
+          <p><strong>${en ? 'Clinical Findings:' : 'Khám lâm sàng:'}</strong> ${fmtText(draft.clinicalFindings)}</p>
+          <p><strong>${en ? 'Diagnostic Assessment:' : 'Cận lâm sàng & Hình ảnh học:'}</strong> ${fmtText(draft.diagnostics)}</p>
+          <p><strong>${en ? 'Differential Diagnosis:' : 'Chẩn đoán phân biệt:'}</strong> ${fmtText(draft.diffDiag)}</p>
+          ${draft.challengesProg.trim() ? `<p><strong>${en ? 'Diagnostic Challenges & Prognostic Characteristics:' : 'Khó khăn chẩn đoán & đặc điểm tiên lượng:'}</strong> ${fmtText(draft.challengesProg)}</p>` : ''}
+
+          <h2>${en ? '3. Timeline' : '3. Trình tự thời gian (Timeline)'}</h2>
+          ${tlRows ? `<table><thead><tr><th style="width:24%;">${en ? 'Date / Day' : 'Mốc thời gian'}</th><th style="width:38%;">${en ? 'Clinical Event / Intervention' : 'Sự kiện / Can thiệp'}</th><th>${en ? 'Key Finding / Outcome' : 'Kết quả chính'}</th></tr></thead><tbody>${tlRows}</tbody></table>` : `<p>${en ? '[Add timeline milestones]' : '[Chưa thêm mốc thời gian]'}</p>`}
+
+          <h2>${en ? '4. Therapeutic Intervention' : '4. Can thiệp phẫu thuật'}</h2>
+          ${draft.preopOpt.trim() ? `<p><strong>${en ? 'Preoperative Optimisation:' : 'Chuẩn bị / tối ưu trước mổ:'}</strong> ${fmtText(draft.preopOpt)}</p>` : ''}
+          <p><strong>${en ? 'Procedure:' : 'Phương pháp:'}</strong> ${esc(snap.proc || '—')}<br>${fmtText(draft.technique)}</p>
+          ${buildSpecRowsHtml(draft, en)}
+          <p><strong>${en ? 'Operator & Setting:' : 'Phẫu thuật viên & cơ sở:'}</strong> ${fmtText(draft.operatorInfo)}</p>
+          ${draft.deviations.trim() ? `<p><strong>${en ? 'Changes from Initial Plan:' : 'Thay đổi so với kế hoạch ban đầu:'}</strong> ${fmtText(draft.deviations)}</p>` : ''}
+
+          <h2>${en ? '5. Follow-up and Outcomes' : '5. Hậu phẫu & Theo dõi'}</h2>
+          <p><strong>${en ? 'Postoperative Course / Outcome:' : 'Diễn tiến / kết cục:'}</strong> ${esc(snap.outcome || '')} ${draft.complications ? '<br>' + fmtText(draft.complications) : ''}</p>
+          <p><strong>${en ? 'Clavien-Dindo Classification:' : 'Phân độ biến chứng Clavien-Dindo:'}</strong> ${esc(draft.clavien === 'none' ? (en ? 'No complication' : 'Không biến chứng') : draft.clavien)}</p>
+          ${draft.adherence.trim() ? `<p><strong>${en ? 'Intervention Adherence & Tolerability:' : 'Tuân thủ điều trị & dung nạp:'}</strong> ${fmtText(draft.adherence)}</p>` : ''}
+          <table><thead><tr><th style="width:20%;">${en ? 'Milestone' : 'Mốc tái khám'}</th><th style="width:12%;">${en ? 'Done' : 'Đã khám'}</th><th>${en ? 'Findings / Imaging' : 'Kết quả lâm sàng / cận lâm sàng'}</th></tr></thead><tbody>${fuRows}</tbody></table>
+
+          <h2>${en ? '6. Discussion' : '6. Bàn luận'}</h2>
+          <p>${fmtText(draft.discussion)}</p>
+          ${litRows ? `<h3>${en ? 'Summary of Similar Cases in Literature' : 'Bảng đối chiếu các ca tương tự trong y văn'}</h3><table><thead><tr><th>${en ? 'Author/Year' : 'Tác giả/Năm'}</th><th>${en ? 'Lesion' : 'Tổn thương'}</th><th>${en ? 'Technique' : 'Kỹ thuật'}</th><th>${en ? 'Outcome' : 'Kết cục'}</th><th>${en ? 'Key Difference' : 'Điểm khác biệt'}</th></tr></thead><tbody>${litRows}</tbody></table>` : ''}
+          <h3>${en ? 'Take-away Lessons' : 'Bài học kinh nghiệm chính'}</h3>
+          ${takeawayList ? `<ul>${takeawayList}</ul>` : `<p>${en ? '[Add at least 3 lessons]' : '[Thêm tối thiểu 3 bài học thực hành]'}</p>`}
+
+          <h2>${en ? '7. Patient Perspective & Informed Consent' : '7. Quan điểm người bệnh & Đồng thuận'}</h2>
+          <p><strong>${en ? 'Patient Perspective:' : 'Quan điểm người bệnh:'}</strong> ${fmtText(draft.patientPerspective)}</p>
+          <p><strong>${en ? 'Informed Consent Statement:' : 'Cam kết đồng thuận:'}</strong> ${draft.consentStatus === 'signed' ? (en ? 'Written informed consent was obtained from the patient (or legal guardian) for publication of this case report and accompanying de-identified images. A copy is stored offline at the department.' : 'Người bệnh/người đại diện hợp pháp đã ký văn bản đồng thuận cho việc công bố ca bệnh và hình ảnh đã ẩn danh. Bản gốc lưu trữ nội bộ tại khoa.') : (en ? '[PENDING: Obtain written informed consent before submission!]' : '[CẦN BỔ SUNG: Hoàn tất giấy đồng thuận trước khi nộp bài!]')} ${draft.consentNote ? esc(' (' + draft.consentNote + ')') : ''}</p>
+
+          <h2>${en ? '8. Artificial Intelligence (AI) Declaration (SCARE 2025)' : '8. Công bố sử dụng AI (SCARE 2025)'}</h2>
+          ${aiBlock}
+
+          <h2>${en ? '9. Figure Legends' : '9. Chú thích hình ảnh'}</h2>
+          ${figHtml || `<p>${en ? '[No figures registered]' : '[Chưa khai báo hình ảnh]'}</p>`}
+
+          <h2>${en ? '10. References (Vancouver)' : '10. Tài liệu tham khảo (Vancouver)'}</h2>
+          <p>${fmtText(draft.references)}</p>
+
+          <p style="font-size:9.5pt;color:#475569;margin-top:12pt;"><em>${en ? 'This case report has been prepared in line with the SCARE 2025 guideline (Kerwan et al., Premier J Sci. 2025;10:100079).' : 'Bản thảo được chuẩn bị theo hướng dẫn SCARE 2025 (Kerwan và cs., Premier J Sci. 2025;10:100079).'}</em></p>
+
+          <h2>${en ? 'Internal Readiness Check' : 'Bảng kiểm sẵn sàng nội bộ (tự xóa khi nộp)'}</h2>
+          <table><tbody>${readyRows}</tbody></table>
+
+          <div class="foot">Xuất từ <strong>Surgical Hub — SCARE 2025 Studio</strong> • ${esc(AUTHOR_LINE)}</div>
+        </body></html>`;
+
+      const blob = new Blob(['\ufeff' + html], { type: 'application/msword;charset=utf-8' });
+      const a = document.createElement('a');
+      const safeCode = (activeCode || 'case-report').replace(/[^a-z0-9\-_]+/gi, '-');
+      a.href = URL.createObjectURL(blob);
+      a.download = `SCARE2025-${safeCode}-${exportLang}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+      toast(`📄 Đã xuất bản thảo SCARE 2025 (${en ? 'English' : 'Tiếng Việt'})!`);
+    }
+
+    // ---- ĐẨY SANG DÂY CHUYỀN NCKH 8 BƯỚC (SH-NCKH-PIPELINE) ----
+    function pushToNckh(draft) {
+      const snap = currentSnap || {};
+      let list = [];
+      try {
+        const raw = localStorage.getItem(NCKH_STORE_KEY);
+        list = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(list)) list = [];
+      } catch (_) { list = []; }
+
+      const code = activeCode || 'CASE';
+      const title = `[${code}] ${draft.title.trim() || snap.diag || 'Báo cáo ca lâm sàng'}`;
+      const existing = list.find(p => String(p.title || '').includes(`[${code}]`));
+
+      const consentDone = draft.consentStatus === 'signed';
+      const tlDone = (draft.timeline || []).filter(r => r.when.trim() && r.event.trim()).length >= 2;
+      const figDone = (draft.figures || []).some(f => f.redacted);
+      const piiClean = detectPIIWarnings(draft).length === 0;
+      const discDone = draft.discussion.trim().length >= 40;
+
+      if (existing) {
+        existing.nextAction = !consentDone
+          ? 'Hoàn tất xin giấy đồng thuận bệnh nhân (bản giấy lưu tại khoa)'
+          : !tlDone ? 'Hoàn thiện bảng Timeline & thông số mổ trong SCARE Studio'
+            : !discDone ? 'Tìm 3–5 ca PubMed đối chiếu & viết phần Discussion'
+              : 'Soát checklist SCARE 2025 & xuất bản thảo nộp tạp chí';
+        existing.updatedAt = new Date().toISOString();
+        localStorage.setItem(NCKH_STORE_KEY, JSON.stringify(list));
+        toast(`🔄 Đã cập nhật Next Action cho dự án [${code}] bên tab Kỹ năng NCKH!`);
+        return;
+      }
+
+      const d = new Date(Date.now() + 42 * 86400000);
+      const pad = n => String(n).padStart(2, '0');
+      const deadline = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      const uid = p => p + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+
+      const newProj = {
+        id: uid('nckh_'),
+        title,
+        level: 1,
+        framework: 'CARE',
+        status: 'active',
+        venue: 'Tạp chí Phẫu thuật Tim mạch & Lồng ngực VN / International Case Report',
+        deadline,
+        nCurrent: 1,
+        nTarget: 1,
+        nextAction: !consentDone
+          ? 'Xin giấy đồng thuận bệnh nhân (lưu bản giấy tại khoa)'
+          : !discDone ? 'Tìm 3–5 ca tương tự trên PubMed & điền bảng đối chiếu'
+            : 'Soát bản thảo SCARE 2025 & gửi đồng tác giả góp ý',
+        zoteroUrl: '', dataUrl: '', imageUrl: '',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        steps: [
+          { id: 1, title: 'Chốt câu hỏi bằng FINER & PICO', time: '15–30 phút', deliverable: 'Điểm đặc biệt của ca bệnh & câu hỏi chính.', hint: '', note: `Mã ca: ${code} • Chẩn đoán: ${snap.diag || ''}`, items: [
+            { id: 'c1_1', text: 'Đánh giá đạt cả 5 tiêu chí FINER', done: true },
+            { id: 'c1_2', text: 'Chốt điểm mới/đáng học hỏi của ca bệnh', done: Boolean(draft.absIntro.trim()) },
+            { id: 'c1_3', text: 'Đặt tiêu đề tạm có chữ “case report”', done: /case\s*report|báo\s*cáo\s*ca/i.test(draft.title || '') }
+          ]},
+          { id: 2, title: 'Rà soát nhanh y văn — "Gap Check"', time: '1–3 giờ', deliverable: '3–5 bài PubMed tương tự & thư mục Zotero.', hint: '', note: draft.litCompare.length ? `Đã có ${draft.litCompare.length} bài trong bảng đối chiếu.` : '', items: [
+            { id: 'c2_1', text: 'Tìm 3–5 ca tương tự trên PubMed', done: draft.litCompare.length >= 2 },
+            { id: 'c2_2', text: 'Tạo thư mục Zotero trích dẫn Vancouver', done: false }
+          ]},
+          { id: 3, title: 'Chọn thiết kế & Khung chuẩn EQUATOR', time: '30 phút', deliverable: 'Checklist SCARE 2025 + Đồng thuận BN.', hint: '', note: `Áp dụng chuẩn SCARE 2025 • Đồng thuận BN: ${consentDone ? 'Đã ký (tại khoa)' : 'Chưa xong'}.`, items: [
+            { id: 'c3_1', text: 'Bám khung SCARE 2025 (gồm công bố AI mục 5)', done: true },
+            { id: 'c3_2', text: 'Xin đồng ý bằng văn bản của BN / người nhà', done: consentDone, gate: true },
+            { id: 'c3_3', text: 'Lập Timeline ca bệnh', done: tlDone }
+          ]},
+          { id: 4, title: 'Biến số "từ dưới lên" & Đề cương ngắn', time: '1–2 ngày', deliverable: 'Timeline + Thông số phẫu thuật chuyên khoa.', hint: '', note: `Số mốc Timeline: ${draft.timeline.length}`, items: [
+            { id: 'c4_1', text: 'Hoàn thiện bảng Timeline diễn biến ca bệnh', done: tlDone },
+            { id: 'c4_2', text: 'Chốt các hình ảnh minh họa chìa khóa (Fig 1, 2...)', done: (draft.figures || []).some(f => f.legend.trim()) }
+          ]},
+          { id: 5, title: 'Thu thập dữ liệu & Ẩn danh hóa', time: '1 ngày+', deliverable: 'Dữ liệu sạch case_code + ảnh đã che.', hint: '', note: `Chỉ dùng mã ${code}.`, items: [
+            { id: 'c5_1', text: 'Ẩn danh toàn bộ thông tin (không PII)', done: piiClean, gate: true },
+            { id: 'c5_2', text: 'Che thông tin ảnh y khoa & ghi nhận chú thích', done: figDone }
+          ]},
+          { id: 6, title: 'Phân tích thống kê & Hình ảnh', time: '1–2 ngày', deliverable: 'Bảng so sánh ca tương tự + ảnh >= 300 dpi.', hint: '', note: '', items: [
+            { id: 'c6_1', text: 'Điền bảng so sánh với các ca trong y văn', done: draft.litCompare.length >= 2 },
+            { id: 'c6_2', text: 'Xác nhận ảnh rõ nét >= 300 dpi, có mũi tên/nhãn A/B/C/D', done: (draft.figures || []).some(f => f.dpiOk) }
+          ]},
+          { id: 7, title: 'Viết bản thảo theo "thứ tự ngược"', time: '3–7 ngày', deliverable: 'Bản thảo v1.0 hoàn chỉnh.', hint: '', note: '', items: [
+            { id: 'c7_1', text: 'Hoàn thiện Presentation + Timeline + Intervention', done: Boolean(draft.technique.trim().length >= 30 && tlDone) },
+            { id: 'c7_2', text: 'Viết Discussion & >= 3 bài học lâm sàng', done: discDone },
+            { id: 'c7_3', text: 'Hoàn thiện Abstract 4 phần & Công bố AI (SCARE 2025)', done: Boolean(draft.absIntro && draft.absCase && draft.absDisc && draft.absConc) }
+          ]},
+          { id: 8, title: 'Kiểm duyệt, Nộp bài & Phản biện', time: '1–2 tuần', deliverable: 'Chấp nhận đăng & cập nhật CV.', hint: '', note: '', items: [
+            { id: 'c8_1', text: 'Gửi đồng tác giả góp ý chuyên môn', done: false },
+            { id: 'c8_2', text: 'Soát Author Guidelines & bấm nộp bài', done: false },
+            { id: 'c8_3', text: 'Xử lý phản biện (nếu có) & lưu kết quả', done: false }
+          ]}
+        ]
+      };
+
+      try {
+        list.unshift(newProj);
+        localStorage.setItem(NCKH_STORE_KEY, JSON.stringify(list));
+        toast(`🚀 Đã đẩy [${code}] sang Dây chuyền NCKH 8 bước! Mở tab Kỹ năng NCKH để theo dõi.`);
+      } catch (_) {
+        toast('⚠️ Không thể ghi sang SH-NCKH-PIPELINE.');
+      }
+    }
+
+    function pushSummaryToHost(draft) {
+      const host = findCaseHost();
+      if (!host || !host.summaryTa) { toast('⚠️ Không tìm thấy ô Tóm tắt lâm sàng gốc.'); return; }
+      const parts = [
+        draft.demographics ? `• BN: ${draft.demographics.trim()}` : '',
+        draft.presentation ? `• Bệnh sử: ${draft.presentation.trim()}` : '',
+        draft.clinicalFindings ? `• Khám: ${draft.clinicalFindings.trim()}` : '',
+        draft.diagnostics ? `• CLS/Hình ảnh: ${draft.diagnostics.trim()}` : '',
+        draft.technique ? `• Kỹ thuật mổ: ${draft.technique.trim()}` : '',
+        draft.clavien && draft.clavien !== 'none' ? `• Biến chứng Clavien-Dindo: ${draft.clavien}` : '',
+        draft.takeaways ? `• Bài học: ${draft.takeaways.trim().replace(/\n+/g, ' / ')}` : ''
+      ].filter(Boolean);
+      if (!parts.length) { toast('⚠️ Hãy nhập ít nhất 1 mục bên dưới trước.'); return; }
+      host.summaryTa.value = parts.join('\n');
+      host.summaryTa.dispatchEvent(new Event('input', { bubbles: true }));
+      host.summaryTa.dispatchEvent(new Event('change', { bubbles: true }));
+      toast('📋 Đã đưa tóm tắt lên ô trên — bấm “Lưu ca” để đồng bộ Supabase!');
+    }
+
+    function buildPubMedHref(draft) {
+      const snap = currentSnap || {};
+      const q = `${snap.diag || ''} ${snap.proc || ''} case report`.trim() || 'vascular trauma venous graft case report';
+      return `https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(q)}`;
+    }
+
+    // ---- RENDER 6 TAB SOẠN THẢO ----
+    function renderTabContent(draft) {
+      const tab = pref.tab;
+      if (tab === 'meta') {
+        return `<div class="sh-sc-panel">
+          <div class="sh-sc-fg">
+            <label>Tiêu đề bài báo (Title) * <span class="sh-sc-hint">Chuẩn SCARE: nên có cụm “case report” / “báo cáo ca”</span></label>
+            <input type="text" class="sh-sc-inp" data-sc-f="title" value="${esc(draft.title)}" placeholder="VD: Complete transection of superficial femoral artery and vein managed by reversed great saphenous vein graft: a case report" />
+          </div>
+          <div class="sh-sc-grid2">
+            <div class="sh-sc-fg">
+              <label>Từ khóa (Keywords, 3–6 từ) <span class="sh-sc-hint">phân cách bằng dấu phẩy</span></label>
+              <input type="text" class="sh-sc-inp" data-sc-f="keywords" value="${esc(draft.keywords)}" placeholder="vascular trauma, femoral artery, saphenous vein graft, case report" />
+            </div>
+            <div class="sh-sc-fg">
+              <label>Gợi ý tra cứu y văn nhanh</label>
+              <a class="sh-sc-btn" style="width:100%;" href="${esc(buildPubMedHref(draft))}" target="_blank" rel="noopener">🔎 Tìm ca tương tự trên PubMed ↗</a>
+            </div>
+          </div>
+          <div class="sh-sc-fg">
+            <label>Điểm nổi bật — Highlights <span class="sh-sc-hint">3–5 gạch đầu dòng (mỗi dòng 1 ý)</span></label>
+            <textarea class="sh-sc-ta" rows="2" data-sc-f="highlights" placeholder="• Tổn thương xuyên thấu phức tạp cả ĐM và TM đùi nông...&#10;• Ghép đoạn TM hiển lớn đảo chiều bảo tồn chi thành công...">${esc(draft.highlights)}</textarea>
+          </div>
+          <div class="sh-sc-subbox">
+            <h4>Tóm tắt có cấu trúc (Structured Abstract — 4 phần SCARE 2025)</h4>
+            <div class="sh-sc-grid2">
+              <div class="sh-sc-fg"><label>1. Đặt vấn đề &amp; tầm quan trọng</label><textarea class="sh-sc-ta" rows="2" data-sc-f="absIntro" placeholder="Vì sao ca này đáng báo cáo?">${esc(draft.absIntro)}</textarea></div>
+              <div class="sh-sc-fg"><label>2. Trình bày ca bệnh</label><textarea class="sh-sc-ta" rows="2" data-sc-f="absCase" placeholder="Tuổi/giới, biểu hiện, chẩn đoán, mổ gì, kết cục...">${esc(draft.absCase)}</textarea></div>
+              <div class="sh-sc-fg"><label>3. Bàn luận lâm sàng</label><textarea class="sh-sc-ta" rows="2" data-sc-f="absDisc" placeholder="So sánh với y văn hiện hành...">${esc(draft.absDisc)}</textarea></div>
+              <div class="sh-sc-fg"><label>4. Kết luận</label><textarea class="sh-sc-ta" rows="2" data-sc-f="absConc" placeholder="Thông điệp lâm sàng cốt lõi...">${esc(draft.absConc)}</textarea></div>
+            </div>
+          </div>
+          <div class="sh-sc-subbox" style="margin-bottom:0;">
+            <h4>🤖 Công bố sử dụng AI — <em>điểm mới bắt buộc của SCARE 2025 (Mục 5)</em></h4>
+            <div class="sh-sc-fg">
+              <select class="sh-sc-sel" data-sc-f="aiUsed" id="shScareAiSel">
+                <option value="no" ${draft.aiUsed === 'no' ? 'selected' : ''}>Không sử dụng AI trong dữ liệu ca bệnh hay soạn thảo bản thảo</option>
+                <option value="yes" ${draft.aiUsed === 'yes' ? 'selected' : ''}>Có sử dụng AI (hỗ trợ dịch thuật / chỉnh văn phong / tóm tắt y văn...)</option>
+              </select>
+            </div>
+            <div id="shScareAiDetails" style="display:${draft.aiUsed === 'yes' ? 'block' : 'none'};">
+              <div class="sh-sc-grid2">
+                <div class="sh-sc-fg"><label>5a. Mục đích &amp; phạm vi dùng AI</label><input type="text" class="sh-sc-inp" data-sc-f="aiPurpose" value="${esc(draft.aiPurpose)}" placeholder="VD: Hiệu đính ngữ pháp tiếng Anh..." /></div>
+                <div class="sh-sc-fg"><label>5b. Công cụ, model &amp; ngày dùng</label><input type="text" class="sh-sc-inp" data-sc-f="aiTool" value="${esc(draft.aiTool)}" placeholder="VD: Gemini / ChatGPT (tháng 01/2027)..." /></div>
+                <div class="sh-sc-fg"><label>5c. Dữ liệu đầu vào &amp; bảo mật</label><input type="text" class="sh-sc-inp" data-sc-f="aiInputs" value="${esc(draft.aiInputs)}" placeholder="VD: Chỉ đưa văn bản đã ẩn danh hoàn toàn, không ảnh BN" /></div>
+                <div class="sh-sc-fg"><label>5d. Kiểm duyệt của tác giả</label><input type="text" class="sh-sc-inp" data-sc-f="aiOversight" value="${esc(draft.aiOversight)}" placeholder="VD: BS chính rà soát & chịu trách nhiệm toàn bộ nội dung" /></div>
+              </div>
+              <div class="sh-sc-fg"><label>5e. Đạo đức, thiên lệch &amp; xung đột lợi ích</label><input type="text" class="sh-sc-inp" data-sc-f="aiEthics" value="${esc(draft.aiEthics)}" placeholder="VD: Không có tài trợ/lợi ích với nhà cung cấp AI" /></div>
+            </div>
+          </div>
+        </div>`;
+      }
+
+      if (tab === 'case') {
+        return `<div class="sh-sc-panel">
+          <div class="sh-sc-note-tip">🔒 <strong>Quy tắc ẩn danh:</strong> Chỉ ghi nhóm tuổi/giới/nghề nghiệp chung (VD: <em>Nam, 32 tuổi, công nhân xây dựng</em>). Tuyệt đối không dán tên, SĐT, CCCD, địa chỉ nhà hoặc mã hồ sơ gốc.</div>
+          <div class="sh-sc-grid2">
+            <div class="sh-sc-fg"><label>Thông tin nền ẩn danh (8a)</label><input type="text" class="sh-sc-inp" data-sc-f="demographics" value="${esc(draft.demographics)}" placeholder="VD: Nam, 32 tuổi, thuận tay phải, lao động tự do" /></div>
+            <div class="sh-sc-fg"><label>Thuốc đang dùng &amp; dị ứng (8d)</label><input type="text" class="sh-sc-inp" data-sc-f="medsAllergy" value="${esc(draft.medsAllergy)}" placeholder="VD: Không dùng kháng đông, không dị ứng thuốc" /></div>
+          </div>
+          <div class="sh-sc-fg"><label>Lý do vào viện &amp; bệnh sử (8b)</label><textarea class="sh-sc-ta" rows="2" data-sc-f="presentation" placeholder="Cơ chế chấn thương / khởi phát triệu chứng, thời gian từ khởi phát đến nhập viện...">${esc(draft.presentation)}</textarea></div>
+          <div class="sh-sc-grid2">
+            <div class="sh-sc-fg"><label>Tiền căn nội – ngoại khoa (8c)</label><textarea class="sh-sc-ta" rows="2" data-sc-f="pmhSurg" placeholder="Bệnh nền, lần mổ trước đó...">${esc(draft.pmhSurg)}</textarea></div>
+            <div class="sh-sc-fg"><label>Gia đình / xã hội / hút thuốc (8e)</label><textarea class="sh-sc-ta" rows="2" data-sc-f="familySocial" placeholder="Hút thuốc (gói-năm), rượu bia, phơi nhiễm...">${esc(draft.familySocial)}</textarea></div>
+          </div>
+          <div class="sh-sc-fg"><label>Khám lâm sàng (9) <span class="sh-sc-hint">Sinh hiệu + triệu chứng khu trú quan trọng</span></label><textarea class="sh-sc-ta" rows="2" data-sc-f="clinicalFindings" placeholder="Huyết áp, mạch, SpO2, dấu hiệu cứng (hard signs) thiếu máu/chảy máu, thần kinh–vận động...">${esc(draft.clinicalFindings)}</textarea></div>
+          <div class="sh-sc-fg"><label>Cận lâm sàng &amp; Hình ảnh học (10a)</label><textarea class="sh-sc-ta" rows="2" data-sc-f="diagnostics" placeholder="Hb/Hct, lactate, D-dimer, siêu âm Doppler, CT mạch máu (CTA)...">${esc(draft.diagnostics)}</textarea></div>
+          <div class="sh-sc-grid2">
+            <div class="sh-sc-fg"><label>Chẩn đoán phân biệt &amp; lập luận (10c)</label><textarea class="sh-sc-ta" rows="2" data-sc-f="diffDiag" placeholder="Các khả năng đã loại trừ & lý do chốt chẩn đoán">${esc(draft.diffDiag)}</textarea></div>
+            <div class="sh-sc-fg"><label>Khó khăn chẩn đoán / tiên lượng (10b, 10d)</label><textarea class="sh-sc-ta" rows="2" data-sc-f="challengesProg" placeholder="VD: Hạn chế máy CTA cấp cứu, thang điểm MESS...">${esc(draft.challengesProg)}</textarea></div>
+          </div>
+        </div>`;
+      }
+
+      if (tab === 'time') {
+        const tlRows = (draft.timeline || []).map((r, i) => `<tr>
+          <td><input type="text" data-sc-tl="${i}" data-sc-tlf="when" value="${esc(r.when)}" placeholder="VD: Giờ +1 / Ngày +3" /></td>
+          <td><textarea rows="1" data-sc-tl="${i}" data-sc-tlf="event" placeholder="Sự kiện / can thiệp chính...">${esc(r.event)}</textarea></td>
+          <td><textarea rows="1" data-sc-tl="${i}" data-sc-tlf="result" placeholder="Kết quả / thay đổi lâm sàng...">${esc(r.result)}</textarea></td>
+          <td style="width:40px;text-align:center;"><button type="button" class="sh-sc-btn sh-sc-btn-danger" style="padding:4px 7px;" data-sc-tldel="${i}" title="Xóa mốc">×</button></td>
+        </tr>`).join('');
+
+        const fuHtml = [
+          ['m1', 'Tái khám 1 tháng'], ['m3', 'Tái khám 3 tháng'],
+          ['m6', 'Tái khám 6 tháng'], ['y1', 'Tái khám 1 năm']
+        ].map(([k, lbl]) => {
+          const item = (draft.followUp && draft.followUp[k]) || { done: false, note: '' };
+          return `<div class="sh-sc-fu-card">
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;margin-bottom:5px;cursor:pointer;">
+              <input type="checkbox" style="width:15px;height:15px;accent-color:#10b981;" data-sc-fuchk="${k}" ${item.done ? 'checked' : ''} /> ${lbl}
+            </label>
+            <input type="text" class="sh-sc-inp" style="font-size:12px;padding:5px 7px;" data-sc-funote="${k}" value="${esc(item.note)}" placeholder="Kết quả khám / Doppler / CT..." />
+          </div>`;
+        }).join('');
+
+        return `<div class="sh-sc-panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <strong style="font-size:13px;">Bảng Trục thời gian ca bệnh (Timeline — bắt buộc chuẩn SCARE)</strong>
+            <button type="button" class="sh-sc-btn sh-sc-btn-primary" data-sc-act="add-tl">＋ Thêm mốc</button>
+          </div>
+          <div class="sh-sc-table-wrap">
+            <table class="sh-sc-table">
+              <thead><tr><th style="width:24%;">Mốc thời gian</th><th style="width:36%;">Sự kiện / Can thiệp</th><th>Kết quả chính</th><th style="width:40px;"></th></tr></thead>
+              <tbody>${tlRows || '<tr><td colspan="4" style="text-align:center;color:var(--text-muted,#64748b);">Chưa có mốc nào — bấm “＋ Thêm mốc”.</td></tr>'}</tbody>
+            </table>
+          </div>
+
+          <div class="sh-sc-grid3">
+            <div class="sh-sc-fg">
+              <label>Trạng thái đồng thuận BN <span class="sh-sc-hint">Chỉ lưu trạng thái!</span></label>
+              <select class="sh-sc-sel" data-sc-f="consentStatus">
+                <option value="none" ${draft.consentStatus === 'none' ? 'selected' : ''}>Chưa xin giấy đồng thuận</option>
+                <option value="pending" ${draft.consentStatus === 'pending' ? 'selected' : ''}>Đang chờ ký</option>
+                <option value="signed" ${draft.consentStatus === 'signed' ? 'selected' : ''}>✓ Đã ký bản giấy (lưu tại khoa)</option>
+              </select>
+            </div>
+            <div class="sh-sc-fg">
+              <label>Biến chứng Clavien-Dindo</label>
+              <select class="sh-sc-sel" data-sc-f="clavien">
+                <option value="none" ${draft.clavien === 'none' ? 'selected' : ''}>Không biến chứng</option>
+                <option value="Grade I" ${draft.clavien === 'Grade I' ? 'selected' : ''}>Độ I</option>
+                <option value="Grade II" ${draft.clavien === 'Grade II' ? 'selected' : ''}>Độ II</option>
+                <option value="Grade IIIa" ${draft.clavien === 'Grade IIIa' ? 'selected' : ''}>Độ IIIa</option>
+                <option value="Grade IIIb" ${draft.clavien === 'Grade IIIb' ? 'selected' : ''}>Độ IIIb</option>
+                <option value="Grade IVa" ${draft.clavien === 'Grade IVa' ? 'selected' : ''}>Độ IVa</option>
+                <option value="Grade IVb" ${draft.clavien === 'Grade IVb' ? 'selected' : ''}>Độ IVb</option>
+                <option value="Grade V" ${draft.clavien === 'Grade V' ? 'selected' : ''}>Độ V (Tử vong)</option>
+              </select>
+            </div>
+            <div class="sh-sc-fg">
+              <label>Ghi chú lưu trữ giấy đồng thuận</label>
+              <input type="text" class="sh-sc-inp" data-sc-f="consentNote" value="${esc(draft.consentNote)}" placeholder="VD: Tủ hồ sơ NCKH khoa (không tải ảnh!)" />
+            </div>
+          </div>
+
+          <label style="display:block;font-size:12px;font-weight:700;color:var(--text-secondary,#334155);margin:6px 0 5px;">Mốc tái khám theo dõi (Follow-up Tracker)</label>
+          <div class="sh-sc-fu-row">${fuHtml}</div>
+
+          <div class="sh-sc-grid2">
+            <div class="sh-sc-fg"><label>Diễn tiến hậu phẫu / biến cố ngoài dự kiến</label><textarea class="sh-sc-ta" rows="2" data-sc-f="complications" placeholder="Chi tiết biến chứng (nếu có), ngày rút ống/xuất viện...">${esc(draft.complications)}</textarea></div>
+            <div class="sh-sc-fg"><label>Tuân thủ điều trị &amp; Quan điểm BN</label><textarea class="sh-sc-ta" rows="2" data-sc-f="patientPerspective" placeholder="BN có hài lòng, tuân thủ kháng đông/tái khám không?">${esc(draft.patientPerspective)}</textarea></div>
+          </div>
+          <div class="sh-sc-fg"><label>Ghi chú tuân thủ điều trị / dung nạp thuốc</label><input type="text" class="sh-sc-inp" data-sc-f="adherence" value="${esc(draft.adherence)}" placeholder="VD: Dùng đủ kháng đông, không xuất huyết tiêu hóa" /></div>
+        </div>`;
+      }
+
+      if (tab === 'surg') {
+        const spec = draft.spec || 'vasc';
+        const fields = SPEC_FIELDS[spec] || SPEC_FIELDS.vasc;
+        const specGrid = fields.map(f => `<div class="sh-sc-fg">
+          <label>${esc(f.label)}</label>
+          <input type="text" class="sh-sc-inp" data-sc-spec="${esc(f.k)}" value="${esc((draft.specData && draft.specData[f.k]) || '')}" placeholder="${esc(f.ph)}" />
+        </div>`).join('');
+
+        return `<div class="sh-sc-panel">
+          <div class="sh-sc-grid2" style="margin-bottom:8px;">
+            <div class="sh-sc-fg">
+              <label>Bộ biến số chuyên sâu theo chuyên khoa</label>
+              <select class="sh-sc-sel" data-sc-f="spec" id="shScareSpecSel">
+                <option value="vasc" ${spec === 'vasc' ? 'selected' : ''}>🩸 Mạch máu (VAS — Thiếu máu chi, ABI, Graft, Heparin...)</option>
+                <option value="card" ${spec === 'card' ? 'selected' : ''}>❤️ Tim mạch (CAR — EuroSCORE II, CPB, ACC, LVEF...)</option>
+                <option value="thor" ${spec === 'thor' ? 'selected' : ''}>🫁 Lồng ngực (THO — TNM, FEV1, VATS, Rò khí...)</option>
+              </select>
+            </div>
+            <div class="sh-sc-fg">
+              <label>Tối ưu hóa trước mổ (11a)</label>
+              <input type="text" class="sh-sc-inp" data-sc-f="preopOpt" value="${esc(draft.preopOpt)}" placeholder="Hồi sức dịch/máu, kháng sinh dự phòng, ngừng thuốc..." />
+            </div>
+          </div>
+
+          <div class="sh-sc-subbox">
+            <h4>Thông số cốt lõi: ${esc(SPEC_LABELS[spec] || '')}</h4>
+            <div class="sh-sc-grid2">${specGrid}</div>
+          </div>
+
+          <div class="sh-sc-fg"><label>Kỹ thuật phẫu thuật chi tiết (11c) <span class="sh-sc-hint">Vô cảm, tư thế, đường mổ, dụng cụ, chỉ khâu, bước mổ chính</span></label><textarea class="sh-sc-ta" rows="4" data-sc-f="technique" placeholder="Mô tả từng bước để đồng nghiệp tái lập lại được kỹ thuật: kiểm soát đầu gần–xa, lấy đoạn ghép, chỉ khâu Prolene 6.0, kiểm tra dòng chảy/bảo đảm kín...">${esc(draft.technique)}</textarea></div>
+          <div class="sh-sc-grid2">
+            <div class="sh-sc-fg"><label>Phẫu thuật viên &amp; cơ sở (11d)</label><input type="text" class="sh-sc-inp" data-sc-f="operatorInfo" value="${esc(draft.operatorInfo)}" placeholder="VD: BV tuyến tỉnh, PTV chính > 5 năm kinh nghiệm ngoại mạch máu..." /></div>
+            <div class="sh-sc-fg"><label>Thay đổi so với kế hoạch ban đầu (11e)</label><input type="text" class="sh-sc-inp" data-sc-f="deviations" value="${esc(draft.deviations)}" placeholder="VD: Không chuyển mổ mở / quyết định mở rộng kiểm soát ĐM chậu..." /></div>
+          </div>
+        </div>`;
+      }
+
+      if (tab === 'disc') {
+        const litRows = (draft.litCompare || []).map((r, i) => `<tr>
+          <td><input type="text" data-sc-lit="${i}" data-sc-litf="author" value="${esc(r.author)}" placeholder="Smith 2024 (Mỹ)" /></td>
+          <td><input type="text" data-sc-lit="${i}" data-sc-litf="lesion" value="${esc(r.lesion)}" placeholder="ĐM-TM đùi nông" /></td>
+          <td><input type="text" data-sc-lit="${i}" data-sc-litf="tech" value="${esc(r.tech)}" placeholder="Ghép TM hiển" /></td>
+          <td><input type="text" data-sc-lit="${i}" data-sc-litf="outcome" value="${esc(r.outcome)}" placeholder="Bảo tồn chi" /></td>
+          <td><input type="text" data-sc-lit="${i}" data-sc-litf="diff" value="${esc(r.diff)}" placeholder="Điểm khác ca này" /></td>
+          <td style="width:40px;text-align:center;"><button type="button" class="sh-sc-btn sh-sc-btn-danger" style="padding:4px 7px;" data-sc-litdel="${i}">×</button></td>
+        </tr>`).join('');
+
+        return `<div class="sh-sc-panel">
+          <div class="sh-sc-note-tip">💡 <strong>Khung 4 đoạn chuẩn cho Discussion:</strong> (1) Tóm tắt điểm chính ca bệnh → (2) So sánh với y văn &amp; giải thích cơ chế → (3) Điểm mạnh &amp; hạn chế → (4) Kết luận &amp; ý nghĩa lâm sàng.</div>
+          <div class="sh-sc-fg"><label>Bàn luận (Discussion)</label><textarea class="sh-sc-ta" rows="4" data-sc-f="discussion" placeholder="Viết theo 4 đoạn gợi ý phía trên...">${esc(draft.discussion)}</textarea></div>
+          <div class="sh-sc-fg"><label>Bài học rút ra — Take-away lessons <span class="sh-sc-hint">khuyến nghị ≥ 3 gạch đầu dòng</span></label><textarea class="sh-sc-ta" rows="3" data-sc-f="takeaways" placeholder="1. Kiểm soát sớm chảy máu & tái lập cả tĩnh mạch lớn đi kèm...&#10;2. ...&#10;3. ...">${esc(draft.takeaways)}</textarea></div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0 6px;">
+            <strong style="font-size:13px;">Bảng đối chiếu các ca tương tự trong y văn</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <a class="sh-sc-btn" href="${esc(buildPubMedHref(draft))}" target="_blank" rel="noopener">🔎 PubMed ↗</a>
+              <button type="button" class="sh-sc-btn sh-sc-btn-primary" data-sc-act="add-lit">＋ Thêm bài đối chiếu</button>
+            </div>
+          </div>
+          <div class="sh-sc-table-wrap">
+            <table class="sh-sc-table">
+              <thead><tr><th>Tác giả/Năm</th><th>Tổn thương</th><th>Kỹ thuật</th><th>Kết cục</th><th>Khác biệt với ca này</th><th style="width:40px;"></th></tr></thead>
+              <tbody>${litRows || '<tr><td colspan="6" style="text-align:center;color:var(--text-muted,#64748b);">Chưa có bài đối chiếu — bấm “＋ Thêm bài đối chiếu” để lập bảng Discussion.</td></tr>'}</tbody>
+            </table>
+          </div>
+
+          <div class="sh-sc-fg"><label>Tài liệu tham khảo (chuẩn Vancouver)</label><textarea class="sh-sc-ta" rows="3" data-sc-f="references" placeholder="1. Kerwan A, Al-Jabir A, Mathew G, et al. Revised Surgical CAse REport (SCARE) guideline... Premier J Sci. 2025;10:100079.">${esc(draft.references)}</textarea></div>
+        </div>`;
+      }
+
+      // Tab fig: Hình ảnh & Kiểm tra sẵn sàng
+      const figRows = (draft.figures || []).map((f, i) => `<tr>
+        <td style="width:108px;"><input type="text" data-sc-fig="${i}" data-sc-figf="label" value="${esc(f.label)}" placeholder="Figure 1A" /></td>
+        <td><textarea rows="1" data-sc-fig="${i}" data-sc-figf="legend" placeholder="Mô tả vị trí tổn thương, mũi tên đỏ chỉ..., thời điểm chụp...">${esc(f.legend)}</textarea></td>
+        <td style="width:92px;text-align:center;"><label style="font-size:11px;cursor:pointer;justify-content:center;"><input type="checkbox" style="accent-color:#10b981;" data-sc-figchk="${i}" data-sc-figf="redacted" ${f.redacted ? 'checked' : ''} /> Đã che</label></td>
+        <td style="width:92px;text-align:center;"><label style="font-size:11px;cursor:pointer;justify-content:center;"><input type="checkbox" style="accent-color:#2563eb;" data-sc-figchk="${i}" data-sc-figf="dpiOk" ${f.dpiOk ? 'checked' : ''} /> ≥300dpi</label></td>
+        <td style="width:40px;text-align:center;"><button type="button" class="sh-sc-btn sh-sc-btn-danger" style="padding:4px 7px;" data-sc-figdel="${i}">×</button></td>
+      </tr>`).join('');
+
+      const r = readinessPct(draft, currentSnap);
+      const readyHtml = r.list.map(it => `<div class="sh-sc-ready-item">
+        <span>${it.ok ? '✅' : (it.req ? '🔴' : '🟡')}</span>
+        <span style="flex:1;">${esc(it.text)}${it.req && !it.ok ? ' <strong>(Quan trọng)</strong>' : ''}</span>
+      </div>`).join('');
+
+      return `<div class="sh-sc-panel">
+        <div class="sh-sc-note-tip">🖼️ Chỉ lưu <strong>tên nhãn &amp; chú thích hình</strong> tại đây (không lưu file ảnh gốc trong bộ nhớ trình duyệt). Hãy xử lý che tên/mã bệnh nhân bằng nút <strong>Che thông tin ảnh</strong> ở phía trên trước khi gửi tạp chí!</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <strong style="font-size:13px;">Quản lý hình minh họa &amp; Chú thích (Figure Legends)</strong>
+          <button type="button" class="sh-sc-btn sh-sc-btn-primary" data-sc-act="add-fig">＋ Thêm hình</button>
+        </div>
+        <div class="sh-sc-table-wrap">
+          <table class="sh-sc-table">
+            <thead><tr><th>Nhãn</th><th>Chú thích hình (Figure legend)</th><th>Bảo mật</th><th>Chất lượng</th><th></th></tr></thead>
+            <tbody>${figRows || '<tr><td colspan="5" style="text-align:center;color:var(--text-muted,#64748b);">Chưa khai báo hình nào.</td></tr>'}</tbody>
+          </table>
+        </div>
+
+        <strong style="display:block;font-size:13px;margin:12px 0 6px;">Kiểm tra sẵn sàng xuất bản chuẩn SCARE 2025 (${r.done}/${r.total})</strong>
+        ${readyHtml}
+      </div>`;
+    }
+
+    function render() {
+      const root = document.getElementById('shScareRoot');
+      if (!root) return;
+      const draft = getDraft(false);
+      const r = readinessPct(draft, currentSnap);
+      const codeLabel = activeCode ? activeCode : 'Chưa đặt mã ca (case_code)';
+      const consentMap = {
+        none: ['sh-sc-b-red', 'Chưa xin đồng thuận'],
+        pending: ['sh-sc-b-amber', 'Đang chờ ký đồng thuận'],
+        signed: ['sh-sc-b-green', '✓ Đã ký đồng thuận (tại khoa)']
+      };
+      const cs = consentMap[draft.consentStatus] || consentMap.none;
+      const piiHits = detectPIIWarnings(draft);
+
+      const tabsHtml = TABS.map(t =>
+        `<button type="button" class="sh-sc-tab ${pref.tab === t.id ? 'is-active' : ''}" data-sc-tab="${t.id}">${t.label}</button>`
+      ).join('');
+
+      root.innerHTML = `<section class="sh-sc-shell" aria-label="Bàn soạn thảo Case Report SCARE 2025">
+        <div class="sh-sc-head" style="${pref.collapsed ? 'margin-bottom:0;' : ''}">
+          <div style="min-width:0;flex:1;">
+            <h3>✍️ Bàn soạn thảo Case Report <span class="sh-sc-badge sh-sc-b-blue">SCARE 2025</span> <span class="sh-sc-badge sh-sc-b-neut">${esc(codeLabel)}</span></h3>
+            <p>Gắn tự động với mã ca phía trên — giữ nguyên lưu Logbook/Supabase gốc, bổ sung đủ khung viết bài chuẩn quốc tế.</p>
+          </div>
+          <div class="sh-sc-actions">
+            <button type="button" class="sh-sc-btn" data-sc-act="collapse">${pref.collapsed ? '▼ Mở bàn soạn' : '▲ Thu gọn'}</button>
+          </div>
+        </div>
+        ${pref.collapsed ? '' : `
+          <div class="sh-sc-strip">
+            <span style="font-weight:700;">Sẵn sàng nộp báo:</span>
+            <div class="sh-sc-bar"><div class="sh-sc-bar-fill" id="shScareBarFill" style="width:${r.pct}%;"></div></div>
+            <strong id="shScarePct">${r.done}/${r.total} (${r.pct}%)</strong>
+            <span class="sh-sc-badge ${cs[0]}" id="shScareConsentBadge">${cs[1]}</span>
+            <span class="sh-sc-saved" id="shScareSaved"></span>
+          </div>
+          <div class="sh-sc-pii-warn ${piiHits.length ? 'is-show' : ''}" id="shScarePiiWarn">
+            ${piiHits.length ? `<div><strong>⚠️ Cảnh báo bảo mật bệnh nhân:</strong> Phát hiện nội dung có dấu hiệu thông tin định danh — <strong>${esc(piiHits.join(' • '))}</strong>. Hãy ẩn danh hóa trước khi xuất file hoặc đồng bộ!</div>` : ''}
+          </div>
+          <div class="sh-sc-tabs">${tabsHtml}</div>
+          ${renderTabContent(draft)}
+          <div class="sh-sc-foot">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="sh-sc-btn sh-sc-btn-primary" data-sc-act="export-vi">📄 Xuất Word (VI)</button>
+              <button type="button" class="sh-sc-btn" data-sc-act="export-en">📄 Xuất Word (EN)</button>
+              <button type="button" class="sh-sc-btn" data-sc-act="sync-summary" title="Gom ý chính đẩy lên ô Tóm tắt lâm sàng gốc để lưu Supabase">📋 Đưa tóm tắt lên trên</button>
+              <button type="button" class="sh-sc-btn sh-sc-btn-success" data-sc-act="push-nckh" title="Tạo dự án Nấc 1 bên tab Kỹ năng NCKH">↗ Đẩy sang NCKH 8 bước</button>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="sh-sc-btn" data-sc-act="backup">💾 Sao lưu JSON</button>
+              <button type="button" class="sh-sc-btn" data-sc-act="restore">📂 Khôi phục</button>
+              <input type="file" id="shScareImportFile" accept="application/json,.json" style="display:none;" />
+            </div>
+          </div>
+        `}
+      </section>`;
+    }
+
+    function wireRoot(root) {
+      if (root.dataset.scWired === '1') return;
+      root.dataset.scWired = '1';
+
+      root.addEventListener('click', e => {
+        const btn = e.target.closest('button');
+        if (!btn || !root.contains(btn)) return;
+
+        if (btn.dataset.scTab) {
+          pref.tab = btn.dataset.scTab;
+          writePref();
+          render();
+          return;
+        }
+        const act = btn.dataset.scAct;
+        if (act === 'collapse') { pref.collapsed = !pref.collapsed; writePref(); render(); return; }
+        if (act === 'export-vi') { exportWord(getDraft(true), 'vi'); return; }
+        if (act === 'export-en') { exportWord(getDraft(true), 'en'); return; }
+        if (act === 'sync-summary') { pushSummaryToHost(getDraft(true)); return; }
+        if (act === 'push-nckh') { const d = getDraft(true); persistDraft(d); pushToNckh(d); return; }
+        if (act === 'backup') {
+          const blob = new Blob([JSON.stringify({ app: 'Surgical Hub — SCARE 2025 Studio', exportedAt: new Date().toISOString(), drafts: store }, null, 2)], { type: 'application/json;charset=utf-8' });
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+          a.download = `surgical-hub-scare-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+          toast('💾 Đã xuất sao lưu bản thảo SCARE 2025!');
+          return;
+        }
+        if (act === 'restore') { root.querySelector('#shScareImportFile')?.click(); return; }
+
+        if (act === 'add-tl') {
+          const d = getDraft(true);
+          d.timeline.push({ when: '', event: '', result: '' });
+          persistDraft(d); render(); return;
+        }
+        if (btn.dataset.scTldel !== undefined) {
+          const d = getDraft(true);
+          d.timeline.splice(Number(btn.dataset.scTldel), 1);
+          persistDraft(d); render(); return;
+        }
+        if (act === 'add-lit') {
+          const d = getDraft(true);
+          d.litCompare.push({ author: '', lesion: '', tech: '', outcome: '', diff: '' });
+          persistDraft(d); render(); return;
+        }
+        if (btn.dataset.scLitdel !== undefined) {
+          const d = getDraft(true);
+          d.litCompare.splice(Number(btn.dataset.scLitdel), 1);
+          persistDraft(d); render(); return;
+        }
+        if (act === 'add-fig') {
+          const d = getDraft(true);
+          const nextNum = (d.figures.length || 0) + 1;
+          d.figures.push({ label: `Figure ${nextNum}`, legend: '', redacted: false, dpiOk: false });
+          persistDraft(d); render(); return;
+        }
+        if (btn.dataset.scFigdel !== undefined) {
+          const d = getDraft(true);
+          d.figures.splice(Number(btn.dataset.scFigdel), 1);
+          persistDraft(d); render(); return;
+        }
+      });
+
+      root.addEventListener('input', e => {
+        const t = e.target;
+        const d = getDraft(true);
+        if (t.dataset.scF) {
+          d[t.dataset.scF] = t.value;
+          schedulePersist(d);
+          return;
+        }
+        if (t.dataset.scSpec) {
+          if (!d.specData) d.specData = {};
+          d.specData[t.dataset.scSpec] = t.value;
+          schedulePersist(d);
+          return;
+        }
+        if (t.dataset.scTl !== undefined) {
+          const row = d.timeline[Number(t.dataset.scTl)];
+          if (row) { row[t.dataset.scTlf] = t.value; schedulePersist(d); }
+          return;
+        }
+        if (t.dataset.scLit !== undefined) {
+          const row = d.litCompare[Number(t.dataset.scLit)];
+          if (row) { row[t.dataset.scLitf] = t.value; schedulePersist(d); }
+          return;
+        }
+        if (t.dataset.scFig !== undefined) {
+          const row = d.figures[Number(t.dataset.scFig)];
+          if (row) { row[t.dataset.scFigf] = t.value; schedulePersist(d); }
+          return;
+        }
+        if (t.dataset.scFunote) {
+          if (!d.followUp[t.dataset.scFunote]) d.followUp[t.dataset.scFunote] = { done: false, note: '' };
+          d.followUp[t.dataset.scFunote].note = t.value;
+          schedulePersist(d);
+        }
+      });
+
+      root.addEventListener('change', e => {
+        const t = e.target;
+        if (t.id === 'shScareImportFile') {
+          const file = t.files && t.files[0];
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = () => {
+              try {
+                const parsed = JSON.parse(String(reader.result || '{}'));
+                const incoming = parsed && parsed.drafts && typeof parsed.drafts === 'object' ? parsed.drafts : null;
+                if (!incoming) throw new Error('bad');
+                store = Object.assign({}, store, incoming);
+                writeStore(store);
+                render();
+                toast(`📂 Đã khôi phục ${Object.keys(incoming).length} bản thảo SCARE!`);
+              } catch (_) { toast('⚠️ Tệp JSON không hợp lệ.'); }
+            };
+            reader.readAsText(file, 'utf-8');
+          }
+          t.value = '';
+          return;
+        }
+        const d = getDraft(true);
+        if (t.dataset.scF === 'aiUsed') {
+          d.aiUsed = t.value;
+          const box = root.querySelector('#shScareAiDetails');
+          if (box) box.style.display = t.value === 'yes' ? 'block' : 'none';
+          persistDraft(d); return;
+        }
+        if (t.dataset.scF === 'spec') {
+          d.spec = t.value;
+          persistDraft(d); render(); return;
+        }
+        if (t.dataset.scF) {
+          d[t.dataset.scF] = t.value;
+          persistDraft(d); return;
+        }
+        if (t.dataset.scFuchk) {
+          if (!d.followUp[t.dataset.scFuchk]) d.followUp[t.dataset.scFuchk] = { done: false, note: '' };
+          d.followUp[t.dataset.scFuchk].done = t.checked;
+          persistDraft(d); return;
+        }
+        if (t.dataset.scFigchk !== undefined) {
+          const row = d.figures[Number(t.dataset.scFigchk)];
+          if (row) { row[t.dataset.scFigf] = t.checked; persistDraft(d); }
+        }
+      });
+    }
+
+    function tryMount(forceSync) {
+      const host = findCaseHost();
+      if (!host) return;
+      const snap = readHostSnapshot(host);
+      currentSnap = snap;
+
+      let root = document.getElementById('shScareRoot');
+      const newlyMounted = !root || !host.main.contains(root);
+      if (newlyMounted) {
+        root = root || document.createElement('div');
+        root.id = 'shScareRoot';
+        wireRoot(root);
+        host.anchorCard.insertAdjacentElement('afterend', root);
+      }
+
+      const focusInside = document.activeElement && root.contains(document.activeElement);
+      const codeChanged = snap.code !== activeCode;
+      if (newlyMounted || (codeChanged && !focusInside) || (forceSync && !focusInside)) {
+        activeCode = snap.code;
+        render();
+      }
+    }
+
+    function scheduleMount() {
+      clearTimeout(mountTimer);
+      mountTimer = setTimeout(() => tryMount(false), 120);
+    }
+
+    document.addEventListener('click', e => {
+      if (e.target && e.target.closest && e.target.closest('#shScareRoot')) return;
+      setTimeout(() => tryMount(false), 180);
+    });
+    document.addEventListener('change', e => {
+      if (e.target && e.target.closest && e.target.closest('#shScareRoot')) return;
+      setTimeout(() => tryMount(true), 120);
+    });
+    document.addEventListener('input', e => {
+      if (e.target && e.target.closest && e.target.closest('#shScareRoot')) return;
+      if (e.target && /case|mã/i.test((e.target.placeholder || '') + ' ' + (e.target.id || ''))) {
+        setTimeout(() => tryMount(false), 280);
+      }
+    });
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => tryMount(true));
+    } else {
+      tryMount(true);
+    }
+
+    const observer = new MutationObserver(muts => {
+      const onlyInside = muts.every(m => m.target && m.target.closest && m.target.closest('#shScareRoot'));
+      if (!onlyInside) scheduleMount();
+    });
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class', 'style']
+    });
+  })();
+</script>
+<!-- === SH-SCARE-STUDIO END === -->
 </body>
 </html>
